@@ -1,0 +1,178 @@
+<header class="sge-topbar" role="banner">
+  {# Usuário logado disponível em todas as páginas, incluindo avatar #} {% set
+  usuario = usuario() %}
+
+  <!-- Botão hamburguer -->
+  <button class="sge-icon-btn"
+    id="sidebarToggle"
+    aria-label="Alternar menu lateral">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <!-- Busca -->
+  <div class="sge-search">
+    <i class="bi bi-search"></i>
+    <input
+      type="search"
+      placeholder="Buscar posts, categorias, tags..."
+      aria-label="Campo de busca"
+    />
+  </div>
+
+  <!-- Ações à direita -->
+  <div class="sge-topbar-actions">
+    <!-- Relógio / data em tempo real -->
+    <span
+      id="liveClock"
+      class="d-none d-lg-inline text-muted small me-2"
+      style="color: var(--sge-text-muted)"
+    ></span>
+
+    <!-- Alternador de tema (Light/Dark) -->
+    <button
+      class="sge-icon-btn sge-theme-toggle"
+      id="themeToggle"
+      aria-label="Alternar tema claro/escuro"
+      title="Tema claro/escuro"
+    >
+      <i class="bi bi-moon-stars-fill"></i>
+      <i class="bi bi-sun-fill"></i>
+    </button>
+
+    <!-- Mensagens (dropdown) -->
+    <div class="dropdown">
+      <button
+        class="sge-icon-btn"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+        aria-label="Mensagens"
+      >
+        <i class="bi bi-chat-dots-fill"></i>
+        <span class="sge-icon-badge d-none" id="mensagensBadge">0</span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end" style="width: 320px">
+        <div class="sge-dropdown-head">
+          <span>Mensagens</span
+          ><a href="#" class="small" id="mensagensMarcarTodas">Marcar lidas</a>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div id="mensagensLista">
+          <div class="sge-notif">
+            <div class="sge-notif-body">
+              <p class="text-muted mb-0">Carregando...</p>
+            </div>
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a
+          href="{{ url('/admin/contatos') }}"
+          class="dropdown-item text-center small fw-semibold"
+          >Ver todas as mensagens</a
+        >
+      </div>
+    </div>
+
+    <!-- Notificações (dropdown) -->
+    <div class="dropdown">
+      <button
+        class="sge-icon-btn"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+        aria-label="Notificações"
+      >
+        <i class="bi bi-bell-fill"></i>
+        <span class="sge-icon-badge d-none" id="notificacoesBadge">0</span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end" style="width: 340px">
+        <div class="sge-dropdown-head">
+          <span>Notificações</span
+          ><a href="#" class="small" id="notificacoesMarcarTodas">Limpar</a>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div id="notificacoesLista">
+          <div class="sge-notif">
+            <div class="sge-notif-body">
+              <p class="text-muted mb-0">Carregando...</p>
+            </div>
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a
+          href="{{ url('/admin/notificacoes') }}"
+          class="dropdown-item text-center small fw-semibold"
+          >Ver todas as notificações</a
+        >
+      </div>
+    </div>
+
+    <!-- Menu do usuário (dropdown) -->
+    <div class="dropdown">
+      <button
+        class="sge-user-trigger"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+        aria-label="Menu do usuário"
+      >
+        <img
+          class="sge-avatar"
+          src="{{ usuario.avatar ? url(usuario.avatar) : url('uploads/avatares/no-avatar.png') }}"
+          alt="Foto de {{ usuario.nome }}"
+        />
+        <span class="sge-user-meta">
+          <strong>{{ usuario.nome }}</strong>
+          <small style="color: var(--sge-text-muted)"
+            >{{ usuario.email }}</small
+          >
+        </span>
+        <i
+          class="bi bi-chevron-down small"
+          style="color: var(--sge-text-muted)"
+        ></i>
+      </button>
+      <!-- <div class="dropdown-menu dropdown-menu-end" style="width: 260px;"> -->
+      <div class="dropdown-menu dropdown-menu-end">
+        <div class="px-2 py-2 d-flex align-items-center gap-2">
+          <img
+            class="sge-avatar"
+            src="{{ usuario.avatar ? url(usuario.avatar) : url('uploads/avatares/no-avatar.png') }}"
+            alt=""
+          />
+          <div>
+            <!-- <strong class="d-block" style="font-size:.85rem;">{{ usuario.nome }}</strong> -->
+            <strong class="d-block"
+              >{{ resumirTexto(usuario.nome, 20) }}</strong
+            >
+            <small class="text-truncate"
+              >{{ resumirTexto(usuario.email, 20) }}</small
+            >
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="{{ url('/admin/perfil') }}"
+          ><i class="bi bi-person me-2"></i>Meu Perfil</a
+        >
+        <a class="dropdown-item" href="{{ url('/admin/dashboard') }}"
+          ><i class="bi bi-speedometer2 me-2"></i>Dashboard</a
+        >
+        <a class="dropdown-item" href="{{ url('/') }}" target="_blank"
+          ><i class="bi bi-globe2 me-2"></i>Ver Site</a
+        >
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item text-danger" href="{{ url('/admin/logout') }}"
+          ><i class="bi bi-box-arrow-right me-2"></i>Sair do Sistema</a
+        >
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.BLOG_TOPBAR = {
+      mensagensUrl: '{{ url("/admin/contatos/topbar") }}',
+      notificacoesUrl: '{{ url("/admin/notificacoes/topbar") }}',
+      marcarMensagensUrl: '{{ url("/admin/contato/marcar-todas") }}',
+      marcarNotificacoesUrl: '{{ url("/admin/notificacao/marcar-todas") }}',
+      marcarNotificacaoUrl: '{{ url("/admin/notificacao/marcar-lida/") }}',
+      csrf: "{{ csrf_token() }}",
+    };
+  </script>
+</header>

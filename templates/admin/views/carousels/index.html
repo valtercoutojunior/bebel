@@ -1,0 +1,1144 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+    /* =================== CABEÇALHO =================== */
+    .carousels-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .carousels-titulo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--sge-heading);
+        letter-spacing: -0.02em;
+        margin: 0;
+    }
+
+    .carousels-subtitulo {
+        font-size: 0.875rem;
+        color: var(--sge-text-muted);
+        margin: 0.25rem 0 0;
+    }
+
+    /* =================== INDICADORES =================== */
+    .carousels-kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .carousels-kpi {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        padding: 1rem 1.125rem;
+        background: var(--sge-surface);
+        border: 1px solid var(--sge-border);
+        border-radius: var(--sge-radius-sm);
+        box-shadow: var(--sge-shadow-sm);
+        transition: transform var(--sge-transition), box-shadow var(--sge-transition);
+    }
+
+    .carousels-kpi:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--sge-shadow);
+    }
+
+    .carousels-kpi-icone {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 1.05rem;
+    }
+
+    .carousels-kpi-icone--total {
+        background: rgba(var(--sge-primary-rgb), 0.12);
+        color: var(--sge-primary);
+    }
+
+    .carousels-kpi-icone--ativo {
+        background: rgba(var(--sge-success), 0.14);
+        color: var(--sge-success);
+    }
+
+    .carousels-kpi-icone--home {
+        background: rgba(var(--sge-info), 0.14);
+        color: var(--sge-info);
+    }
+
+    .carousels-kpi-icone--agendado {
+        background: rgba(var(--sge-warning), 0.16);
+        color: var(--sge-warning);
+    }
+
+    .carousels-kpi-valor {
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--sge-heading);
+    }
+
+    .carousels-kpi-rotulo {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 600;
+        color: var(--sge-text-soft);
+    }
+
+    /* =================== BARRA DE FERRAMENTAS =================== */
+    .carousels-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem 1.125rem;
+        background: var(--sge-surface);
+        border: 1px solid var(--sge-border);
+        border-radius: var(--sge-radius-sm);
+        box-shadow: var(--sge-shadow-sm);
+        margin-bottom: 1.25rem;
+    }
+
+    .carousels-busca {
+        position: relative;
+        flex: 1 1 320px;
+        min-width: 0;
+    }
+
+    .carousels-busca .form-control {
+        padding-left: 2.5rem;
+        padding-right: 6.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--sge-border);
+        background: var(--sge-body-bg);
+        color: var(--sge-text);
+        height: 42px;
+        transition: border-color var(--sge-transition), box-shadow var(--sge-transition);
+    }
+
+    .carousels-busca .form-control:focus {
+        border-color: var(--sge-primary);
+        background: var(--sge-surface);
+        box-shadow: 0 0 0 0.2rem rgba(var(--sge-primary-rgb), 0.15);
+    }
+
+    .carousels-busca-icone {
+        position: absolute;
+        top: 50%;
+        left: 0.875rem;
+        transform: translateY(-50%);
+        color: var(--sge-text-soft);
+        pointer-events: none;
+        font-size: 0.85rem;
+    }
+
+    .carousels-busca-acoes {
+        position: absolute;
+        top: 50%;
+        right: 0.5rem;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .carousels-busca-limpar {
+        border: 0;
+        background: transparent;
+        color: var(--sge-text-soft);
+        padding: 0.25rem;
+        border-radius: 6px;
+        line-height: 1;
+        cursor: pointer;
+        display: none;
+    }
+
+    .carousels-busca-limpar:hover {
+        color: var(--sge-danger);
+        background: var(--sge-hover-bg);
+    }
+
+    .carousels-busca-limpar.is-visivel {
+        display: inline-flex;
+    }
+
+    .carousels-busca-dica {
+        font-size: 0.7rem;
+        color: var(--sge-text-soft);
+        background: var(--sge-hover-bg);
+        border: 1px solid var(--sge-border);
+        border-radius: 6px;
+        padding: 0.1rem 0.4rem;
+        white-space: nowrap;
+    }
+
+    .carousels-filtro {
+        min-width: 165px;
+        max-width: 220px;
+        height: 42px;
+        border-radius: 10px;
+        border: 1px solid var(--sge-border);
+        background-color: var(--sge-body-bg);
+        color: var(--sge-text);
+        font-size: 0.875rem;
+    }
+
+    .carousels-filtro:focus {
+        border-color: var(--sge-primary);
+        box-shadow: 0 0 0 0.2rem rgba(var(--sge-primary-rgb), 0.15);
+    }
+
+    .carousels-contador {
+        margin-left: auto;
+        font-size: 0.8rem;
+        color: var(--sge-text-muted);
+        white-space: nowrap;
+    }
+
+    .carousels-contador strong {
+        color: var(--sge-text);
+        font-weight: 600;
+    }
+
+    /* =================== TABELA =================== */
+    .carousels-card {
+        background: var(--sge-surface);
+        border: 1px solid var(--sge-border);
+        border-radius: var(--sge-radius);
+        box-shadow: var(--sge-shadow-sm);
+        overflow: hidden;
+    }
+
+    .carousels-tabela {
+        margin-bottom: 0;
+    }
+
+    .carousels-tabela thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--sge-surface);
+        padding: 0.875rem 1rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--sge-text-soft);
+        background: var(--sge-hover-bg);
+        border-bottom: 1px solid var(--sge-border);
+        white-space: nowrap;
+    }
+
+    .carousels-tabela tbody td {
+        padding: 0.875rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--sge-border-soft);
+    }
+
+    .carousels-tabela tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .carousels-tabela tbody tr {
+        transition: background-color var(--sge-transition);
+    }
+
+    .carousels-tabela tbody tr:hover {
+        background-color: var(--sge-hover-bg);
+    }
+
+    /* ---------- Capa ---------- */
+    .carousels-capa {
+        position: relative;
+        width: 104px;
+        height: 62px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: var(--sge-hover-bg);
+        border: 1px solid var(--sge-border);
+        box-shadow: var(--sge-shadow-sm);
+        transition: transform var(--sge-transition), box-shadow var(--sge-transition);
+    }
+
+    .carousels-tabela tbody tr:hover .carousels-capa {
+        transform: scale(1.04);
+        box-shadow: var(--sge-shadow);
+    }
+
+    .carousels-capa-vazia {
+        width: 104px;
+        height: 62px;
+        border-radius: 10px;
+        border: 1px dashed var(--sge-border);
+        background: var(--sge-hover-bg);
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        color: var(--sge-text-soft);
+        font-size: 0.62rem;
+        text-align: center;
+    }
+
+    /* ---------- Título ---------- */
+    .carousels-info {
+        min-width: 0;
+    }
+
+    .carousels-nome {
+        font-weight: 600;
+        font-size: 0.925rem;
+        color: var(--sge-text);
+        margin: 0;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 320px;
+    }
+
+    .carousels-legenda {
+        font-size: 0.78rem;
+        color: var(--sge-text-muted);
+        margin: 0.15rem 0 0;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 320px;
+    }
+
+    .carousels-link {
+        font-size: 0.72rem;
+        color: var(--sge-text-soft);
+        margin: 0.2rem 0 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        max-width: 320px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .carousels-selo {
+        display: inline-block;
+        vertical-align: baseline;
+        padding: 0 0.15rem;
+        border-radius: 3px;
+        background: rgba(var(--sge-warning), 0.35);
+        color: inherit;
+        font-weight: 700;
+    }
+
+    /* ---------- Ordem ---------- */
+    .carousels-ordem {
+        display: inline-flex;
+        align-items: stretch;
+        border-radius: 9px;
+        overflow: hidden;
+        border: 1px solid var(--sge-border);
+        background: var(--sge-surface);
+    }
+
+    .carousels-ordem-valor {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 42px;
+        padding: 0 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--sge-primary);
+        background: rgba(var(--sge-primary-rgb), 0.1);
+    }
+
+    .carousels-ordem-botoes {
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid var(--sge-border);
+    }
+
+    .carousels-ordem-btn {
+        border: 0;
+        background: transparent;
+        color: var(--sge-text-muted);
+        font-size: 0.6rem;
+        line-height: 1;
+        padding: 0.3rem 0.45rem;
+        cursor: pointer;
+        transition: background-color var(--sge-transition), color var(--sge-transition);
+    }
+
+    .carousels-ordem-btn + .carousels-ordem-btn {
+        border-top: 1px solid var(--sge-border);
+    }
+
+    .carousels-ordem-btn:hover:not(:disabled) {
+        background: var(--sge-primary);
+        color: #fff;
+    }
+
+    .carousels-ordem-btn:disabled {
+        color: var(--sge-border);
+        cursor: not-allowed;
+    }
+
+    /* ---------- Badges ---------- */
+    .carousels-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.32rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.73rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .carousels-badge--ativo {
+        background: rgba(var(--sge-success), 0.14);
+        color: var(--sge-success);
+    }
+
+    .carousels-badge--inativo {
+        background: rgba(var(--sge-danger), 0.13);
+        color: var(--sge-danger);
+    }
+
+    .carousels-badge--home {
+        background: rgba(var(--sge-info), 0.14);
+        color: var(--sge-info);
+    }
+
+    .carousels-badge--agendado {
+        background: rgba(var(--sge-warning), 0.18);
+        color: #b45309;
+    }
+
+    [data-bs-theme="dark"] .carousels-badge--agendado {
+        color: var(--sge-warning);
+    }
+
+    .carousels-flag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    .carousels-flag--on {
+        background: rgba(var(--sge-success), 0.15);
+        color: var(--sge-success);
+    }
+
+    .carousels-flag--off {
+        background: var(--sge-hover-bg);
+        color: var(--sge-text-soft);
+    }
+
+    .carousels-agendamento {
+        display: block;
+        font-size: 0.7rem;
+        color: var(--sge-text-soft);
+        margin-top: 0.35rem;
+    }
+
+    /* ---------- Ações ---------- */
+    .carousels-acoes {
+        display: inline-flex;
+        gap: 0.375rem;
+        justify-content: flex-end;
+    }
+
+    .carousels-acoes .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border-radius: 8px;
+    }
+
+    /* ---------- Estado vazio ---------- */
+    .carousels-vazio {
+        padding: 3.5rem 1rem;
+        text-align: center;
+    }
+
+    .carousels-vazio-icone {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 1rem;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        background: rgba(var(--sge-primary-rgb), 0.1);
+        color: var(--sge-primary);
+    }
+
+    .carousels-vazio-titulo {
+        font-weight: 600;
+        color: var(--sge-heading);
+        margin-bottom: 0.25rem;
+    }
+
+    .carousels-vazio-texto {
+        font-size: 0.85rem;
+        color: var(--sge-text-muted);
+        margin-bottom: 1.25rem;
+    }
+
+    .carousels-vazio-busca {
+        font-size: 0.8rem;
+        color: var(--sge-text-muted);
+        margin-top: 0.85rem;
+    }
+
+    @media (max-width: 991.98px) {
+        .carousels-contador {
+            margin-left: 0;
+            width: 100%;
+        }
+
+        .carousels-filtro {
+            max-width: none;
+            flex: 1 1 150px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <!-- =================== CABEÇALHO =================== -->
+    <div class="carousels-header d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div>
+            <h1 class="carousels-titulo">Carousels</h1>
+            <p class="carousels-subtitulo">
+                Gerencie os banners da home, a ordem de exibição e a janela de publicação.
+            </p>
+        </div>
+
+        <a href="{{ url('/admin/carousel/cadastrar') }}" class="btn btn-primary px-3">
+            <i class="fas fa-plus me-1"></i>Novo Carousel
+        </a>
+    </div>
+
+    {{ flash() }}
+
+    {% if carousels %}
+
+    <!-- =================== INDICADORES =================== -->
+    <div class="carousels-kpis">
+        <div class="carousels-kpi">
+            <span class="carousels-kpi-icone carousels-kpi-icone--total">
+                <i class="fas fa-images"></i>
+            </span>
+            <div>
+                <div class="carousels-kpi-valor">{{ estatisticas.total }}</div>
+                <div class="carousels-kpi-rotulo">Total</div>
+            </div>
+        </div>
+
+        <div class="carousels-kpi">
+            <span class="carousels-kpi-icone carousels-kpi-icone--ativo">
+                <i class="fas fa-circle-check"></i>
+            </span>
+            <div>
+                <div class="carousels-kpi-valor">{{ estatisticas.ativos }}</div>
+                <div class="carousels-kpi-rotulo">Ativos</div>
+            </div>
+        </div>
+
+        <div class="carousels-kpi">
+            <span class="carousels-kpi-icone carousels-kpi-icone--home">
+                <i class="fas fa-eye"></i>
+            </span>
+            <div>
+                <div class="carousels-kpi-valor">{{ estatisticas.naHome }}</div>
+                <div class="carousels-kpi-rotulo">Na home</div>
+            </div>
+        </div>
+
+        <div class="carousels-kpi">
+            <span class="carousels-kpi-icone carousels-kpi-icone--agendado">
+                <i class="fas fa-clock"></i>
+            </span>
+            <div>
+                <div class="carousels-kpi-valor">{{ estatisticas.agendados }}</div>
+                <div class="carousels-kpi-rotulo">Agendados</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================== BUSCA E FILTROS =================== -->
+    <div class="carousels-toolbar">
+
+        <div class="carousels-busca">
+            <label class="visually-hidden" for="carousels-busca">Buscar carousels</label>
+            <i class="fas fa-search carousels-busca-icone"></i>
+            <input type="search" id="carousels-busca" class="form-control" autocomplete="off"
+                placeholder="Buscar por título, subtítulo, botão ou ordem..."
+                aria-label="Buscar carousels">
+            <div class="carousels-busca-acoes">
+                <kbd class="carousels-busca-dica" title="Atalho: pressione / para focar a busca">/</kbd>
+                <button type="button" class="carousels-busca-limpar" id="carousels-limpar"
+                    title="Limpar busca" aria-label="Limpar busca">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <select class="form-select carousels-filtro" id="carousels-filtro-status" aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            <option value="ativo">Somente ativos</option>
+            <option value="inativo">Somente inativos</option>
+        </select>
+
+        <select class="form-select carousels-filtro" id="carousels-filtro-visibilidade"
+            aria-label="Filtrar por visibilidade">
+            <option value="">Toda visibilidade</option>
+            <option value="na-home">Exibindo na home</option>
+            <option value="agendado">Agendados</option>
+            <option value="oculto">Fora da home</option>
+        </select>
+
+        <button type="button" class="btn btn-outline-secondary d-none" id="carousels-restaurar">
+            <i class="fas fa-rotate-left me-1"></i>Restaurar
+        </button>
+
+        <div class="carousels-contador" id="carousels-contador" aria-live="polite">
+            <strong>{{ estatisticas.total }}</strong>
+            {% if estatisticas.total == 1 %}carousel{% else %}carousels{% endif %}
+        </div>
+    </div>
+
+    <!-- =================== LISTAGEM =================== -->
+    <div class="carousels-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle carousels-tabela" id="carouselsTable">
+                <thead>
+                    <tr>
+                        <th style="width: 130px;">Capa</th>
+                        <th>Conteúdo</th>
+                        <th class="text-center" style="width: 120px;">Ordem</th>
+                        <th class="text-center" style="width: 130px;">Status</th>
+                        <th class="text-center d-none d-xxl-table-cell" style="width: 190px;">Exibição</th>
+                        <th class="text-end" style="width: 190px;">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="carousels-corpo">
+                    {% for carousel in carousels %}
+                    {% set estado = 'oculto' %}
+                    {% if carousel.visivelNaHome %}
+                    {% set estado = 'na-home' %}
+                    {% elseif carousel.status == 'ativo' %}
+                    {% set estado = 'agendado' %}
+                    {% endif %}
+                    <tr data-linha class-status="{{ carousel.status }}" data-status="{{ carousel.status }}"
+                        data-visibilidade="{{ estado }}"
+                        data-busca="{{ carousel.titulo|lower }} {{ carousel.subtitulo|default('')|lower }} {{ carousel.botao|default('')|lower }} {{ carousel.agendamentoResumido|lower }} {{ carousel.status|lower }} {{ estado|replace({'-': ' '}) }} ordem {{ carousel.ordem }}">
+                        <td>
+                            {% if carousel.imagem %}
+                            <img src="{{ url(carousel.imagem) }}" alt="{{ carousel.titulo ?: 'Carousel sem título' }}"
+                                class="carousels-capa" loading="lazy">
+                            {% else %}
+                            <span class="carousels-capa-vazia" title="Carousel sem imagem">
+                                <i class="fas fa-image"></i>
+                                <span>Sem imagem</span>
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="carousels-info">
+                                <span class="carousels-nome js-destaque"
+                                    title="{{ carousel.titulo|default('(sem título)') }}">
+                                    {{ carousel.titulo ?: '(sem título)' }}
+                                </span>
+
+                                {% if carousel.subtitulo %}
+                                <span class="carousels-legenda js-destaque">{{ carousel.subtitulo }}</span>
+                                {% endif %}
+
+                                {% if carousel.botao %}
+                                <span class="carousels-link" title="Botão: {{ carousel.botao }}">
+                                    <i class="fas fa-hand-pointer"></i>
+                                    <span class="js-destaque">{{ carousel.botao }}</span>
+                                </span>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <td class="text-center">
+                            <div class="carousels-ordem">
+                                <span class="carousels-ordem-valor" title="Posição na exibição">{{ carousel.ordem }}</span>
+
+                                <div class="carousels-ordem-botoes">
+                                    <form method="post"
+                                        action="{{ url('/admin/carousel/mover-acima/'~carousel.id) }}">{{ csrf_field() }}
+                                        <button type="submit" class="carousels-ordem-btn" title="Mover para cima"
+                                            {% if loop.first %}disabled{% endif %}>
+                                            <i class="fas fa-chevron-up"></i>
+                                        </button>
+                                    </form>
+
+                                    <form method="post"
+                                        action="{{ url('/admin/carousel/mover-abaixo/'~carousel.id) }}">{{ csrf_field() }}
+                                        <button type="submit" class="carousels-ordem-btn" title="Mover para baixo"
+                                            {% if loop.last %}disabled{% endif %}>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="text-center">
+                            {% if carousel.status == 'ativo' %}
+                            <span class="carousels-badge carousels-badge--ativo">
+                                <i class="fas fa-circle-check"></i>Ativo
+                            </span>
+                            {% else %}
+                            <span class="carousels-badge carousels-badge--inativo">
+                                <i class="fas fa-circle-xmark"></i>Inativo
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center d-none d-xxl-table-cell">
+                            {% if estado == 'na-home' %}
+                            <span class="carousels-badge carousels-badge--home">
+                                <i class="fas fa-eye"></i>Na home
+                            </span>
+                            {% elseif estado == 'agendado' %}
+                            <span class="carousels-badge carousels-badge--agendado" title="Ativo, porém fora da janela de publicação">
+                                <i class="fas fa-clock"></i>Agendado
+                            </span>
+                            {% else %}
+                            <span class="carousels-badge carousels-badge--inativo">
+                                <i class="fas fa-eye-slash"></i>Fora da home
+                            </span>
+                            {% endif %}
+
+                            <small class="carousels-agendamento" title="Janela de publicação">
+                                {{ carousel.agendamentoResumido }}
+                            </small>
+                        </td>
+
+                        <td class="text-end">
+                            <div class="carousels-acoes">
+                                <a href="{{ url('/admin/carousel/detalhes/'~carousel.id) }}"
+                                    class="btn btn-sm btn-outline-primary" title="Visualizar detalhes">
+                                    <i class="fas fa-eye"></i><span class="d-none d-xl-inline">Ver</span>
+                                </a>
+                                <a href="{{ url('/admin/carousel/editar/'~carousel.id) }}"
+                                    class="btn btn-sm btn-outline-secondary" title="Editar carousel">
+                                    <i class="fas fa-pen"></i><span class="d-none d-xl-inline">Editar</span>
+                                </a>
+                                <form method="post" id="form-excluir-carousel-{{ carousel.id }}"
+                                    action="{{ url('/admin/carousel/deletar/'~carousel.id) }}" class="d-inline">{{ csrf_field() }}
+                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Excluir carousel"
+                                        data-bs-toggle="modal" data-bs-target="#modalExcluirCarousel"
+                                        data-form="form-excluir-carousel-{{ carousel.id }}"
+                                        data-titulo="{{ carousel.titulo }}"
+                                        data-ordem="{{ carousel.ordem }}">
+                                        <i class="fas fa-trash"></i><span class="d-none d-xl-inline">Excluir</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    <!-- Linha exibida quando nenhum carousel corresponde à busca -->
+                    <tr id="carousels-sem-resultado" hidden>
+                        <td colspan="6">
+                            <div class="carousels-vazio">
+                                <span class="carousels-vazio-icone">
+                                    <i class="fas fa-magnifying-glass"></i>
+                                </span>
+                                <p class="carousels-vazio-titulo">Nenhum carousel encontrado</p>
+                                <p class="carousels-vazio-texto">
+                                    Ajuste o termo da busca ou restaure os filtros para ver todos os carousels.
+                                </p>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="carousels-limpar-vazio">
+                                    <i class="fas fa-rotate-left me-1"></i>Restaurar lista
+                                </button>
+                                <p class="carousels-vazio-busca" id="carousels-termo-busca"></p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% else %}
+
+    <!-- =================== LISTAGEM VAZIA =================== -->
+    <div class="carousels-card">
+        <div class="carousels-vazio">
+            <span class="carousels-vazio-icone">
+                <i class="fas fa-images"></i>
+            </span>
+            <p class="carousels-vazio-titulo">Nenhum carousel cadastrado</p>
+            <p class="carousels-vazio-texto">
+                Crie o primeiro banner para exibir os destaques no topo da página inicial.
+            </p>
+            <a href="{{ url('/admin/carousel/cadastrar') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Criar primeiro carousel
+            </a>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- Modal de confirmação de exclusão -->
+<div class="modal fade" id="modalExcluirCarousel" tabindex="-1" aria-labelledby="modalExcluirCarouselLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalExcluirCarouselLabel">
+                    <i class="fas fa-triangle-exclamation me-2 text-danger"></i>Confirme Para Excluir
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-1 text-center mb-3">
+                    Tem certeza que deseja excluir o carousel <strong id="modalExcluirCarouselNome"></strong>?
+                </h6>
+                <p class="text-muted small mb-0 text-center" id="modalExcluirCarouselAviso"></p>
+            </div>
+            <div class="modal-footer">
+                <div class="d-flex justify-content-between w-100">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-xmark me-1"></i>Cancelar
+                    </button>
+                    <button type="button" class="btn btn-danger" id="btnConfirmarExclusaoCarousel">
+                        <i class="fas fa-trash me-1"></i>Sim, excluir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        'use strict';
+
+        /* ================================================================
+         * Confirmação de exclusão
+         * ================================================================ */
+        (function modalExclusao() {
+            const modal = document.getElementById('modalExcluirCarousel');
+            const campoNome = document.getElementById('modalExcluirCarouselNome');
+            const campoAviso = document.getElementById('modalExcluirCarouselAviso');
+            const botaoConfirmar = document.getElementById('btnConfirmarExclusaoCarousel');
+
+            if (!modal || !campoNome || !campoAviso || !botaoConfirmar) {
+                return;
+            }
+
+            let formExclusao = null;
+
+            // Preenche a modal com o carousel escolhido na tabela
+            modal.addEventListener('show.bs.modal', function (evento) {
+                const botao = evento.relatedTarget;
+
+                if (!botao) {
+                    return;
+                }
+
+                formExclusao = document.getElementById(botao.dataset.form);
+                campoNome.textContent = botao.dataset.titulo ? botao.dataset.titulo : '(sem título)';
+
+                campoAviso.textContent = botao.dataset.ordem
+                    ? `A imagem será removida do servidor e a ordem ${botao.dataset.ordem} será reorganizada. Esta ação não poderá ser desfeita.`
+                    : 'A imagem será removida do servidor e as ordens serão reorganizadas. Esta ação não poderá ser desfeita.';
+            });
+
+            // Só exclui ao confirmar no botão "Sim, excluir"
+            botaoConfirmar.addEventListener('click', function () {
+                bootstrap.Modal.getInstance(modal).hide();
+
+                if (formExclusao) {
+                    formExclusao.submit();
+                }
+            });
+        })();
+
+        /* ================================================================
+         * Busca dinâmica
+         * ================================================================ */
+        (function buscaDinamica() {
+            const campoBusca = document.getElementById('carousels-busca');
+            const botaoLimpar = document.getElementById('carousels-limpar');
+            const botaoRestaurar = document.getElementById('carousels-restaurar');
+            const botaoLimparVazio = document.getElementById('carousels-limpar-vazio');
+            const filtroStatus = document.getElementById('carousels-filtro-status');
+            const filtroVisibilidade = document.getElementById('carousels-filtro-visibilidade');
+            const contador = document.getElementById('carousels-contador');
+            const linhaVazia = document.getElementById('carousels-sem-resultado');
+            const termoExibido = document.getElementById('carousels-termo-busca');
+
+            if (!campoBusca) {
+                return;
+            }
+
+            const corpo = document.getElementById('carousels-corpo');
+            const linhas = Array.prototype.slice.call(corpo.querySelectorAll('[data-linha]'));
+            const total = linhas.length;
+
+            // Cada linha guarda o texto original do título para o destaque
+            linhas.forEach(function (linha) {
+                linha.dataset.destaques = JSON.stringify(
+                    Array.prototype.map.call(
+                        linha.querySelectorAll('.js-destaque'),
+                        function (el) { return el.textContent.trim(); }
+                    )
+                );
+            });
+
+            /* -------------------- utilidades -------------------- */
+
+            // Remove acentos e normaliza para comparações mais tolerantes
+            function normalizar(texto) {
+                return (texto || '')
+                    .toString()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase();
+            }
+
+            function escaparRegex(texto) {
+                return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+
+            // Monta um padrão que casa tanto "acao" quanto "ação"
+            function padraoAcentuavel(termo) {
+                const variantes = {
+                    a: 'aàáâãä', c: 'cç', e: 'eèéêë', i: 'iìíîï',
+                    n: 'nñ', o: 'oòóôõö', u: 'uùúûü'
+                };
+
+                return termo.split('').map(function (caractere) {
+                    const base = normalizar(caractere);
+
+                    return Object.prototype.hasOwnProperty.call(variantes, base)
+                        ? '[' + variantes[base] + ']'
+                        : escaparRegex(caractere);
+                }).join('');
+            }
+
+            // Realça os termos buscados sem alterar o texto original
+            function destacar(linha, termos) {
+                let textos = [];
+
+                try {
+                    textos = JSON.parse(linha.dataset.destaques || '[]');
+                } catch (erro) {
+                    textos = [];
+                }
+
+                const alvos = linha.querySelectorAll('.js-destaque');
+
+                if (!termos.length) {
+                    Array.prototype.forEach.call(alvos, function (el, indice) {
+                        if (typeof textos[indice] === 'string') {
+                            el.textContent = textos[indice];
+                        }
+                    });
+
+                    return;
+                }
+
+                const padrao = new RegExp(termos.map(padraoAcentuavel).join('|'), 'gi');
+
+                Array.prototype.forEach.call(alvos, function (el, indice) {
+                    const original = textos[indice];
+
+                    if (typeof original !== 'string') {
+                        return;
+                    }
+
+                    // Reconstrói o conteúdo com nós de texto, nunca via innerHTML
+                    el.textContent = '';
+
+                    let cursor = 0;
+                    let achado = padrao.exec(original);
+
+                    while (achado !== null) {
+                        if (achado.index > cursor) {
+                            el.appendChild(document.createTextNode(original.slice(cursor, achado.index)));
+                        }
+
+                        const marca = document.createElement('span');
+                        marca.className = 'carousels-selo';
+                        marca.textContent = achado[0];
+                        el.appendChild(marca);
+
+                        cursor = achado.index + achado[0].length;
+                        achado = padrao.exec(original);
+                    }
+
+                    if (cursor < original.length) {
+                        el.appendChild(document.createTextNode(original.slice(cursor)));
+                    }
+                });
+            }
+
+            /* -------------------- filtragem -------------------- */
+
+            let temporizador = null;
+
+            function filtrar() {
+                const termos = normalizar(campoBusca.value).split(/\s+/).filter(Boolean);
+                const status = filtroStatus ? filtroStatus.value : '';
+                const visibilidade = filtroVisibilidade ? filtroVisibilidade.value : '';
+                let visiveis = 0;
+
+                linhas.forEach(function (linha) {
+                    const busca = normalizar(linha.dataset.busca);
+                    const combinaBusca = termos.every(function (termo) {
+                        return busca.indexOf(termo) !== -1;
+                    });
+                    const combinaStatus = !status || linha.dataset.status === status;
+                    const combinaVisibilidade = !visibilidade || linha.dataset.visibilidade === visibilidade;
+                    const corresponde = combinaBusca && combinaStatus && combinaVisibilidade;
+
+                    linha.hidden = !corresponde;
+
+                    if (corresponde) {
+                        visiveis++;
+                        destacar(linha, termos);
+                    } else {
+                        destacar(linha, []);
+                    }
+                });
+
+                // Estado vazio: só aparece quando existe busca/filtro ativo
+                if (linhaVazia) {
+                    linhaVazia.hidden = visiveis !== 0;
+                }
+
+                if (termoExibido) {
+                    termoExibido.textContent = termos.length
+                        ? 'Termo buscado: ' + campoBusca.value.trim()
+                        : '';
+                }
+
+                if (contador) {
+                    const rotulo = total === 1 ? 'carousel' : 'carousels';
+
+                    contador.innerHTML = visiveis === total
+                        ? '<strong>' + total + '</strong> ' + rotulo
+                        : '<strong>' + visiveis + '</strong> de ' + total + ' ' + rotulo;
+                }
+
+                if (botaoLimpar) {
+                    botaoLimpar.classList.toggle('is-visivel', campoBusca.value.length > 0);
+                }
+
+                if (botaoRestaurar) {
+                    botaoRestaurar.classList.toggle('d-none', !termos.length && !status && !visibilidade);
+                }
+            }
+
+            function agendar() {
+                window.clearTimeout(temporizador);
+                temporizador = window.setTimeout(filtrar, 160);
+            }
+
+            function restaurar() {
+                campoBusca.value = '';
+
+                if (filtroStatus) {
+                    filtroStatus.value = '';
+                }
+
+                if (filtroVisibilidade) {
+                    filtroVisibilidade.value = '';
+                }
+
+                filtrar();
+                campoBusca.focus();
+            }
+
+            /* -------------------- eventos -------------------- */
+
+            campoBusca.addEventListener('input', agendar);
+            campoBusca.addEventListener('search', agendar);
+
+            if (filtroStatus) {
+                filtroStatus.addEventListener('change', filtrar);
+            }
+
+            if (filtroVisibilidade) {
+                filtroVisibilidade.addEventListener('change', filtrar);
+            }
+
+            if (botaoLimpar) {
+                botaoLimpar.addEventListener('click', function () {
+                    campoBusca.value = '';
+                    filtrar();
+                    campoBusca.focus();
+                });
+            }
+
+            if (botaoRestaurar) {
+                botaoRestaurar.addEventListener('click', restaurar);
+            }
+
+            if (botaoLimparVazio) {
+                botaoLimparVazio.addEventListener('click', restaurar);
+            }
+
+            // Atalho "/" para focar a busca, Escape para limpá-la
+            document.addEventListener('keydown', function (evento) {
+                const alvo = evento.target;
+                const digitando = alvo && (
+                    alvo.tagName === 'INPUT'
+                    || alvo.tagName === 'TEXTAREA'
+                    || alvo.tagName === 'SELECT'
+                    || alvo.isContentEditable
+                );
+
+                if (evento.key === '/' && !digitando && !evento.ctrlKey && !evento.metaKey) {
+                    evento.preventDefault();
+                    campoBusca.focus();
+                    campoBusca.select();
+                }
+
+                if (evento.key === 'Escape' && document.activeElement === campoBusca) {
+                    campoBusca.value = '';
+                    filtrar();
+                }
+            });
+
+            filtrar();
+        })();
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="card col-lg-8 mx-auto">
+        <div class="card-header mt-3 bg-transparent border-0">
+            <h3 class="card-title">
+                {{ contato.assunto ?? 'Mensagem de Contato' }}
+            </h3>
+            <p class="text-muted mb-0">
+                Mensagem de <b>{{ contato.nome ?? '' }}</b>
+            </p>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Nome</label>
+                    <input type="text" class="form-control" value="{{ contato.nome ?? '' }}" disabled>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label">E-mail</label>
+                    <input type="text" class="form-control" value="{{ contato.email ?? '' }}" disabled>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Telefone</label>
+                    <input type="text" class="form-control" value="{{ contato.telefone ? formatarTelefone(contato.telefone) : '-' }}" disabled>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Assunto</label>
+                <input type="text" class="form-control" value="{{ contato.assunto ?? '' }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Mensagem</label>
+                <textarea class="form-control" rows="6" style="resize: none;" disabled>{{ contato.mensagem ?? '' }}</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Recebido em</label>
+                    <input type="text" class="form-control" value="{{ formatarDataPtBr(contato.cadastrado_em ?? '') }}" disabled>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Status</label>
+                    <input type="text" class="form-control"
+                        value="{{ contato.lido == 1 ? 'Lida' : 'Não lida' }}" disabled>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-transparent border-0">
+            <div class="d-flex justify-content-between pb-3">
+                <a href="{{ url('/admin/contatos') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar para mensagens
+                </a>
+
+                <div class="d-flex gap-2">
+                    <a href="mailto:{{ contato.email }}" class="btn btn-primary">
+                        <i class="fas fa-reply me-1"></i>Responder por e-mail
+                    </a>
+                    <form method="post" action="{{ url('/admin/contato/deletar/'~contato.id) }}"
+                        onsubmit="return confirm('Excluir esta mensagem?')">{{ csrf_field() }}
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="fas fa-trash me-1"></i>Excluir
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

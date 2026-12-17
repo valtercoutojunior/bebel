@@ -1,0 +1,65 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="card col-lg-6 mx-auto">
+        <div class="card-header mt-3 bg-transparent border-0">
+            <h3 class="card-title">
+                {{ vinculo is defined ? 'Editar Vinculação de Tag' : 'Nova Vinculação de Tag' }}
+            </h3>
+            <p class="text-muted small mb-0">
+                {{ vinculo is defined ? 'Atualize a associação entre post e tag' : 'Selecione o post e a tag para vincular' }}
+            </p>
+        </div>
+
+        <form method="post"
+            action="{{ vinculo is defined ? url('/admin/post-tag/atualizar/'~vinculo.id) : url('/admin/post-tag/armazenar') }}">{{ csrf_field() }}
+            <div class="card-body">
+
+                <div class="col-12 mb-4">
+                    <label for="post_id" class="form-label fw-semibold">Post</label>
+                    <select name="post_id" id="post_id" class="{{ classeErro('post_id') }}" required>
+                        <option value="">Selecione um post</option>
+                        {% for post in posts %}
+                        <option value="{{ post.id }}" {% if vinculo is defined and vinculo.post_id==post.id %}selected{% endif %}>
+                            {{ post.titulo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {{ erro('post_id') }}
+                </div>
+
+                <div class="col-12 mb-4">
+                    <label for="tag_id" class="form-label fw-semibold">Tag</label>
+                    <select name="tag_id" id="tag_id" class="{{ classeErro('tag_id') }}" required>
+                        <option value="">Selecione uma tag</option>
+                        {% for tag in tags %}
+                        <option value="{{ tag.id }}" {% if vinculo is defined and vinculo.tag_id==tag.id %}selected{% endif %}>
+                            {{ tag.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {{ erro('tag_id') }}
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0">
+                <div class="d-flex justify-content-between pb-3">
+                    <a href="{{ url('/admin/post-tags') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar
+                    </a>
+
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-save me-2"></i>{{ vinculo is defined ? 'Salvar alterações' : 'Vincular tag' }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

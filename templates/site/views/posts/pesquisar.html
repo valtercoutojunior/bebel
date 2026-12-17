@@ -1,0 +1,139 @@
+{% extends 'base.html' %} {% block conteudo %}
+<section class="bg-primary text-white py-5">
+  <div class="container text-center">
+    <h1 class="display-4 fw-bold">Detalhes do Post</h1>
+    <p class="lead">Informações sobre o post</p>
+  </div>
+</section>
+
+<section class="py-5" id="posts">
+  <div class="container">
+    <div class="row">
+      <!-- Coluna Principal - Grid de Posts -->
+      <div class="col-12 col-lg-8">
+        {% if posts%}
+        <div class="text-center mb-4">
+          <h2 class="fw-bold text-dark">Todos os Posts</h2>
+          <p class="text-muted">Descubra aqui todos os posts já cadastrados.</p>
+        </div>
+
+        <div class="row g-4">
+          {% for post in posts %}
+          <!-- Post 1 -->
+          <div class="col-12 col-md-6">
+            <div class="card h-100 card-post shadow-lg">
+              <span class="badge bg-primary position-absolute top-0 start-0 m-2">
+                {{ post.categoria_nome }}
+              </span>
+
+              <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&amp;h=200&amp;fit=crop"
+                class="card-img-top img-fluid card-post-cover" alt="Post 1" />
+              <div class="card-body">
+                <a href="{{url('/post/'~post.slug)}}" class="text-decoration-none">
+                  <h5 class="card-title fw-bold text-center mb-3 card-post-title text-dark">
+                    {{ post.titulo }}
+                  </h5>
+                </a>
+
+                <p class="card-text text-muted card-post-description">
+                  {{ post.resumo }}
+                </p>
+              </div>
+
+              <div class="card-footer border-0 bg-transparent">
+                <div class="d-flex flex-row">
+                  <div class="p-2 flex-grow-1">
+                    <div class="d-flex align-items-center">
+                      <div class="fst-bold fst-italic text-center card-post-author-name">
+                        <small class="text-muted">
+                          <img
+                            src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=80&amp;h=80&amp;fit=crop"
+                            class="rounded-circle card-post-author-img" alt="Imagem de {{ post.usuario_nome }}" />
+                        </small>
+                        <small class="text-muted text-nowrap">
+                          {{ post.usuario_nome }}
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="p-2 flex-fill text-center">
+                    <small class="text-muted">
+                      <i class="bi bi-calendar3 me-1"></i>
+                    </small>
+                    <small class="text-muted fst-italic text-nowrap">
+                      {{ post.publicado_em|date("m/d/Y H:i",
+                      "America/Sao_Paulo")}}
+                    </small>
+                  </div>
+
+                  <div class="p-2 flex-fill text-center">
+                    <small class="text-muted">
+                      <i class="bi bi-clock"></i>
+                    </small>
+                    <small class="text-muted small text-nowrap">9 minutos</small>
+                  </div>
+
+                  <div class="p-2 flex-fill text-center">
+                    <small class="text-muted">
+                      <i class="bi bi-eye me-1"></i>
+                    </small>
+                    <small class="text-muted small text-nowrap">
+                      {{ post.visualizacoes}}
+                    </small>
+                  </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                  <a href="{{ url('/post/'~post.slug) }}" class="btn btn-primary">
+                    <i class="bi bi-arrow-right-circle me-2"></i>Ler post...
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Paginação -->
+        <nav class="mt-5">
+          <ul class="pagination justify-content-center">
+            <li class="page-item disabled">
+              <a class="page-link" href="#"><i class="bi bi-chevron-left"></i></a>
+            </li>
+            <li class="page-item active">
+              <a class="page-link" href="#">1</a>
+            </li>
+            <li class="page-item"><a class="page-link" href="#">2</a></li>
+            <li class="page-item"><a class="page-link" href="#">3</a></li>
+            <li class="page-item">
+              <a class="page-link" href="#"><i class="bi bi-chevron-right"></i></a>
+            </li>
+          </ul>
+        </nav>
+        {% else %}
+        <div class="p-5 text-center bg-body-tertiary rounded-3"> <svg class="bi mt-4 mb-3"
+            style="color: var(--bs-indigo);" width="100" height="100" aria-hidden="true">
+            <use xlink:href="#bootstrap"></use>
+          </svg>
+          <h1 class="text-body-emphasis">Nada aqui</h1>
+          <p class="col-lg-8 mx-auto fs-5 text-muted">
+            Desculpe, mas não encontramos nenhuma postagem. Tente novamente com uma palavra
+            diferente!
+          </p>
+          <div class="d-inline-flex gap-2 mb-5">
+            <a href="{{ url('/') }}" class="d-inline-flex align-items-center btn btn-primary btn-lg px-4 rounded-pill" type="button">
+              Voltar para a página inicial
+              <i class="bi bi-arrow-right-circle ms-2"></i>
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-12 col-lg-4">{% include '_fragmentos/aside.html' %}</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

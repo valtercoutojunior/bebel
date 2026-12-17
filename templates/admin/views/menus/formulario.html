@@ -1,0 +1,153 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-lg-11 col-xl-10 col-xxl-8 mx-auto shadow-sm">
+        <div class="card-header pt-4 pb-3 bg-transparent border-0">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px;">
+                    <i class="fas fa-bars fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">{{ menu is defined ? 'Editar Menu' : 'Novo Menu' }}</h3>
+                    <p class="text-muted small mb-0">
+                        {{ menu is defined
+                        ? 'Atualize os dados do menu "' ~ menu.nome ~ '"'
+                        : 'Preencha os dados para cadastrar um novo menu' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" novalidate
+            action="{{ menu is defined ? url('/admin/menu/atualizar/' ~ menu.id) : url('/admin/menu/armazenar') }}">{{ csrf_field() }}
+            <div class="card-body pt-2">
+
+                {{ flash() | raw }}
+
+                <div class="row">
+                    <div class="col-md-8 mb-4">
+                        <label for="nome" class="form-label fw-semibold">Nome</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-tag text-muted"></i></span>
+                            <input type="text" name="nome" id="nome" class="{{ classeErro('nome') }}"
+                                placeholder="Ex: Menu Principal" value="{{ old('nome', menu.nome ?? '') }}" autofocus
+                                required>
+                            {{ erro('nome') }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="status" class="form-label fw-semibold">Status</label>
+                        {% set statusAtual = old('status', menu.status ?? 'ativo') %}
+                        <select name="status" id="status" class="{{ classeErro('status', 'form-select') }}">
+                            <option value="ativo" {% if statusAtual == 'ativo' %}selected{% endif %}>Ativo</option>
+                            <option value="inativo" {% if statusAtual == 'inativo' %}selected{% endif %}>Inativo</option>
+                        </select>
+                        {{ erro('status') }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8 mb-4">
+                        <label for="localizacao" class="form-label fw-semibold">Localização</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-location-dot text-muted"></i></span>
+                            <input type="text" name="localizacao" id="localizacao"
+                                class="{{ classeErro('localizacao') }}" list="lista-localizacoes"
+                                placeholder="Ex: header" value="{{ old('localizacao', menu.localizacao ?? '') }}">
+                            {{ erro('localizacao') }}
+                        </div>
+                        <div class="form-text">
+                            Define onde o menu é usado no site. <code>header</code> monta o topo e
+                            <code>footer</code> monta os links do rodapé.
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="icone" class="form-label fw-semibold">Ícone</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent">
+                                <i class="fas {{ old('icone', menu.icone ?? '') ?: 'fa-bars' }}" id="icone-preview-icon"></i>
+                            </span>
+                            <input type="text" name="icone" id="icone" class="{{ classeErro('icone') }}"
+                                placeholder="Ex: fa-bars" value="{{ old('icone', menu.icone ?? '') }}">
+                            {{ erro('icone') }}
+                        </div>
+                        <div class="form-text">Classe do Font Awesome. Opcional.</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="slug" class="form-label fw-semibold">
+                        Slug
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal ms-1">gerado
+                            automaticamente</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent"><i class="fas fa-link text-muted"></i></span>
+                        <input type="text" name="slug" id="slug" class="{{ classeErro('slug') }}"
+                            placeholder="menu-principal" value="{{ old('slug', menu.slug ?? '') }}">
+                        {{ erro('slug') }}
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label for="descricao" class="form-label fw-semibold">Descrição</label>
+                    <textarea name="descricao" id="descricao" class="{{ classeErro('descricao') }}"
+                        placeholder="Onde este menu é utilizado no site (opcional)"
+                        style="resize: none; height: 80px;">{{ old('descricao', menu.descricao ?? '') }}</textarea>
+                    {{ erro('descricao') }}
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0 pb-4">
+                <div class="d-flex justify-content-between py-2">
+                    <a href="{{ url('/admin/menus') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button class="btn btn-primary px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Salvar menu
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<datalist id="lista-localizacoes">
+    <option value="header"></option>
+    <option value="footer"></option>
+    <option value="mobile"></option>
+    <option value="sidebar"></option>
+</datalist>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('nome').addEventListener('input', function () {
+        document.getElementById('slug').value = gerarSlug(this.value);
+    });
+
+    function gerarSlug(texto) {
+        return texto
+            .toString()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-');
+    }
+
+    const campoIcone = document.getElementById('icone');
+    const previewIcon = document.getElementById('icone-preview-icon');
+
+    campoIcone.addEventListener('input', function () {
+        previewIcon.className = 'fas ' + (this.value.trim() || 'fa-bars');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,449 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<section class="py-5" id="painel-site">
+  <div class="container">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+      <div>
+        <h1 class="h3 mb-1">Meu perfil</h1>
+        <p class="text-muted mb-0">Edite os seus dados de cadastro.</p>
+      </div>
+      <a href="{{ url('/painel') }}" class="btn btn-outline-primary">
+        <i class="fa-solid fa-arrow-left me-2"></i>Voltar ao painel
+      </a>
+    </div>
+
+    {{ flash() }}
+
+    <div class="row">
+      <div class="col-12 col-lg-4">
+        <!-- Avatar -->
+        <div class="card border-0 shadow-sm h-100">
+
+          <div class="card-header bg-transparent border-0 pt-3 px-4">
+            <h5 class="mb-0"><i class="fa-solid fa-image me-2"></i>
+              Foto de perfil
+            </h5>
+          </div>
+
+          <form method="post" action="{{ url('/painel/perfil/avatar') }}" enctype="multipart/form-data">
+            {{ csrf_field() }}
+            <div class="card-body text-center mb-2">
+              <img id="preview-avatar"
+                src="{{ usuario.avatar ? url(usuario.avatar) : url('uploads/avatares/no-avatar.png') }}"
+                class="img-fluid rounded shadow-sm" alt="Avatar atual">
+            </div>
+
+            <div class="card-footer bg-transparent border-0">
+              <div class="flex-grow-1 w-100 mb-5">
+                <input type="file" name="avatar" id="avatar" class="{{ classeErro('avatar') }}" accept="image/*"
+                  required>
+                {{ erro('avatar') }}
+                <div class="form-text small">
+                  A imagem será recortada automaticamente em formato quadrado. Tamanho máximo: 3MB
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fa-solid fa-upload me-1"></i>Atualizar avatar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      {% set tabEndereco = temErro('cep') or temErro('endereco') or temErro('numero') or temErro('complemento') or
+      temErro('bairro') or temErro('cidade') or temErro('uf') or temErro('observacao') %}
+      {% set tabSenha = temErro('senha_atual') or temErro('senha_nova') or temErro('senha_nova_confirmation') %}
+      {% set tabDados = not tabEndereco and not tabSenha %}
+
+      <!-- Abas do perfil -->
+      <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+
+          <div class="card-header bg-transparent border-0 pt-3 px-4 pb-0">
+            <ul class="nav nav-tabs nav-pills nav-fill" id="myTab" role="tablist">
+
+              <li class="nav-item" role="presentation">
+                <button class="nav-link {{ tabDados ? 'active' : '' }}" id="dados-pessoais-tab" data-bs-toggle="tab"
+                  data-bs-target="#dados-pessoais" type="button" role="tab" aria-controls="dados-pessoais"
+                  aria-selected="{{ tabDados ? 'true' : 'false' }}">
+                  <i class="fa-solid fa-user me-1"></i>Dados pessoais
+                </button>
+              </li>
+
+              <li class="nav-item" role="presentation">
+                <button class="nav-link {{ tabEndereco ? 'active' : '' }}" id="endereco-tab" data-bs-toggle="tab"
+                  data-bs-target="#aba-endereco" type="button" role="tab" aria-controls="aba-endereco"
+                  aria-selected="{{ tabEndereco ? 'true' : 'false' }}">
+                  <i class="fa-solid fa-location-dot me-1"></i>Endereço
+                </button>
+              </li>
+
+
+              <li class="nav-item" role="presentation">
+                <button class="nav-link {{ tabSenha ? 'active' : '' }}" id="senha-tab" data-bs-toggle="tab"
+                  data-bs-target="#senha" type="button" role="tab" aria-controls="senha"
+                  aria-selected="{{ tabSenha ? 'true' : 'false' }}">
+                  <i class="fa-solid fa-key me-1"></i>Senha
+                </button>
+              </li>
+
+            </ul>
+          </div>
+
+          <div class="card-body px-4 py-4">
+
+            <div class="tab-content" id="perfilTabsConteudo">
+
+              <!-- Tab: Dados pessoais -->
+              <div class="tab-pane fade {{ tabDados ? 'show active' : '' }}" id="dados-pessoais" role="tabpanel"
+                aria-labelledby="dados-pessoais-tab">
+
+                <form method="post" action="{{ url('/painel/perfil') }}" novalidate>{{ csrf_field() }}
+
+                  <div class="col-12 mb-3">
+                    <label for="nome" class="form-label fw-semibold">Nome completo</label>
+                    <input type="text" name="nome" id="nome" class="{{ classeErro('nome') }} form-control-lg"
+                      value="{{ old('nome', usuario.nome) }}" required>
+                    {{ erro('nome') }}
+                  </div>
+
+                  <div class="row">
+                    <div class="col-12 col-lg-6 mb-3">
+                      <label for="email" class="form-label fw-semibold">E-mail</label>
+                      <input type="email" name="email" id="email" class="{{ classeErro('email') }}"
+                        value="{{ old('email', usuario.email) }}" required>
+                      {{ erro('email') }}
+                    </div>
+
+                    <div class="col-12 col-lg-3 mb-3">
+                      <label for="cpf" class="form-label fw-semibold">CPF</label>
+                      <input type="text" name="cpf" id="cpf" class="{{ classeErro('cpf') }}"
+                        placeholder="000.000.000-00" maxlength="14" inputmode="numeric"
+                        value="{{ old('cpf', formatarCpf(usuario.cpf ?? '')) }}">
+                      {{ erro('cpf') }}
+                    </div>
+
+                    <div class="col-12 col-lg-3 mb-3">
+                      <label for="telefone" class="form-label fw-semibold">Telefone</label>
+                      <input type="text" name="telefone" id="telefone" class="{{ classeErro('telefone') }}"
+                        placeholder="(00) 00000-0000" value="{{ old('telefone', usuario.telefone ?? '') }}">
+                      {{ erro('telefone') }}
+                    </div>
+
+                    <div class="col-12 mb-3">
+                      <label for="biografia" class="form-label fw-semibold">Biografia</label>
+                      <textarea name="biografia" id="biografia" rows="4" class="{{ classeErro('biografia') }}"
+                        placeholder="Conte um pouco sobre você (opcional)"
+                        style="height: 140px;  resize: none;">{{ old('biografia', usuario.biografia ?? '') }}</textarea>
+                      {{ erro('biografia') }}
+                    </div>
+                  </div>
+
+                  <div class="d-flex justify-content-end gap-2 mt-2">
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fa-solid fa-check me-2"></i>Salvar Dados Pessoais
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Tab: Endereço -->
+              <div class="tab-pane fade {{ tabEndereco ? 'show active' : '' }}" id="aba-endereco" role="tabpanel"
+                aria-labelledby="endereco-tab">
+                <form method="post" action="{{ url('/painel/perfil/endereco') }}" novalidate>{{ csrf_field() }}
+
+                  <div class="row">
+
+                    <div class="col-12 col-lg-2 mb-3">
+                      <label for="cep" class="form-label fw-semibold">CEP</label>
+                      <input type="text" name="cep" id="cep" class="{{ classeErro('cep') }}" placeholder="00000-000"
+                        maxlength="9" value="{{ old('cep', usuario.cep ?? '') }}" onblur="buscarCEP(this.value)">
+                      {{ erro('cep') }}
+                    </div>
+
+                    <div class="col-12 col-lg-8 mb-3">
+                      <label for="endereco" class="form-label fw-semibold">Endereço</label>
+                      <input type="text" name="endereco" id="endereco" class="{{ classeErro('endereco') }}"
+                        value="{{ old('endereco', usuario.endereco ?? '') }}">
+                      {{ erro('endereco') }}
+                    </div>
+
+                    <div class="col-12 col-lg-2 mb-3">
+                      <label for="numero" class="form-label fw-semibold">Número</label>
+                      <input type="text" name="numero" id="numero" class="{{ classeErro('numero') }}"
+                        value="{{ old('numero', usuario.numero ?? '') }}">
+                      {{ erro('numero') }}
+                    </div>
+
+                  </div>
+
+
+                  <div class="row">
+
+                    <div class="col-12 col-lg-5 mb-3">
+                      <label for="bairro" class="form-label fw-semibold">Bairro</label>
+                      <input type="text" name="bairro" id="bairro" class="{{ classeErro('bairro') }}"
+                        value="{{ old('bairro', usuario.bairro ?? '') }}">
+                      {{ erro('bairro') }}
+                    </div>
+
+                    <div class="col-12 col-lg-5 mb-3">
+                      <label for="cidade" class="form-label fw-semibold">Cidade</label>
+                      <input type="text" name="cidade" id="cidade" class="{{ classeErro('cidade') }}"
+                        value="{{ old('cidade', usuario.cidade ?? '') }}">
+                      {{ erro('cidade') }}
+                    </div>
+
+                    <div class="col-12 col-lg-2 mb-3">
+                      <label for="uf" class="form-label fw-semibold">UF</label>
+                      {% set ufAtual = old('uf', usuario.uf ?? '') %}
+                      <select name="uf" id="uf" class="{{ classeErro('uf', 'form-select') }}">
+                        <option value="">Selecione...</option>
+                        {% for uf in
+                        ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']
+                        %}
+                        <option value="{{ uf }}" {% if ufAtual==uf %}selected{% endif %}>{{ uf }}</option>
+                        {% endfor %}
+                      </select>
+                      {{ erro('uf') }}
+                    </div>
+                  </div>
+
+                  <div class="col-12 mb-3">
+                    <label for="complemento" class="form-label fw-semibold">Complemento</label>
+                    <input type="text" name="complemento" id="complemento" class="{{ classeErro('complemento') }}"
+                      placeholder="Apto., bloco, sala... (opcional)"
+                      value="{{ old('complemento', usuario.complemento ?? '') }}">
+                    {{ erro('complemento') }}
+                  </div>
+
+                  <div class="col-12 mb-3">
+                    <label for="observacao" class="form-label fw-semibold">Observação</label>
+                    <textarea name="observacao" id="observacao" rows="3" class="{{ classeErro('observacao') }}"
+                      placeholder="Informações adicionais para contato ou entrega (opcional)"
+                      style="height: 150px; resize: none;">{{ old('observacao', usuario.observacao ?? '') }}</textarea>
+                    {{ erro('observacao') }}
+                  </div>
+
+
+                  <div class="d-flex justify-content-end gap-2 mt-2">
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fa-solid fa-check me-2"></i>Salvar Dados de Endereço
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Tab: Senha -->
+              <div class="tab-pane fade {{ tabSenha ? 'show active' : '' }}" id="senha" role="tabpanel"
+                aria-labelledby="senha-tab">
+                <form method="post" action="{{ url('/painel/perfil/senha') }}" novalidate>{{ csrf_field() }}
+                  <div class="row">
+                    <div class="col-12  mb-3">
+                      <label for="senha_atual" class="form-label fw-semibold">Senha atual</label>
+                      <input type="password" name="senha_atual" id="senha_atual" class="{{ classeErro('senha_atual') }}"
+                        autocomplete="current-password" required>
+                      {{ erro('senha_atual') }}
+                    </div>
+                  </div>
+
+                  <div class="row">
+
+                    <div class="col-12 mb-3">
+                      <label for="senha_nova" class="form-label fw-semibold">Nova senha</label>
+                      <input type="password" name="senha_nova" id="senha_nova" class="{{ classeErro('senha_nova') }}"
+                        autocomplete="new-password" required>
+                      {{ erro('senha_nova') }}
+                      <div class="form-text">Use pelo menos 6 caracteres.</div>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                      <label for="senha_nova_confirmation" class="form-label fw-semibold">Confirmar nova senha</label>
+                      <input type="password" name="senha_nova_confirmation" id="senha_nova_confirmation"
+                        class="{{ classeErro('senha_nova') }}" autocomplete="new-password" required>
+                      {{ erro('senha_nova') }}
+                    </div>
+                  </div>
+
+                  <div class="d-flex justify-content-end gap-2 mt-2">
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fa-solid fa-key me-2"></i>Alterar Minha Senha
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+      <!-- fim Abas do perfil -->
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var inputAvatar = document.getElementById('avatar');
+  if (inputAvatar) {
+    inputAvatar.addEventListener('change', function () {
+      var arquivo = this.files[0];
+      if (!arquivo) return;
+
+      var leitor = new FileReader();
+      leitor.onload = function (evento) {
+        var preview = document.getElementById('preview-avatar');
+        if (preview) preview.src = evento.target.result;
+      };
+      leitor.readAsDataURL(arquivo);
+    });
+  }
+
+  function mascararTelefone(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 11);
+    if (digitos.length <= 2) return digitos;
+
+    const ddd = digitos.slice(0, 2);
+    const restante = digitos.slice(2);
+
+    if (digitos.length <= 10) {
+      // (00) 0000-0000
+      return '(' + ddd + ') ' +
+        (restante.length > 4 ? restante.slice(0, 4) + '-' + restante.slice(4) : restante);
+    }
+    // (00) 00000-0000
+    return '(' + ddd + ') ' +
+      (restante.length > 5 ? restante.slice(0, 5) + '-' + restante.slice(5) : restante);
+  }
+
+  function mascararCpf(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 11);
+    let formatado = digitos;
+
+    if (digitos.length > 3) {
+      formatado = digitos.slice(0, 3) + '.' + digitos.slice(3);
+    }
+    if (digitos.length > 6) {
+      formatado = formatado.slice(0, 7) + '.' + formatado.slice(7);
+    }
+    if (digitos.length > 9) {
+      formatado = formatado.slice(0, 11) + '-' + formatado.slice(11);
+    }
+    return formatado;
+  }
+
+  const telefoneInput = document.getElementById('telefone');
+  if (telefoneInput) {
+    telefoneInput.addEventListener('input', function () {
+      this.value = mascararTelefone(this.value);
+    });
+  }
+
+  const cpfInput = document.getElementById('cpf');
+  if (cpfInput) {
+    cpfInput.addEventListener('input', function () {
+      this.value = mascararCpf(this.value);
+    });
+  }
+
+
+
+
+  const cepInput = document.getElementById('cep');
+
+  function mascararCep(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 8);
+    if (digitos.length <= 5) return digitos;
+    return digitos.slice(0, 5) + '-' + digitos.slice(5);
+  }
+
+
+  //Buscar endereço pelo CEP
+  async function buscarCEP(cep) {
+    // Remove caracteres que não sejam números
+    cep = cep.replace(/\D/g, '');
+
+    // Verifica se o CEP possui 8 dígitos
+    if (cep.length !== 8) {
+      return false;
+    }
+
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+
+      if (!response.ok) {
+        throw new Error('Erro ao consultar o CEP.');
+      }
+
+      const dados = await response.json();
+
+
+      // CEP não encontrado
+      if (dados.erro) {
+        alert('CEP não encontrado.');
+        return false;
+      }
+
+      // Preenche os campos
+      document.getElementById('endereco').value = dados.logradouro || '';
+      document.getElementById('bairro').value = dados.bairro || '';
+      document.getElementById('cidade').value = dados.localidade || '';
+      document.getElementById('uf').value = dados.uf || '';
+      document.getElementById('complemento').value = dados.complemento || '';
+      document.getElementById('numero').focus();
+
+      return dados;
+
+    } catch (error) {
+      console.error('Erro ao buscar CEP:', error);
+      alert('Não foi possível consultar o CEP.');
+      return false;
+    }
+  }
+
+
+  // if (cepInput) {
+  //   cepInput.addEventListener('input', function () {
+  //     this.value = mascararCep(this.value);
+  //   });
+
+  //   cepInput.addEventListener('blur', function () {
+  //     const cep = this.value.replace(/\D/g, '');
+  //     if (cep.length !== 8) return;
+
+  //     fetch('{{ url('/painel/perfil/cep/') }}' + cep)
+  //       .then(function (resposta) { return resposta.json(); })
+  //       .then(function (dados) {
+  //         if (!dados.sucesso) {
+  //           alert(dados.mensagem || 'Não foi possível localizar o endereço para este CEP.');
+  //           return;
+  //         }
+  //         if (document.getElementById('endereco').value === '') {
+  //           document.getElementById('endereco').value = dados.logradouro || '';
+  //         }
+  //         if (document.getElementById('bairro').value === '') {
+  //           document.getElementById('bairro').value = dados.bairro || '';
+  //         }
+  //         if (document.getElementById('cidade').value === '') {
+  //           document.getElementById('cidade').value = dados.cidade || '';
+  //         }
+  //         if (document.getElementById('uf').value === '') {
+  //           document.getElementById('uf').value = dados.uf || '';
+  //         }
+  //       })
+  //       .catch(function () {
+  //         alert('Não foi possível consultar o CEP no momento. Tente novamente.');
+  //       });
+  //   });
+  // }
+
+
+
+</script>
+{% endblock %}

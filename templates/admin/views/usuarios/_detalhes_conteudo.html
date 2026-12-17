@@ -1,0 +1,309 @@
+{% if usuario.status == 'ativo' %}
+{% set statusBadge = 'bg-success' %}
+{% set statusRotulo = 'Ativo' %}
+{% elseif usuario.status == 'bloqueado' %}
+{% set statusBadge = 'bg-danger' %}
+{% set statusRotulo = 'Bloqueado' %}
+{% else %}
+{% set statusBadge = 'bg-secondary' %}
+{% set statusRotulo = 'Inativo' %}
+{% endif %}
+{% set confirmado = usuario.email_verificado_em ? true : false %}
+
+<div class="usuario-detalhe">
+    <div class="usuario-detalhe-hero mb-4">
+        <img src="{{ usuario.avatar ? url(usuario.avatar) : url('uploads/avatares/no-avatar.png') }}"
+            class="usuario-detalhe-avatar" alt="Avatar de {{ usuario.nome }}">
+
+        <div class="flex-grow-1 min-w-0">
+            <h3 class="usuario-detalhe-nome">{{ usuario.nome }}</h3>
+            <p class="usuario-detalhe-email">{{ usuario.email }}</p>
+
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <span class="badge {{ statusBadge }}">{{ statusRotulo }}</span>
+
+                {% if confirmado %}
+                <span class="badge bg-success"><i class="bi bi-patch-check me-1"></i>E-mail verificado</span>
+                {% else %}
+                <span class="badge bg-info text-dark"><i class="bi bi-hourglass-split me-1"></i>Conta não confirmada</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs usuario-detalhe-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link active" id="usuarioTabVisaoBotao"
+                data-bs-toggle="tab" data-bs-target="#usuarioTabVisao"
+                role="tab" aria-controls="usuarioTabVisao" aria-selected="true">
+                <i class="bi bi-person me-1"></i>Visão geral
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="usuarioTabContatoBotao"
+                data-bs-toggle="tab" data-bs-target="#usuarioTabContato"
+                role="tab" aria-controls="usuarioTabContato" aria-selected="false">
+                <i class="bi bi-telephone me-1"></i>Contato
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="usuarioTabEnderecoBotao"
+                data-bs-toggle="tab" data-bs-target="#usuarioTabEndereco"
+                role="tab" aria-controls="usuarioTabEndereco" aria-selected="false">
+                <i class="bi bi-geo-alt me-1"></i>Endereço
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="usuarioTabAcessoBotao"
+                data-bs-toggle="tab" data-bs-target="#usuarioTabAcesso"
+                role="tab" aria-controls="usuarioTabAcesso" aria-selected="false">
+                <i class="bi bi-shield-check me-1"></i>Acesso
+            </button>
+        </li>
+        {% if temPermissao('auditoria_usuario') %}
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="usuarioTabAuditoriaBotao"
+                data-bs-toggle="tab" data-bs-target="#usuarioTabAuditoria"
+                role="tab" aria-controls="usuarioTabAuditoria" aria-selected="false">
+                <i class="bi bi-clock-history me-1"></i>Auditoria
+            </button>
+        </li>
+        {% endif %}
+    </ul>
+
+    <div class="tab-content usuario-detalhe-tab-content">
+        <div class="tab-pane fade show active" id="usuarioTabVisao" role="tabpanel" aria-labelledby="usuarioTabVisaoBotao">
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-lg-3">
+                    <div class="usuario-stat">
+                        <div class="usuario-stat-rotulo">Posts publicados</div>
+                        <div class="usuario-stat-valor">{{ posts|length }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="usuario-stat">
+                        <div class="usuario-stat-rotulo">Último login</div>
+                        <div class="usuario-stat-valor">
+                            {{ usuario.ultimo_login ? formatarDataPtBr(usuario.ultimo_login) : 'Nunca' }}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="usuario-stat">
+                        <div class="usuario-stat-rotulo">Cadastrado em</div>
+                        <div class="usuario-stat-valor">{{ formatarDataPtBr(usuario.cadastrado_em) }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="usuario-stat">
+                        <div class="usuario-stat-rotulo">Atualizado em</div>
+                        <div class="usuario-stat-valor">{{ formatarDataPtBr(usuario.atualizado_em) }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-lg-6">
+                    <div class="usuario-info-card h-100">
+                        <div class="usuario-form-secao-titulo"><i class="bi bi-journal-text"></i>Biografia</div>
+                        <p class="mb-0 {{ usuario.biografia ? '' : 'text-muted' }}">
+                            {{ usuario.biografia ?: 'Não informada' }}
+                        </p>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="usuario-info-card h-100">
+                        <div class="usuario-form-secao-titulo"><i class="bi bi-sticky"></i>Observação</div>
+                        <p class="mb-0 {{ usuario.observacao ? '' : 'text-muted' }}">
+                            {{ usuario.observacao ?: 'Não informada' }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="usuarioTabContato" role="tabpanel" aria-labelledby="usuarioTabContatoBotao">
+            <div class="usuario-info-card">
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-envelope me-1"></i>E-mail</span>
+                    <span class="usuario-info-valor">{{ usuario.email }}</span>
+                </div>
+
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-telephone me-1"></i>Telefone</span>
+                    <span class="usuario-info-valor {{ usuario.telefone ? '' : 'usuario-info-valor--vazio' }}">
+                        {{ usuario.telefone ? formatarTelefone(usuario.telefone) : 'Não informado' }}
+                    </span>
+                </div>
+
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-person-vcard me-1"></i>CPF</span>
+                    <span class="usuario-info-valor {{ usuario.cpf ? '' : 'usuario-info-valor--vazio' }}">
+                        {{ usuario.cpf ? formatarCpf(usuario.cpf) : 'Não informado' }}
+                    </span>
+                </div>
+
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-patch-check me-1"></i>Confirmação</span>
+                    <span class="usuario-info-valor">
+                        {% if confirmado %}
+                        Verificado em {{ formatarDataPtBr(usuario.email_verificado_em) }}
+                        {% else %}
+                        <span class="text-info">Aguardando confirmação</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="usuarioTabEndereco" role="tabpanel" aria-labelledby="usuarioTabEnderecoBotao">
+            <div class="usuario-info-card">
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-mailbox me-1"></i>CEP</span>
+                    <span class="usuario-info-valor {{ usuario.cep ? '' : 'usuario-info-valor--vazio' }}">
+                        {{ usuario.cep ?: 'Não informado' }}
+                    </span>
+                </div>
+
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-signpost me-1"></i>Endereço</span>
+                    <span class="usuario-info-valor {{ usuario.endereco ? '' : 'usuario-info-valor--vazio' }}">
+                        {{ [usuario.endereco ?: '', usuario.numero ?: '', usuario.complemento ?: '']|filter(v => v)|join(', ') ?: 'Não informado' }}
+                    </span>
+                </div>
+
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-buildings me-1"></i>Bairro</span>
+                    <span class="usuario-info-valor {{ usuario.bairro ? '' : 'usuario-info-valor--vazio' }}">
+                        {{ usuario.bairro ?: 'Não informado' }}
+                    </span>
+                </div>
+
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-geo me-1"></i>Cidade / UF</span>
+                    <span class="usuario-info-valor {{ usuario.cidade ? '' : 'usuario-info-valor--vazio' }}">
+                        {% if usuario.cidade %}
+                        {{ usuario.cidade }}{% if usuario.uf %} - {{ usuario.uf }}{% endif %}
+                        {% else %}
+                        Não informado
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-house-add me-1"></i>Complemento</span>
+                    <span class="usuario-info-valor {{ usuario.complemento ? '' : 'usuario-info-valor--vazio' }}">
+                        {{ usuario.complemento ?: 'Não informado' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="usuarioTabAcesso" role="tabpanel" aria-labelledby="usuarioTabAcessoBotao">
+            <div class="usuario-info-card mb-3">
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-toggle-on me-1"></i>Status</span>
+                    <span class="usuario-info-valor"><span class="badge {{ statusBadge }}">{{ statusRotulo }}</span></span>
+                </div>
+
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-envelope-check me-1"></i>Conta</span>
+                    <span class="usuario-info-valor">
+                        {% if confirmado %}
+                        <span class="badge bg-success">Confirmada</span>
+                        {% else %}
+                        <span class="badge bg-info text-dark">Não confirmada</span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="usuario-info-linha">
+                    <span class="usuario-info-rotulo"><i class="bi bi-clock me-1"></i>Último login</span>
+                    <span class="usuario-info-valor {{ usuario.ultimo_login ? '' : 'usuario-info-valor--vazio' }}">
+                        {{ usuario.ultimo_login ? formatarDataPtBr(usuario.ultimo_login) : 'Nunca acessou' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="usuario-info-card">
+                <div class="usuario-form-secao-titulo"><i class="bi bi-award"></i>Níveis de acesso</div>
+
+                {% if niveis %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for nivel in niveis %}
+                    <span class="badge bg-primary">{{ nivel.nome }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i>Nenhum nível atribuído</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if temPermissao('auditoria_usuario') %}
+        <div class="tab-pane fade" id="usuarioTabAuditoria" role="tabpanel" aria-labelledby="usuarioTabAuditoriaBotao">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 text-muted">Histórico de ações</h6>
+                {% if totalAcoesAuditoria %}
+                <span class="badge bg-secondary">{{ totalAcoesAuditoria }} ação(ões)</span>
+                {% endif %}
+            </div>
+
+            {% if timelineAuditoria %}
+            <div class="usuario-timeline">
+                {% for dia, acoes in timelineAuditoria %}
+                {% for acao in acoes %}
+                <div class="usuario-timeline-item">
+                    <div class="usuario-timeline-marker"></div>
+                    <div class="auditoria-card auditoria-card--{{ acao.evento }}">
+                        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                            <p class="auditoria-card-titulo">{{ acao.descricao }}</p>
+                            <span class="auditoria-card-data text-nowrap">{{ formatarDataPtBr(acao.cadastrado_em) }}</span>
+                        </div>
+                        <div class="auditoria-card-info">
+                            <span><i class="bi bi-database me-1"></i>{{ acao.tabela }}</span>
+                            <span><i class="bi bi-hash me-1"></i>{{ acao.registro_id }}</span>
+                            <span><i class="bi bi-globe me-1"></i>{{ acao.ip ?: '—' }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="usuario-timeline">
+                <div class="usuario-timeline-item usuario-timeline-item--vazio">
+                    <div class="usuario-timeline-marker"></div>
+                    <p class="auditoria-card-titulo">Nenhuma ação registrada</p>
+                    <p class="text-muted small mb-0">Este usuário ainda não possui registros de auditoria no sistema.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="usuario-detalhe-acoes">
+        <a href="{{ url('/admin/usuarios') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+
+        <div class="d-flex flex-wrap gap-2">
+            {% if temPermissao('usuarios_deletar') %}
+            <button type="button" class="btn btn-outline-danger js-usuario-excluir"
+                data-url-deletar="{{ url('/admin/usuario/deletar/' ~ usuario.id) }}"
+                data-nome="{{ usuario.nome }}">
+                <i class="bi bi-trash3 me-1"></i>Excluir
+            </button>
+            {% endif %}
+
+            {% if temPermissao('usuarios_editar') %}
+            <a href="{{ url('/admin/usuario/editar/' ~ usuario.id) }}" class="btn btn-primary js-usuario-modal"
+                data-url="{{ url('/admin/usuario/editar/' ~ usuario.id) }}"
+                data-titulo="Editar usuário" data-subtitulo="Atualize os dados do usuário">
+                <i class="bi bi-pencil me-1"></i>Editar usuário
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>

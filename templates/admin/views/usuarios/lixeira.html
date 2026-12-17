@@ -1,0 +1,105 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+{% include 'usuarios/_estilos_crud.html' %}
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="sge-kpi-icon sge-soft-danger mb-0">
+                <i class="bi bi-trash3"></i>
+            </div>
+            <div>
+                <h1 class="h3 mb-0">{{ titulo }}</h1>
+                <p class="text-muted small mb-0">{{ subtitulo }}</p>
+            </div>
+        </div>
+
+        <a href="{{ url('/admin/usuarios') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+
+    {{ flash() | raw }}
+
+    <div class="sge-card">
+        <div class="sge-card-head">
+            <div>
+                <h3>Usuários excluídos</h3>
+                <p class="text-muted small mb-0">Itens permanecem aqui até serem restaurados ou excluídos de vez</p>
+            </div>
+            <span class="sge-badge sge-soft-secondary">{{ usuarios|length }} item(ns)</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="usuarios-tabela">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;"></th>
+                        <th>Nome</th>
+                        <th class="d-none d-lg-table-cell">E-mail</th>
+                        <th class="d-none d-xxl-table-cell">Status</th>
+                        <th class="d-none d-xl-table-cell">Excluído em</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>
+                            <img src="{{ usuario.avatar ? url(usuario.avatar) : url('uploads/avatares/no-avatar.png') }}"
+                                class="usuario-avatar-tabela" alt="Avatar de {{ usuario.nome }}">
+                        </td>
+                        <td>
+                            <div class="usuario-celula-nome">{{ usuario.nome }}</div>
+                            <div class="usuario-celula-email d-lg-none">{{ usuario.email }}</div>
+                        </td>
+                        <td class="d-none d-lg-table-cell">{{ usuario.email }}</td>
+                        <td class="d-none d-xxl-table-cell">
+                            {% if usuario.status == 'ativo' %}
+                            <span class="sge-badge sge-soft-success">Ativo</span>
+                            {% elseif usuario.status == 'bloqueado' %}
+                            <span class="sge-badge sge-soft-danger">Bloqueado</span>
+                            {% else %}
+                            <span class="sge-badge sge-soft-secondary">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td class="d-none d-xl-table-cell">{{ formatarDataPtBr(usuario.deletado_em) }}</td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-1 flex-wrap">
+                                <form method="post" action="{{ url('/admin/usuario/restaurar/' ~ usuario.id) }}">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-success text-nowrap">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
+                                    </button>
+                                </form>
+
+                                <form method="post" action="{{ url('/admin/usuario/excluir-permanente/' ~ usuario.id) }}"
+                                    onsubmit="return confirm('Excluir DEFINITIVAMENTE este usuário? Essa ação não pode ser desfeita.');">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">
+                                        <i class="bi bi-trash3 me-1"></i>Excluir
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-check2-circle fs-2 mb-2 d-block"></i>
+                            A lixeira está vazia.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

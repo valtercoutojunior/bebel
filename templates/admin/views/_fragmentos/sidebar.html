@@ -1,0 +1,166 @@
+<aside class="sge-sidebar" id="sidebar" aria-label="Menu lateral">
+    <!-- Marca / Logotipo -->
+    <div class="sge-brand">
+        <div class="sge-brand-logo"><i class="bi bi-mortarboard-fill"></i></div>
+        <div class="sge-brand-text">
+            <strong>{{ SITE_NOME }}</strong>
+            <small>Painel Administrativo</small>
+        </div>
+    </div>
+
+    <!-- Navegação -->
+    <nav class="sge-nav" role="navigation">
+
+
+        <ul>
+            {% if temPermissao('dashboard_index') %}
+            <li class="sge-nav-item">
+                <a href="{{ url('/admin/dashboard') }}" class="sge-nav-link"><i class="bi bi-grid-1x2-fill"></i><span
+                        class="sge-nav-text">Dashboard</span></a>
+            </li>
+            {% endif %}
+
+            {% if temPermissao('usuarios_index') %}
+            <li class="sge-nav-item">
+                <a href="{{ url('/admin/usuarios') }}" class="sge-nav-link"><i class="bi bi-people-fill"></i><span
+                        class="sge-nav-text">Usuários</span></a>
+            </li>
+            {% endif %}
+
+            {% if temPermissao('agendas_index') %}
+            <li class="sge-nav-item">
+                <a href="{{ url('/admin/agendas') }}" class="sge-nav-link"><i class="bi bi-calendar-check-fill"></i><span
+                        class="sge-nav-text">Agenda</span></a>
+            </li>
+            {% endif %}
+        </ul>
+
+        {% if temPermissao('posts_index') or temPermissao('categorias_index') or temPermissao('tags_index') or temPermissao('post_tags_index') or temPermissao('carousels_index') or temPermissao('menus_index') or temPermissao('paginas_index') or temPermissao('redes_sociais_index') or temPermissao('contatos_index') or temPermissao('notificacoes_index') %}
+        <ul class="menu-dropdown-sidebar">
+            <!-- Dropdown: Blog / Conteúdo -->
+            <li class="sge-nav-item">
+                <a href="#" class="sge-nav-link" data-sge-toggle aria-expanded="false" aria-haspopup="true"><i
+                        class="bi bi-journal-bookmark-fill"></i><span class="sge-nav-text">Blog / Conteúdo</span><i
+                        class="bi bi-chevron-right sge-nav-caret"></i></a>
+                <ul class="sge-submenu">
+                    {% if temPermissao('posts_index') %}
+                    <li><a href="{{ url('/admin/posts') }}" class="sge-nav-link"><i class="bi bi-newspaper"></i><span
+                                class="sge-nav-text">Posts</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('posts_revisar') %}
+                    <li><a href="{{ url('/admin/revisoes') }}" class="sge-nav-link"><i class="bi bi-inboxes-fill"></i><span
+                                class="sge-nav-text">Fila Editorial</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('categorias_index') %}
+                    <li><a href="{{ url('/admin/categorias') }}" class="sge-nav-link"><i
+                                class="bi bi-folder-fill"></i><span class="sge-nav-text">Categorias</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('tags_index') %}
+                    <li><a href="{{ url('/admin/tags') }}" class="sge-nav-link"><i class="bi bi-hash"></i><span
+                                class="sge-nav-text">Tags</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('post_tags_index') %}
+                    <li><a href="{{ url('/admin/post-tags') }}" class="sge-nav-link"><i
+                                class="bi bi-link-45deg"></i><span class="sge-nav-text">Post Tags</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('carousels_index') %}
+                    <li><a href="{{ url('/admin/carousels') }}" class="sge-nav-link"><i
+                                class="bi bi-image-fill"></i><span class="sge-nav-text">Carousels</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('paginas_index') %}
+                    <li><a href="{{ url('/admin/paginas') }}" class="sge-nav-link"><i
+                                class="bi bi-file-earmark-text-fill"></i><span class="sge-nav-text">Páginas</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('menus_index') %}
+                    <li><a href="{{ url('/admin/menus') }}" class="sge-nav-link"><i class="bi bi-list-ul"></i><span
+                                class="sge-nav-text">Menus</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('redes_sociais_index') %}
+                    <li><a href="{{ url('/admin/redes-sociais') }}" class="sge-nav-link"><i
+                                class="bi bi-share-fill"></i><span class="sge-nav-text">Redes Sociais</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('contatos_index') %}
+                    <li><a href="{{ url('/admin/contatos') }}" class="sge-nav-link"><i
+                                class="bi bi-envelope-fill"></i><span class="sge-nav-text">Contatos</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('notificacoes_index') %}
+                    <li><a href="{{ url('/admin/notificacoes') }}" class="sge-nav-link"><i
+                                class="bi bi-bell-fill"></i><span class="sge-nav-text">Notificações</span></a></li>
+                    {% endif %}
+                </ul>
+            </li>
+        </ul>
+        {% endif %}
+
+        {% if temPermissao('configuracoes_index') or temPermissao('configuracoes_editar') %}
+        <ul class="menu-dropdown-sidebar">
+            <!-- Dropdown: Site / Aparência -->
+            <li class="sge-nav-item">
+                <a href="#" class="sge-nav-link" data-sge-toggle aria-expanded="false" aria-haspopup="true"><i
+                        class="bi bi-palette-fill"></i><span class="sge-nav-text">Site / Aparência</span><i
+                        class="bi bi-chevron-right sge-nav-caret"></i></a>
+                <ul class="sge-submenu">
+                    {% if temPermissao('configuracoes_index') %}
+                    <li><a href="{{ url('/admin/configuracoes') }}" class="sge-nav-link"><i
+                                class="bi bi-sliders"></i><span class="sge-nav-text">Configurações</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('paginas_index') %}
+                    <li><a href="{{ url('/sobre-nos') }}" class="sge-nav-link" target="_blank"><i
+                                class="bi bi-eye"></i><span class="sge-nav-text">Ver página Sobre</span></a></li>
+                    {% endif %}
+                    {% if temPermissao('configuracoes_index') %}
+                    <li><a href="{{ url('/contato') }}" class="sge-nav-link" target="_blank"><i
+                                class="bi bi-eye"></i><span class="sge-nav-text">Ver página de Contato</span></a></li>
+                    {% endif %}
+                </ul>
+            </li>
+        </ul>
+        {% endif %}
+
+        <ul class="menu-dropdown-sidebar">
+            {% if temPermissao('auditoria_index') %}
+            <li class="sge-nav-item">
+                <a href="{{ url('/admin/auditoria') }}" class="sge-nav-link"><i class="bi bi-shield-check"></i><span
+                        class="sge-nav-text">Auditoria</span></a>
+            </li>
+            <li class="sge-nav-item">
+                <a href="{{ url('/admin/atividade') }}" class="sge-nav-link"><i class="bi bi-clock-history"></i><span
+                        class="sge-nav-text">Log de Atividade</span></a>
+            </li>
+            {% endif %}
+            <!-- Dropdown: Acesso e permissões -->
+            {% if temPermissao('niveis_acesso_index') or temPermissao('permissoes_index') %}
+            <li class="sge-nav-item">
+                <a href="#" class="sge-nav-link" data-sge-toggle aria-expanded="false" aria-haspopup="true"><i
+                        class="bi bi-shield-lock-fill"></i><span class="sge-nav-text">Acesso e permissões</span><i
+                        class="bi bi-chevron-right sge-nav-caret"></i></a>
+                <ul class="sge-submenu">
+                    {% if temPermissao('niveis_acesso_index') %}
+                    <li><a href="{{ url('/admin/niveis-acesso') }}" class="sge-nav-link"><i
+                                class="bi bi-person-badge"></i><span class="sge-nav-text">Níveis de Acesso</span></a>
+                    </li>
+                    {% endif %}
+                    {% if temPermissao('permissoes_index') %}
+                    <li><a href="{{ url('/admin/permissoes') }}" class="sge-nav-link"><i
+                                class="bi bi-list-check"></i><span class="sge-nav-text">Permissões</span></a></li>
+                    {% endif %}
+                </ul>
+            </li>
+            {% endif %}
+        </ul>
+
+        <ul>
+            {% if ehSuperAdmin() %}
+            <li class="sge-nav-item">
+                <a href="{{ url('/admin/instalacao') }}" class="sge-nav-link"><i
+                        class="bi bi-gear-wide-connected"></i><span class="sge-nav-text">Instalação</span></a>
+            </li>
+            {% endif %}
+            <li class="sge-nav-item">
+                <a href="{{ url('/') }}" class="sge-nav-link" target="_blank"><i class="bi bi-globe2"></i><span
+                        class="sge-nav-text">Ver meu site</span></a>
+            </li>
+        </ul>
+
+    </nav>
+</aside>

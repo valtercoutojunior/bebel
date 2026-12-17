@@ -1,0 +1,90 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px;">
+                    <i class="{{ rede.icone ?: 'fas fa-link' }} fa-lg text-secondary"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">{{ rede.nome }}</h3>
+                    <p class="text-muted small mb-0">
+                        {% if rede.status == 'ativo' %}
+                        <span class="badge bg-success-subtle text-success-emphasis">Ativa</span>
+                        {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis">Inativa</span>
+                        {% endif %}
+                        &middot; ordem {{ rede.ordem }}
+                    </p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url('/admin/redes-sociais') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar
+                </a>
+                {% if temPermissao('redes_sociais_editar') %}
+                <a href="{{ url('/admin/rede-social/editar/' ~ rede.id) }}" class="btn btn-primary">
+                    <i class="fas fa-edit me-1"></i>Editar
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            {{ flash() | raw }}
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-transparent fw-semibold">
+                            <i class="fas fa-circle-info me-2 text-secondary"></i>Informações
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-5">Nome</dt>
+                                <dd class="col-7">{{ rede.nome }}</dd>
+
+                                <dt class="col-5">Slug</dt>
+                                <dd class="col-7"><code>{{ rede.slug }}</code></dd>
+
+                                <dt class="col-5">Ícone</dt>
+                                <dd class="col-7"><code>{{ rede.icone ?: '—' }}</code></dd>
+
+                                <dt class="col-5">Ordem</dt>
+                                <dd class="col-7">{{ rede.ordem }}</dd>
+
+                                <dt class="col-5">Criado em</dt>
+                                <dd class="col-7">{{ formatarDataPtBr(rede.cadastrado_em) }}</dd>
+
+                                <dt class="col-5">Atualizado em</dt>
+                                <dd class="col-7">{{ formatarDataPtBr(rede.atualizado_em) }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-transparent fw-semibold">
+                            <i class="fas fa-link me-2 text-secondary"></i>Link
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <p class="text-break"><code>{{ rede.url }}</code></p>
+                            <div class="mt-auto">
+                                <a href="{{ rede.url }}" target="_blank" rel="noopener"
+                                    class="btn btn-outline-primary">
+                                    <i class="fas fa-arrow-up-right-from-square me-1"></i>Abrir link
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

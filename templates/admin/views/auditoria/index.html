@@ -1,0 +1,342 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+    /* Estilização Customizada para Auditoria */
+    .auditoria-card {
+        background-color: var(--bs-body-bg, #161b22);
+        border: 1px solid var(--bs-border-color, #21262d);
+        border-radius: 0.75rem;
+        overflow: hidden;
+    }
+
+    .auditoria-header {
+        background-color: transparent;
+        border-bottom: 1px solid var(--bs-border-color, #21262d);
+        padding: 1.25rem 1.5rem;
+    }
+
+    .auditoria-tabela .nome-user {
+        font-weight: 600;
+        color: var(--bs-body-color, #c9d1d9);
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    .auditoria-tabela .email-user {
+        font-size: 0.78rem;
+        color: var(--bs-secondary-color, #8b949e);
+        margin: 0;
+        word-break: break-all;
+    }
+
+    /* Tabela */
+    .auditoria-tabela {
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+
+    .auditoria-tabela thead th {
+        background-color: rgba(255, 255, 255, 0.03);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--bs-secondary-color, #8b949e);
+        font-weight: 700;
+        padding: 1rem 0.75rem;
+        border-bottom: 1px solid var(--bs-border-color, #21262d);
+        white-space: nowrap;
+    }
+
+    .auditoria-tabela tbody td {
+        padding: 1rem 0.75rem;
+        border-bottom: 1px solid var(--bs-border-color, #21262d);
+    }
+
+    .auditoria-tabela tbody tr:hover {
+        background-color: rgba(255, 255, 255, 0.02);
+        cursor: pointer;
+    }
+
+    /* Campo de Busca */
+    .auditoria-busca .input-group-text {
+        background-color: transparent;
+        border-right: none;
+        color: var(--bs-secondary-color, #8b949e);
+    }
+
+    .auditoria-busca .form-control {
+        border-left: none;
+    }
+
+    .auditoria-busca .form-control:focus {
+        box-shadow: none;
+    }
+
+    /* Impressão */
+    @media print {
+
+        .sidebar,
+        .topbar,
+        .sge-header,
+        .no-print,
+        .btn-no-print {
+            display: none !important;
+        }
+
+        body {
+            background: #fff !important;
+            color: #000 !important;
+        }
+
+        .auditoria-card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper p-3 p-md-4">
+
+    {{ flash() | raw }}
+
+    <div class="card auditoria-card shadow-sm">
+
+        <!-- CABEÇALHO DO CARD -->
+        <div class="auditoria-header">
+            <div class="row g-3 align-items-center">
+
+                <!-- Título da página -->
+                <div class="col-12 col-xl-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-3 d-flex align-items-center justify-content-center"
+                            style="width: 45px; height: 45px;">
+                            <i class="fas fa-shield-halved fs-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold mb-0 h4">
+                                Auditoria
+                            </h3>
+                            <p class="text-muted small mb-0">
+                                Usuários com ações registradas no sistema
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Pesquisa e Ações -->
+                <div class="col-12 col-xl-8">
+                    <div class="d-flex flex-wrap align-items-center justify-content-xl-between gap-3">
+
+
+                        <div class="p-2 flex-grow-1">
+                            <!-- Input Busca -->
+                            <div class="input-group auditoria-busca flex-xl-grow-0">
+                                <span class="input-group-text border-secondary border-opacity-25">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" id="busca-usuario"
+                                    class="form-control border-secondary border-opacity-25"
+                                    placeholder="Buscar por nome ou e-mail...">
+                            </div>
+                        </div>
+
+
+                        <div class="p-2">
+                            <!-- Botões de Ação -->
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <button type="button"
+                                    class="btn btn-outline-primary d-inline-flex align-items-center gap-1"
+                                    id="btn-exportar-selecionados" disabled>
+                                    <i class="fas fa-file-export"></i>
+                                    <span>Exportar selecionados</span>
+                                </button>
+
+                                <a href="{{ url('/admin/auditoria/exportar') }}"
+                                    class="btn btn-info text-white d-inline-flex align-items-center gap-1">
+                                    <i class="fas fa-file-csv"></i>
+                                    <span>Exportar todos</span>
+                                </a>
+
+                                <button type="button"
+                                    class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 btn-no-print"
+                                    onclick="window.print()">
+                                    <i class="fas fa-print"></i>
+                                    <span>Imprimir</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CORPO DA TABELA -->
+        <div class="card-body p-0">
+            {% if usuarios %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle auditoria-tabela" id="tabela-auditoria">
+                    <thead>
+                        <tr>
+                            <th class="ps-4" style="width: 40px;">
+                                <input type="checkbox" class="form-check-input" id="selecionar-todos"
+                                    title="Selecionar todos">
+                            </th>
+                            <th>Usuário</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                            <th>Última ação</th>
+                            <th class="text-end pe-4">Visualizar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                        <tr data-nome="{{ usuario.nome|lower }}" data-email="{{ usuario.email|lower }}">
+                            <td class="ps-4">
+                                <input type="checkbox" class="form-check-input selecionar-usuario"
+                                    value="{{ usuario.id }}">
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ usuario.avatar ? url(usuario.avatar) : url('uploads/avatares/no-avatar.png') }}"
+                                        class="avatar-user avatar-lg" alt="Avatar de {{ usuario.nome }}">
+                                    <div>
+                                        <p class="nome-user">{{ usuario.nome }}</p>
+                                        <p class="email-user">{{ usuario.email }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if usuario.status == 'ativo' %}
+                                <span
+                                    class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                    <i class="fas fa-circle-check me-1"></i>Ativo
+                                </span>
+                                {% elseif usuario.status == 'bloqueado' %}
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                    <i class="fas fa-lock me-1"></i>Bloqueado
+                                </span>
+                                {% else %}
+                                <span
+                                    class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">
+                                    <i class="fas fa-circle-xmark me-1"></i>Inativo
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if usuario.total_acoes > 0 %}
+                                <span
+                                    class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fw-bold">
+                                    {{ usuario.total_acoes }}
+                                </span>
+                                {% else %}
+                                <span
+                                    class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">
+                                    Sem ações
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small">
+                                {{ usuario.ultima_acao ? formatarDataPtBr(usuario.ultima_acao) : '—' }}
+                            </td>
+                            <td class="text-end pe-4">
+                                {% if temPermissao('auditoria_detalhes') %}
+                                {% if usuario.total_acoes > 0 %}
+                                <a href="{{ url('/admin/auditoria/usuario/' ~ usuario.id) }}"
+                                    class="btn btn-sm btn-outline-primary" title="Ver timeline">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% else %}
+                                <button type="button" class="btn btn-sm btn-outline-secondary opacity-50" disabled
+                                    title="Sem ações registradas">
+                                    <i class="fas fa-eye-slash"></i>
+                                </button>
+                                {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <!-- ESTADO VAZIO -->
+            <div class="text-center py-5 text-muted">
+                <div class="bg-secondary bg-opacity-10 d-inline-flex p-3 rounded-circle mb-3">
+                    <i class="fas fa-shield-halved fa-2x text-secondary"></i>
+                </div>
+                <h6 class="fw-bold">Nenhuma ação registrada</h6>
+                <p class="small text-muted mb-0">Nenhuma ação de auditoria registrada no sistema até o momento.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function () {
+        var busca = $('#busca-usuario');
+        var todasLinhas = $('#tabela-auditoria tbody tr');
+
+        // Busca em tempo real por nome ou e-mail
+        busca.on('input', function () {
+            var termo = this.value.toLowerCase().trim();
+
+            todasLinhas.each(function () {
+                var linha = $(this);
+                var corresponde = (linha.data('nome') || '').indexOf(termo) !== -1
+                    || (linha.data('email') || '').indexOf(termo) !== -1;
+
+                linha.toggle(corresponde);
+            });
+        });
+
+        // Selecionar todos
+        $('#selecionar-todos').on('change', function () {
+            var selecionado = this.checked;
+            $('#tabela-auditoria tbody tr:visible .selecionar-usuario').prop('checked', selecionado);
+            atualizarBotaoExportar();
+        });
+
+        // Checkbox individual
+        $('#tabela-auditoria').on('change', '.selecionar-usuario', function () {
+            atualizarBotaoExportar();
+        });
+
+        function atualizarBotaoExportar() {
+            var selecionados = $('#tabela-auditoria .selecionar-usuario:checked').length;
+            $('#btn-exportar-selecionados')
+                .prop('disabled', selecionados === 0)
+                .toggleClass('btn-primary', selecionados > 0)
+                .toggleClass('btn-outline-primary', selecionados === 0)
+                .html(selecionados > 0
+                    ? '<i class="fas fa-file-export me-1"></i>Exportar selecionados (' + selecionados + ')'
+                    : '<i class="fas fa-file-export me-1"></i>Exportar selecionados');
+        }
+
+        // Exportar selecionados (monta a URL com os ids marcados)
+        $('#btn-exportar-selecionados').on('click', function () {
+            var ids = $('#tabela-auditoria .selecionar-usuario:checked')
+                .map(function () { return this.value; })
+                .get();
+
+            if (ids.length === 0) {
+                return;
+            }
+
+            var url = '{{ url("/admin/auditoria/exportar") }}';
+            var separador = url.indexOf('?') !== -1 ? '&' : '?';
+            window.location.href = url + separador + ids.map(function (id) {
+                return 'usuario_id[]=' + encodeURIComponent(id);
+            }).join('&');
+        });
+    });
+</script>
+{% endblock %}

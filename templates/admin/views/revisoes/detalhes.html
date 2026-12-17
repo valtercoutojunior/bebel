@@ -1,0 +1,234 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <div
+                class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                <div>
+                    <h3 class="card-title mb-0">{{ post.titulo }}</h3>
+                    <p class="text-muted small mb-0">Histórico editorial do post #{{ post.post_id }}</p>
+                </div>
+                <a href="{{ url('/admin/revisoes') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar à fila
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Autor</dt>
+                <dd class="col-sm-9">{{ post.usuario_nome ?: 'Desconhecido' }}</dd>
+
+                <dt class="col-sm-3">Status atual</dt>
+                <dd class="col-sm-9">{{ post.status_nome ?: 'Sem status' }}</dd>
+
+                <dt class="col-sm-3">Categoria</dt>
+                <dd class="col-sm-9">{{ post.categoria_nome ?: 'Sem categoria' }}</dd>
+
+                <dt class="col-sm-3">Versão publicada</dt>
+                <dd class="col-sm-9">{{ post.versao_publicada|default(0) }}</dd>
+
+                <dt class="col-sm-3">Revisão pendente</dt>
+                <dd class="col-sm-9">{{ post.revisao_pendente ? 'Sim' : 'Não' }}</dd>
+
+                {% if post.motivo_rejeicao %}
+                <dt class="col-sm-3">Último motivo de rejeição</dt>
+                <dd class="col-sm-9">{{ post.motivo_rejeicao }}</dd>
+                {% endif %}
+            </dl>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title mb-0">Linha do tempo do fluxo editorial</h3>
+            <p class="text-muted small mb-0">Cada transição registrada na tabela de histórico do post</p>
+        </div>
+
+        <div class="card-body">
+            {% if eventos|length > 0 %}
+            <div class="linha-tempo">
+                {% for evento in eventos %}
+                <div class="linha-tempo-item">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ evento.acao }}</span>
+
+                        {% if evento.status_anterior or evento.status_novo %}
+                        <span class="small text-muted">
+                            {{ evento.status_anterior ?: '—' }} &rarr; {{ evento.status_novo ?: '—' }}
+                        </span>
+                        {% endif %}
+
+                        <span class="small text-muted">
+                            <i class="fas fa-user me-1"></i>{{ evento.usuario_nome ?: 'Sistema' }}
+                        </span>
+
+                        <span class="small text-muted">
+                            <i class="fas fa-clock me-1"></i>{{ formatarDataPtBr(evento.cadastrado_em) }}
+                        </span>
+                    </div>
+
+                    {% if evento.observacao %}
+                    <p class="small mb-0 mt-1">{{ evento.observacao }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="fas fa-clock-rotate-left fa-3x d-block mb-3"></i>
+                <p class="fw-semibold mb-1">Sem eventos registrados</p>
+                <p class="small mb-0">Este post ainda não passou por nenhuma transição editorial.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title mb-0">Revisões de conteúdo</h3>
+            <p class="text-muted small mb-0">Alterações de conteúdo propostas por autores para este post</p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Versão</th>
+                        <th scope="col">Título proposto</th>
+                        <th scope="col" class="d-none d-md-table-cell">Autor</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="d-none d-lg-table-cell">Revisado por</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for revisao in revisoes %}
+                    <tr>
+                        <td>v{{ revisao.versao }}</td>
+                        <td>{{ revisao.titulo }}</td>
+                        <td class="d-none d-md-table-cell">{{ revisao.autor_nome ?: 'Desconhecido' }}</td>
+                        <td>
+                            {% set estados = {
+                            'pendente': ['bg-warning-subtle', 'text-warning-emphasis'],
+                            'aprovada': ['bg-success-subtle', 'text-success-emphasis'],
+                            'rejeitada': ['bg-danger-subtle', 'text-danger-emphasis'],
+                            'descartada': ['bg-secondary-subtle', 'text-secondary-emphasis']
+                            } %}
+                            {% set estilo = estados[revisao.estado] ?? ['bg-secondary-subtle', 'text-secondary-emphasis'] %}
+                            <span class="badge {{ estilo[0] }} {{ estilo[1] }}">{{ revisao.estado }}</span>
+                        </td>
+                        <td class="d-none d-lg-table-cell">{{ revisao.revisor_nome ?: '—' }}</td>
+                        <td class="text-end">
+                            {% if revisao.estado == 'pendente' %}
+                            <div class="d-inline-flex gap-1 justify-end">
+                                {% if temPermissao('posts_aprovar') %}
+                                <form method="post" action="{{ url('/admin/revisao/aprovar-revisao/'~revisao.id) }}"
+                                    class="d-inline">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Aprovar revisão">
+                                        <i class="fas fa-thumbs-up"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if temPermissao('posts_rejeitar') %}
+                                <form method="post" id="form-rejeitar-rev-{{ revisao.id }}"
+                                    action="{{ url('/admin/revisao/rejeitar-revisao/'~revisao.id) }}" class="d-inline">
+                                    {{ csrf_field() }}
+                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Rejeitar revisão"
+                                    data-bs-toggle="modal" data-bs-target="#modalRejeitar"
+                                    data-form="form-rejeitar-rev-{{ revisao.id }}" data-titulo="{{ post.titulo }}">
+                                    <i class="fas fa-thumbs-down"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <span class="text-muted small">
+                                {{ revisao.revisado_em ? formatarDataPtBr(revisao.revisado_em) : '—' }}
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if revisoes|length == 0 %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-file-circle-check fa-3x d-block mb-3"></i>
+                            <p class="fw-semibold mb-1">Nenhuma revisão registrada</p>
+                            <p class="small mb-0">Este post ainda não recebeu propostas de alteração de conteúdo.</p>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de rejeição -->
+<div class="modal fade" id="modalRejeitar" tabindex="-1" aria-labelledby="modalRejeitarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" id="form-rejeitar-modal" action="">
+                {{ csrf_field() }}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalRejeitarLabel">
+                        <i class="fas fa-thumbs-down me-2 text-danger"></i>Rejeitar revisão
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="modalRejeitarMotivo" class="form-label">Motivo</label>
+                    <textarea class="form-control" id="modalRejeitarMotivo" name="motivo" rows="3" required
+                        placeholder="Explique o que precisa ser corrigido."></textarea>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-xmark me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-thumbs-down me-1"></i>Rejeitar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        'use strict';
+
+        (function modalRejeicao() {
+            const modal = document.getElementById('modalRejeitar');
+            const form = document.getElementById('form-rejeitar-modal');
+            const campoMotivo = document.getElementById('modalRejeitarMotivo');
+
+            if (!modal || !form || !campoMotivo) {
+                return;
+            }
+
+            modal.addEventListener('show.bs.modal', function (evento) {
+                const botao = evento.relatedTarget;
+
+                if (!botao) {
+                    return;
+                }
+
+                const formRejeicao = document.getElementById(botao.dataset.form);
+
+                form.action = formRejeicao ? formRejeicao.getAttribute('action') : '';
+                campoMotivo.value = '';
+            });
+        })();
+    })();
+</script>
+{% endblock %}

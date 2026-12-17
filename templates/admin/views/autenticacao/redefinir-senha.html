@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var theme = localStorage.getItem("admin-theme");
+      if (theme) {
+        document.documentElement.setAttribute("data-bs-theme", theme);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-bs-theme", "dark");
+      }
+    })();
+  </script>
+
+  {% if titulo %}
+  <title>{{ titulo }} - {{ SITE_NAME }}</title>
+  {% else %}
+  <title>Nenhum título definido - {{ constant('SITE_NOME') }}</title>
+  {% endif %}
+  <!-- Font Awesome 6 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <!-- Google Fonts - Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- bootstrap5 -->
+  <link rel="stylesheet" href="{{ url('templates/admin/assets/libs/bootstrap5/css/bootstrap.min.css') }}" />
+
+  <link rel="stylesheet" href="{{ url('templates/admin/assets/css/login.css') }}">
+
+</head>
+
+<body>
+
+  <!-- Botão alternar Dark / Light Mode -->
+  <button type="button" id="themeToggle" class="btn btn-primary theme-toggle shadow"
+    aria-label="Alternar modo claro e escuro" title="Alternar tema">
+    <i class="fa-regular fa-moon" id="themeIcon"></i>
+  </button>
+
+  <div class="container d-flex justify-content-center align-items-center min-vh-100">
+
+    <div class="card auth-card shadow-lg rounded-4">
+
+      <div class="card-header bg-transparent border-0 p-4 pb-0">
+        <!-- Logo / Marca -->
+        <div class="d-flex align-items-center justify-content-center">
+
+          <div class="col-2">
+            <div class="brand-icon bg-primary bg-opacity-10 text-primary rounded-3 me-auto">
+              <i class="fa-solid fa-lock-open"></i>
+            </div>
+          </div>
+
+          <div class="col-10">
+            <h2 class="h3 fw-bold">
+              Redefinir senha
+            </h2>
+          </div>
+        </div>
+
+        <h5 class="text-secondary mb-0 text-center my-2">Cadastre uma nova senha para acessar sua conta</h5>
+
+      </div>
+
+      <form action="{{ url('/admin/redefinir-senha/' ~ token) }}" method="post" id="redefinirSenhaForm">{{ csrf_field() }}
+
+        <div class="card-body p-4">
+          {{ flash() }}
+
+          <input type="hidden" name="token" value="{{ token }}">
+
+          <div class="mb-3">
+            <label for="senha" class="form-label fw-medium">Nova senha</label>
+            <input type="password" class="{{ classeErro('senha', 'form-control form-control-lg') }}" name="senha" id="senha" placeholder="Mínimo de 6 caracteres" autofocus>
+            {{ erro('senha') }}
+          </div>
+
+          <div class="mb-3">
+            <label for="senha_confirmation" class="form-label fw-medium">Confirmar nova senha</label>
+            <input type="password" class="{{ classeErro('senha_confirmation', 'form-control form-control-lg') }}" name="senha_confirmation" id="senha_confirmation"
+              placeholder="Repita a nova senha">
+            {{ erro('senha_confirmation') }}
+          </div>
+
+        </div>
+
+        <div class="card-footer text-center bg-transparent border-0 pt-0 px-4 pb-4">
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3">
+            <i class="fa-solid fa-key me-2"></i>Redefinir senha
+          </button>
+
+          <!-- Link para login -->
+          <p class="text-center text-body-secondary small mt-4 mb-0">
+            Lembrou sua senha?
+            <a href="{{ url('/admin/login') }}" class="link-primary fw-semibold">Entrar</a>
+          </p>
+
+          <small class="text-body-secondary mt-3">
+            &copy; 2026 - Todos os direitos reservados.
+          </small>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- bootstrap5 -->
+  <script src="{{ url('templates/admin/assets/libs/bootstrap5/js/bootstrap.bundle.min.js') }}"></script>
+  <!-- font awesome -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+  <script src="{{ url('templates/admin/assets/js/login.js') }}"></script>
+  <!-- Toasts Bootstrap (mensagens via mensagemJS) -->
+  <script>
+    (function () {
+      var toasts = window.__toastsJS || [];
+      for (var i = 0; i < toasts.length; i++) {
+        var dados = toasts[i];
+        var container = document.querySelector('[data-bs-toast-container="' + dados.container + '"]');
+        if (!container) {
+          container = document.createElement('div');
+          container.className = dados.container;
+          container.setAttribute('data-bs-toast-container', dados.container);
+          document.body.appendChild(container);
+        }
+        var toast = document.createElement('div');
+        toast.className = 'toast border-0 ' + dados.cor + (dados.cheio ? ' w-100' : '');
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+        toast.innerHTML =
+          '<div class="toast-header ' + dados.cor + '">' +
+          '<i class="' + dados.icone + ' me-2"></i>' +
+          '<strong class="me-auto">' + dados.titulo + '</strong>' +
+          '<small>' + dados.subtitulo + '</small>' +
+          '<button type="button" class="btn-close ' + (dados.claro ? '' : 'btn-close-white') + '" data-bs-dismiss="toast" aria-label="Close"></button>' +
+          '</div>' +
+          '<div class="toast-body">' + dados.texto + '</div>';
+        container.appendChild(toast);
+        new bootstrap.Toast(toast, { delay: dados.delay }).show();
+      }
+    })();
+  </script>
+</body>
+
+</html>

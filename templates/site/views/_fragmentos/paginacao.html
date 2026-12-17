@@ -1,0 +1,59 @@
+{#
+  Paginação reutilizável do site.
+
+  Espera:
+    paginador  -> App\Database\Paginador
+    rota       -> caminho base, ex.: '/posts' ou '/painel/posts'
+    query      -> query string já montada, sem o parâmetro `pagina` (opcional)
+    rotulo     -> substantivo usado nos textos ('post', 'post excluído') (opcional)
+#}
+
+{% set paginaAtual = paginador.currentPage %}
+{% set totalPaginas = paginador.lastPage %}
+{% set query = query|default('') %}
+{% set rotulo = rotulo|default('post') %}
+{% set plural = rotulo ~ 's' %}
+{% set anterior = paginaAtual > 1 ? paginaAtual - 1 : 1 %}
+{% set proxima = paginaAtual < totalPaginas ? paginaAtual + 1 : totalPaginas %}
+{% set inicio = (paginaAtual - 2) < 1 ? 1 : (paginaAtual - 2) %}
+{% set fim = (inicio + 4) > totalPaginas ? totalPaginas : (inicio + 4) %}
+{% set inicio = (fim - 4) < 1 ? 1 : (fim - 4) %}
+{% set urlPagina = url(rota ~ (query != '' ? '?' ~ query ~ '&' : '?') ~ 'pagina=') %}
+{% set primeiro = paginador.total > 0 ? (((paginaAtual - 1) * paginador.perPage) + 1) : 0 %}
+{% set ultimo = paginador.total > 0 ? (((paginaAtual - 1) * paginador.perPage) + paginador.items|length) : 0 %}
+
+{% if totalPaginas > 1 %}
+<nav aria-label="Paginação" class="mt-4">
+  <ul class="pagination justify-content-center flex-wrap mb-0">
+    <li class="page-item {{ paginaAtual == 1 ? 'disabled' }}">
+      <a class="page-link" href="{{ urlPagina }}{{ anterior }}" aria-label="Página anterior">
+        <i class="bi bi-chevron-left"></i>
+      </a>
+    </li>
+
+    {% for numero in inicio..fim %}
+    <li class="page-item {{ numero == paginaAtual ? 'active' }}">
+      <a class="page-link" href="{{ urlPagina }}{{ numero }}"
+        {{ numero == paginaAtual ? 'aria-current="page"' : '' }}>{{ numero }}</a>
+    </li>
+    {% endfor %}
+
+    <li class="page-item {{ paginaAtual == totalPaginas ? 'disabled' }}">
+      <a class="page-link" href="{{ urlPagina }}{{ proxima }}" aria-label="Próxima página">
+        <i class="bi bi-chevron-right"></i>
+      </a>
+    </li>
+  </ul>
+
+  <p class="text-center text-muted mt-3 mb-0 small">
+    Mostrando <strong>{{ primeiro }}</strong> a <strong>{{ ultimo }}</strong> de
+    <strong>{{ paginador.total }}</strong> {{ paginador.total == 1 ? rotulo : plural }} —
+    página {{ paginaAtual }} de {{ totalPaginas }}
+  </p>
+</nav>
+{% else %}
+<p class="text-center text-muted mt-4 mb-0 small">
+  {{ paginador.total }} {{ paginador.total == 1 ? rotulo : plural }}
+  {%- if paginador.total > paginador.perPage %} — página 1 de 1{% endif %}
+</p>
+{% endif %}

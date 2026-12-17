@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+
+<head>
+  <meta charset="utf-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- =====================================================
+         Previne o "flash" do tema ao carregar a página
+         ===================================================== -->
+
+  <script>
+    (function () {
+      const theme = localStorage.getItem("admin-theme");
+
+      if (theme === "dark" || theme === "light") {
+        document.documentElement.setAttribute("data-bs-theme", theme);
+      } else if (
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+      ) {
+        document.documentElement.setAttribute("data-bs-theme", "dark");
+      }
+    })();
+  </script>
+
+  <!-- =====================================================
+         Título
+         ===================================================== -->
+
+  {% if titulo %}
+  <title>
+    {{ titulo }} - {{ SITE_NOME }}
+  </title>
+  {% else %}
+  <title>
+    Nenhum título definido - {{ constant('SITE_NOME') }}
+  </title>
+  {% endif %}
+
+  <!-- =====================================================
+         Font Awesome
+         ===================================================== -->
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+
+  <!-- =====================================================
+         Google Fonts - Inter
+         ===================================================== -->
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- =====================================================
+         Bootstrap 5.3
+         ===================================================== -->
+
+  <link rel="stylesheet" href="{{ url('templates/admin/assets/libs/bootstrap5/css/bootstrap.min.css') }}" />
+
+  <!-- =====================================================
+         CSS personalizado
+         ===================================================== -->
+
+  <link rel="stylesheet" href="{{ url('templates/admin/assets/css/login.css') }}" />
+</head>
+
+<body>
+  <!-- =====================================================
+         Botão Light / Dark
+         ===================================================== -->
+
+  <button type="button" id="themeToggle" class="btn btn-primary theme-toggle shadow-sm"
+    aria-label="Alternar modo claro e escuro" title="Alternar tema">
+    <i class="fa-regular fa-moon" id="themeIcon"></i>
+  </button>
+
+  <!-- =====================================================
+         Página de Login
+         ===================================================== -->
+
+  <main class="login-page min-vh-100">
+    <div class="container-fluid">
+      <div class="row min-vh-100">
+        <!-- =================================================
+                     PAINEL VISUAL
+                     ================================================= -->
+
+        <section class="col-12 col-lg-7 col-xl-8 d-none d-lg-block login-visual">
+          <div class="login-visual-inner h-100 position-relative">
+            <!-- =================================================
+                             Imagem de fundo
+                             ================================================= -->
+
+            <img src="{{ url('templates/admin/assets/imagens/capa_login.png') }}" class="login-visual-image"
+              alt="Acesso seguro ao sistema" />
+
+            <!-- =================================================
+                             Overlay
+                             ================================================= -->
+
+            <div class="login-visual-overlay"></div>
+
+            <!-- =================================================
+                             Conteúdo visual
+                             ================================================= -->
+
+            <div
+              class="login-visual-content position-absolute top-0 start-0 w-100 h-100 p-4 p-xl-5 d-flex flex-column justify-content-between">
+
+              <!-- =================================================
+                                 CONTEÚDO PRINCIPAL
+                                 ================================================= -->
+
+              <div class="container h-100 d-flex align-items-center justify-content-center">
+                <div class="row justify-content-center w-100">
+
+
+
+                  <div class="col-12 col-xl-10">
+                    <div class="text-center text-white">
+
+                      <!-- =================================================
+                                                 HEADLINE
+                                                 ================================================= -->
+
+                      <h2 class="h4 fw-semibold mb-2">
+                        Bem-vindo(a) de volta!
+                      </h2>
+
+                      <h1 class="display-2 fw-bold mb-3">
+                        <i class="fa-solid fa-lock text-primary bg-opacity-25"></i>
+                        <span class="text-primary">
+                          {{ SITE_NOME }}
+                        </span>
+                      </h1>
+
+                      <!-- =================================================
+                                                 DESCRIÇÃO
+                                                 ================================================= -->
+
+                      <p class="lead text-white-50 mb-4 mx-auto">
+                        Uma plataforma completa para gerenciar seus conteúdos
+                        de forma simples, rápida, organizada e segura.
+                      </p>
+
+                      <!-- =================================================
+                                                 BENEFÍCIOS
+                                                 ================================================= -->
+
+                      <div class="row justify-content-center">
+                        <div class="col-12 col-xl-10">
+                          <div class="text-start">
+
+                            <!-- Título benefícios -->
+                            <h2 class="fw-semibold text-center">
+                              <i class="fa-solid fa-circle-check text-primary me-2"></i>
+                              Tudo o que você precisa em um só lugar
+                            </h2>
+
+                            <hr class="text-white fw-bold mt-0 mb-5">
+
+                            <div class="d-flex align-items-start gap-3 mb-3">
+
+                              <div class="flex-shrink-0">
+                                <input class="form-check-input bg-primary border-primary mt-1 display-3" type="checkbox"
+                                  checked disabled aria-label="Organização" />
+                              </div>
+
+                              <div>
+                                <h5 class="fw-semibold">
+                                  Organização
+                                </h5>
+
+                                <p class="lead text-white-50 mb-0">
+                                  Gerencie seus conteúdos de maneira
+                                  organizada e centralizada.
+                                </p>
+
+                              </div>
+                            </div>
+
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                              <div class="flex-shrink-0">
+                                <input class="form-check-input bg-primary border-primary mt-1 display-3" type="checkbox"
+                                  checked disabled aria-label="Praticidade" />
+                              </div>
+
+                              <div>
+                                <h5 class="fw-semibold">
+                                  Praticidade
+                                </h5>
+
+                                <p class="lead text-white-50 mb-0">
+                                  Tenha acesso rápido às principais
+                                  funcionalidades da plataforma.
+                                </p>
+                              </div>
+                            </div>
+
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                              <div class="flex-shrink-0">
+                                <input class="form-check-input bg-primary border-primary mt-1 display-3" type="checkbox"
+                                  checked disabled aria-label="Segurança" />
+                              </div>
+
+                              <div>
+                                <h5 class="fw-semibold">
+                                  Segurança
+                                </h5>
+
+                                <p class="lead text-white-50 mb-0">
+                                  Controle usuários, permissões e níveis de
+                                  acesso com segurança.
+                                </p>
+                              </div>
+                            </div>
+
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                              <div class="flex-shrink-0">
+                                <input class="form-check-input bg-primary border-primary mt-1 display-3" type="checkbox"
+                                  checked disabled aria-label="Interface intuitiva" />
+                              </div>
+
+                              <div>
+                                <h5 class="fw-semibold">
+                                  Interface intuitiva
+                                </h5>
+
+                                <p class="lead text-white-50 mb-0">
+                                  Uma experiência moderna e fácil de utilizar
+                                  no dia a dia.
+                                </p>
+                              </div>
+                            </div>
+
+                            <div class="d-flex align-items-start gap-3">
+                              <div class="flex-shrink-0">
+                                <input class="form-check-input bg-primary border-primary mt-1 display-3" type="checkbox"
+                                  checked disabled aria-label="Acesso responsivo" />
+                              </div>
+
+                              <div>
+                                <h5 class="fw-semibold">
+                                  Acesso responsivo
+                                </h5>
+
+                                <p class="lead text-white-50 mb-0">
+                                  Utilize a plataforma em computadores,
+                                  tablets e smartphones.
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mt-4 pt-2 text-end">
+                        <span class="small text-white-50">
+                          <i class="fa-solid fa-shield-halved text-primary me-2"></i>
+                          Sua segurança e produtividade são nossa prioridade.
+                        </span>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================
+                     FORMULÁRIO
+                     ================================================= -->
+
+        <section class="col-12 col-lg-5 col-xl-4">
+          <div class="d-flex align-items-center justify-content-center min-vh-100">
+            <div class="card auth-card border-0 shadow-sm w-100 p-2">
+              <!-- =================================================
+                                 CABEÇALHO DO FORMULÁRIO
+                                 ================================================= -->
+
+              <div class="card-header border-0 bg-transparent pt-4 px-4 pb-0">
+                <!-- Logo / Marca -->
+
+                <div class="d-flex align-items-center justify-content-start gap-3">
+                  <div
+                    class="brand-icon bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px">
+                    <i class="fa-solid fa-lock fs-5"></i>
+                  </div>
+
+                  <div>
+                    <h2 class="h4 fw-bold mb-0 text-body-emphasis">
+                      Bem-vindo(a) de volta!
+                    </h2>
+
+                    <p class="text-body-secondary mb-0 small">
+                      Acesse sua conta para continuar.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- =================================================
+                                 FORMULÁRIO
+                                 ================================================= -->
+
+              <form action="{{ url('/admin/login') }}" method="post" id="loginForm">
+                <div class="card-body px-4 py-4">
+                  <!-- Flash -->
+
+                  {{ flash() }}
+
+                  <!-- CSRF -->
+
+                  {{ csrf_field() }}
+
+                  <!-- =================================================
+                                         E-MAIL
+                                         ================================================= -->
+
+                  <div class="form-floating mb-3">
+                    <input type="email" class="form-control" name="email" id="email" placeholder="seu@email.com"
+                      autocomplete="username" autofocus />
+
+                    <label for="email" class="text-body-secondary">
+                      E-mail
+                    </label>
+                  </div>
+
+                  <!-- =================================================
+                                         SENHA
+                                         ================================================= -->
+
+                  <div class="form-floating mb-4 position-relative">
+                    <input type="password" class="form-control pe-5" name="senha" id="senha" placeholder="Sua senha"
+                      autocomplete="current-password" />
+
+                    <label for="senha" class="text-body-secondary">
+                      Senha
+                    </label>
+
+                    <!-- Mostrar / ocultar senha -->
+
+                    <button type="button"
+                      class="btn border-0 position-absolute top-50 end-0 translate-middle-y me-2 text-body-secondary password-toggle"
+                      id="passwordToggle" aria-label="Mostrar senha" style="z-index: 10; background: transparent">
+                      <i class="fa-regular fa-eye" id="passwordIcon"></i>
+                    </button>
+                  </div>
+
+                  <!-- =================================================
+                                         LEMBRAR / ESQUECI
+                                         ================================================= -->
+
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                    <div class="form-check">
+                     
+                    </div>
+
+                    <a href="{{ url('/admin/esqueci-senha') }}"
+                      class="link-primary text-decoration-none fw-semibold small">
+                      Esqueceu a senha?
+                    </a>
+                  </div>
+
+                  <!-- =================================================
+                                         BOTÃO ENTRAR
+                                         ================================================= -->
+
+                  <button type="submit"
+                    class="btn btn-primary btn-lg w-100 fw-semibold login-button d-flex align-items-center justify-content-center gap-2 rounded-3">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+
+                    Acessar Dashboard
+                  </button>
+                </div>
+
+                <!-- =================================================
+                                     FOOTER DO FORMULÁRIO
+                                     ================================================= -->
+
+                <div class="card-footer bg-transparent border-top border-light-subtle text-center pt-4 pb-2 px-4">
+                  <p class="text-body-secondary mb-3 small">
+                    Ainda não possui uma conta?
+                  </p>
+
+                  <a href="{{ url('/admin/cadastrar') }}"
+                    class="btn btn-outline-primary w-100 rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i>
+
+                    Criar uma conta
+                  </a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================
+         Bootstrap
+         ===================================================== -->
+
+  <script src="{{ url('templates/admin/assets/libs/bootstrap5/js/bootstrap.bundle.min.js') }}"></script>
+
+  <!-- =====================================================
+         Font Awesome
+         ===================================================== -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+
+  <!-- =====================================================
+         JavaScript da página
+         ===================================================== -->
+
+  <script src="{{ url('templates/admin/assets/js/login.js') }}"></script>
+
+  <!-- =====================================================
+         Toasts Bootstrap
+         ===================================================== -->
+
+  <script>
+    (function () {
+      var toasts = window.__toastsJS || [];
+
+      for (var i = 0; i < toasts.length; i++) {
+        var dados = toasts[i];
+
+        var container = document.querySelector(
+          '[data-bs-toast-container="' + dados.container + '"]',
+        );
+
+        if (!container) {
+          container = document.createElement("div");
+
+          container.className = dados.container;
+
+          container.setAttribute("data-bs-toast-container", dados.container);
+
+          document.body.appendChild(container);
+        }
+
+        var toast = document.createElement("div");
+
+        toast.className =
+          "toast border-0 " + dados.cor + (dados.cheio ? " w-100" : "");
+
+        toast.setAttribute("role", "alert");
+
+        toast.setAttribute("aria-live", "assertive");
+
+        toast.setAttribute("aria-atomic", "true");
+
+        toast.innerHTML =
+          '<div class="toast-header ' +
+          dados.cor +
+          '">' +
+          '<i class="' +
+          dados.icone +
+          ' me-2"></i>' +
+          '<strong class="me-auto">' +
+          dados.titulo +
+          "</strong>" +
+          "<small>" +
+          dados.subtitulo +
+          "</small>" +
+          '<button type="button" ' +
+          'class="btn-close ' +
+          (dados.claro ? "" : "btn-close-white") +
+          '" ' +
+          'data-bs-dismiss="toast" ' +
+          'aria-label="Close"></button>' +
+          "</div>" +
+          '<div class="toast-body">' +
+          dados.texto +
+          "</div>";
+
+        container.appendChild(toast);
+
+        new bootstrap.Toast(toast, {
+          delay: dados.delay,
+        }).show();
+      }
+    })();
+  </script>
+</body>
+
+</html>

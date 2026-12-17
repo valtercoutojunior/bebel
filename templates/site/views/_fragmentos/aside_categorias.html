@@ -1,0 +1,26 @@
+{# Lista de categorias usada na sidebar da página de categorias #}
+<div class="card mb-4 shadow-sm">
+  <div class="card-header bg-success text-white">
+    <h5 class="mb-0"><i class="fas fa-grip me-2"></i>Categorias</h5>
+  </div>
+
+  <ul class="list-group list-group-flush">
+    {% for categoria in categoriasAside %}
+    <li>
+      <a href="{{ url('/categoria/' ~ categoria.slug) }}" class="list-group-item list-group-item-action">
+        <i class="{{ categoria.icone ?: 'fas fa-folder' }} text-primary me-2"></i>
+        {{ categoria.nome }}
+        <span class="badge bg-primary rounded-pill float-end">{{ categoria.total_posts }}</span>
+      </a>
+    </li>
+    {% else %}
+    <li class="list-group-item text-muted">Nenhuma categoria ativa.</li>
+    {% endfor %}
+  </ul>
+
+  <div class="card-footer bg-transparent border-0">
+    <a href="{{ url('/categorias') }}" class="btn btn-outline-success btn-sm w-100">
+      Ver todas as categorias
+    </a>
+  </div>
+</div>

@@ -1,0 +1,175 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+  .stat-card {
+    border: none;
+    border-radius: 1rem;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+  }
+
+  .stat-card-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+  }
+
+  .stat-card-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat-card-label {
+    font-size: 0.85rem;
+    color: var(--bs-secondary);
+  }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">{{ titulo }}</h3>
+            <p class="text-muted small mb-0">{{ subtitulo }}</p>
+        </div>
+        <a href="{{ url('/admin/dashboard') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+
+    {{ flash() | raw }}
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-4">
+                    <div class="stat-card-icon bg-primary-subtle text-primary">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <div>
+                        <div class="stat-card-value text-primary">{{ estatisticas.logs_total|number_format(0, ',', '.') }}</div>
+                        <div class="stat-card-label">Logs de Atividade (Total)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-4">
+                    <div class="stat-card-icon bg-warning-subtle text-warning">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <div class="stat-card-value text-warning">{{ estatisticas.logs_antigos|number_format(0, ',', '.') }}</div>
+                        <div class="stat-card-label">Logs Antigos (+6 meses)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-4">
+                    <div class="stat-card-icon bg-info-subtle text-info">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <div class="stat-card-value text-info">{{ estatisticas.auditoria_total|number_format(0, ',', '.') }}</div>
+                        <div class="stat-card-label">Registros de Auditoria (Total)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-4">
+                    <div class="stat-card-icon bg-danger-subtle text-danger">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <div class="stat-card-value text-danger">{{ estatisticas.auditoria_antiga|number_format(0, ',', '.') }}</div>
+                        <div class="stat-card-label">Auditoria Antiga (+12 meses)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-broom me-2 text-primary"></i>Limpeza de Logs
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h6 class="fw-semibold">Limpar registros antigos</h6>
+                    <p class="text-muted mb-md-0">
+                        Esta ação irá remover permanentemente os logs de atividade com mais de 6 meses
+                        e os registros de auditoria com mais de 12 meses. Esta ação é irreversível.
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    {% set totalAntigo = estatisticas.logs_antigos + estatisticas.auditoria_antiga %}
+                    {% if totalAntigo > 0 %}
+                    <form method="post" action="{{ url('/admin/limpeza-logs/limpar') }}" onsubmit="return confirm('Tem certeza que deseja limpar {{ totalAntigo }} registros antigos? Esta ação não pode ser desfeita.')">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fa-solid fa-trash me-1"></i>Limpar {{ totalAntigo }} registros
+                        </button>
+                    </form>
+                    {% else %}
+                    <button type="button" class="btn btn-secondary" disabled>
+                        <i class="fa-solid fa-check me-1"></i>Nenhum registro para limpar
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-info-circle me-2 text-info"></i>Sobre a Limpeza
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h6 class="fw-semibold text-primary">
+                        <i class="fa-solid fa-clipboard-list me-1"></i>Logs de Atividade
+                    </h6>
+                    <ul class="text-muted mb-0" style="font-size: 0.9rem;">
+                        <li>Registros de ações dos usuários no sistema</li>
+                        <li>Tempo de retenção: <strong>6 meses</strong></li>
+                        <li>Exemplo: login, criação de post, etc.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="fw-semibold text-info">
+                        <i class="fa-solid fa-shield-halved me-1"></i>Auditoria
+                    </h6>
+                    <ul class="text-muted mb-0" style="font-size: 0.9rem;">
+                        <li>Registros de alterações em dados do sistema</li>
+                        <li>Tempo de retenção: <strong>12 meses</strong></li>
+                        <li>Inclui valores antes e depois da alteração</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

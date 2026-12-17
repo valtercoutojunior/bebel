@@ -1,0 +1,82 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Configurações</h3>
+                <p class="text-muted small mb-0">Gerencie os textos e dados exibidos no site</p>
+            </div>
+            {% if temPermissao('configuracoes_cadastrar') %}
+            <a href="{{ url('/admin/configuracoes/cadastrar') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Nova Configuração
+            </a>
+            {% endif %}
+        </div>
+        <div class="card-body">
+
+            {{ flash() | raw }}
+
+            <div class="alert alert-info d-flex align-items-start gap-2" role="alert">
+                <i class="fas fa-circle-info mt-1"></i>
+                <div>
+                    O grupo <strong>Rodapé</strong> controla todo o conteúdo exibido no final do site
+                    (título, descrição, contatos, copyright e links). O grupo <strong>Contato</strong>
+                    alimenta a página <code>/contato</code>.
+                </div>
+            </div>
+
+            <div class="row g-3">
+                {% for chave, dados in grupos %}
+                {% set total = resumo[chave].total ?? 0 %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <h5 class="card-title mb-0">{{ dados.rotulo }}</h5>
+                                {% if total > 0 %}
+                                <span class="badge bg-primary-subtle text-primary-emphasis">
+                                    {{ total }} {{ total == 1 ? 'chave' : 'chaves' }}
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">vazio</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted small flex-grow-1">{{ dados.descricao }}</p>
+                            <div class="d-flex gap-2">
+                                {% if total > 0 and temPermissao('configuracoes_editar') %}
+                                <a href="{{ url('/admin/configuracoes/' ~ chave) }}"
+                                    class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-sliders me-1"></i>Editar
+                                </a>
+                                {% endif %}
+                                {% if temPermissao('configuracoes_cadastrar') %}
+                                <a href="{{ url('/admin/configuracoes/cadastrar') }}"
+                                    class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-plus me-1"></i>Adicionar chave
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if existentes is not empty %}
+            <div class="mt-4">
+                <h6 class="text-muted text-uppercase small">Grupos existentes no banco</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for grupo in existentes %}
+                    <span class="badge bg-light text-dark border">
+                        {{ grupo }} <span class="text-muted">({{ resumo[grupo].total ?? 0 }})</span>
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

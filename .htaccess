@@ -1,0 +1,43 @@
+#Bloqueia o acesso direto as pastas
+Options -indexes
+
+# =============================================================================
+# Bloqueia o acesso direto (via URL) a diretórios internos do sistema
+# (a regra precisa vir ANTES do rewrite principal)
+# =============================================================================
+<IfModule mod_rewrite.c>
+    RewriteRule ^(app|rotas|storage|vendor|migrations|scripts)(/|$) - [F,L]
+    RewriteRule ^\.env(\..*)?$ - [F,L]
+    RewriteRule ^composer\.(json|lock)$ - [F,L]
+</IfModule>
+
+#Verifica o modo de reescrita do apache
+RewriteEngine On
+
+#Define a url base (descomente se o site estiver num subdiretório, ex: /meu-blog)
+# RewriteBase /meu-blog
+
+#Define a condição de FILENAME (arquivo, diretorio e link)
+RewriteCond %{SCRIPT_FILENAME} !-f
+RewriteCond %{SCRIPT_FILENAME} !-d
+RewriteCond %{SCRIPT_FILENAME} !-l
+
+#Define a regra de carregamento do site (front controller)
+RewriteRule ^ index.php [L]
+
+# =============================================================================
+# Headers de segurança (Apache 2.4+ com mod_headers)
+# =============================================================================
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# =============================================================================
+# Bloqueia o acesso direto a arquivos sensíveis
+# =============================================================================
+<FilesMatch "^(\.env|\.env\.example|composer\.(json|lock)|\.gitignore)$">
+    Require all denied
+</FilesMatch>

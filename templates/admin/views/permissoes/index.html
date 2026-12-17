@@ -1,0 +1,94 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+{% endblock %}
+
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Permissões</h3>
+                <p class="text-muted small mb-0">Gerencie as permissões do sistema</p>
+            </div>
+            {% if temPermissao('permissoes_cadastrar') %}
+            <a href="{{ url('/admin/permissao/cadastrar') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Nova Permissão
+            </a>
+            {% endif %}
+        </div>
+        <div class="card-body">
+
+            {{ flash() | raw }}
+
+            <div class="d-flex gap-2 mb-3">
+                <select id="filtro-modulo" class="form-select mb-3" style="max-width: 260px">
+                    <option value="">Todos os módulos</option>
+                    {% for modulo in modulos %}
+                    <option value="{{ modulo }}">{{ modulo|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="table-responsive">
+                <table id="tabela-permissoes" class="table table-striped table-hover" style="width:100%">
+                    <thead>
+                        <tr class="align-middle">
+                            <th>#</th>
+                            <th>Nome</th>
+                            <th>Slug</th>
+                            <th>Módulo</th>
+                            <th>Cadastrado em</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<script>
+    $(document).ready(function () {
+        var tabela = $('#tabela-permissoes').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: '{{ url("/admin/permissoes/datatable") }}',
+                data: function (d) {
+                    d.modulo = $('#filtro-modulo').val();
+                }
+            },
+            columns: [
+                { data: 'id', orderable: false, searchable: false },
+                { data: 'nome' },
+                { data: 'slug', className: 'd-none d-xxl-table-cell' },
+                { data: 'modulo' },
+                { data: 'cadastrado_em', className: 'd-none d-lg-table-cell' },
+                { data: 'acoes', orderable: false, searchable: false, className: 'text-end' }
+            ],
+            order: [[3, 'asc']],
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50],
+            columnDefs: [
+                { className: 'text-center', targets: [0, 4] },
+                { className: 'text-end', targets: [5] }
+            ],
+            language: {
+                url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json'
+            },
+            responsive: true
+        });
+
+        $('#filtro-modulo').on('change', function () {
+            tabela.ajax.reload();
+        });
+    });
+</script>
+{% endblock %}

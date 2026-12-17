@@ -1,0 +1,589 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<link href="{{ url('/templates/assets/libs/summernote/summernote-bs5.min.css') }}" rel="stylesheet">
+<style>
+    /* Caixa de seleção das tags */
+    .caixa-tags {
+        max-height: 190px;
+        overflow-y: auto;
+        border: 1px solid var(--sge-border);
+        border-radius: var(--bs-border-radius);
+        padding: .75rem;
+    }
+
+    /* Prévia da imagem de capa */
+    .previa-capa {
+        height: 500px;
+        width: 100%;
+        border-radius: var(--bs-border-radius);
+        overflow: hidden;
+        border: 1px solid var(--sge-border);
+        background-color: var(--sge-surface-2);
+        object-fit: cover;
+        display: flex;  
+    }
+
+    .previa-capa img {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .previa-capa.remover {
+        opacity: .5;
+        border-color: var(--bs-danger);
+    }
+
+    /* Links das tags selecionadas */
+    .tags-selecionadas .badge {
+        font-size: .78rem;
+    }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    {% set editando = post is defined %}
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item">
+                <a href="{{ url('/admin/posts') }}">Posts</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                {{ editando ? 'Editar' : 'Cadastrar' }}
+            </li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                    style="width: 48px; height: 48px;">
+                    <i class="fas fa-pen-to-square fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">{{ editando ? 'Editar Post' : 'Novo Post' }}</h3>
+                    <p class="text-muted small mb-0">
+                        {{ editando
+                        ? 'Atualize os dados do post "' ~ post.titulo ~ '"'
+                        : 'Preencha os dados do post, os relacionamentos, as tags e a imagem de capa' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" novalidate enctype="multipart/form-data"
+            action="{{ editando ? url('/admin/post/editar/'~post.id) : url('/admin/post/cadastrar') }}">
+            {{ csrf_field() }}
+
+            {% if editando %}
+            <input type="hidden" name="post_id" value="{{ post.id }}">
+            {% endif %}
+
+            <div class="card-body">
+
+                {{ flash() }}
+
+                {% if editando %}
+                <div class="alert alert-info d-flex align-items-start gap-2" role="alert">
+                    <i class="fas fa-circle-info mt-1"></i>
+                    <div class="small">
+                        Você está editando o post <strong>#{{ post.id }}</strong>. Deixe os campos de imagem em branco
+                        para manter a capa atual ou marque a opção de remoção para excluí-la.
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- =================== CONTEÚDO PRINCIPAL =================== -->
+                    <div class="col-12 col-xl-8">
+
+                        <div class="card mb-4">
+                            <div class="card-header bg-transparent fw-semibold">
+                                <i class="fas fa-align-left me-2 text-secondary"></i>Conteúdo
+                            </div>
+                            <div class="card-body">
+
+                                <div class="mb-3">
+                                    <label for="titulo" class="form-label fw-semibold">Título</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent">
+                                            <i class="fas fa-heading text-muted"></i>
+                                        </span>
+                                        <input type="text" name="titulo" id="titulo" class="{{ classeErro('titulo') }}"
+                                            placeholder="Ex: Como criar um blog com PHP" maxlength="255"
+                                            value="{{ old('titulo', post.titulo ?? '') }}" autofocus required>
+                                        {{ erro('titulo') }}
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="slug" class="form-label fw-semibold">
+                                        Slug
+                                        <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal ms-1">
+                                            gerado automaticamente
+                                        </span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent">
+                                            <i class="fas fa-link text-muted"></i>
+                                        </span>
+                                        <input type="text" name="slug" id="slug" class="{{ classeErro('slug') }}"
+                                            placeholder="como-criar-um-blog-com-php"
+                                            value="{{ old('slug', post.slug ?? '') }}">
+                                        {{ erro('slug') }}
+                                    </div>
+                                    <div class="form-text">
+                                        URL pública:
+                                        <code>/post/{{ old('slug', post.slug ?? 'slug-do-post') }}</code>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="resumo" class="form-label fw-semibold">Resumo</label>
+                                    <textarea name="resumo" id="resumo" class="{{ classeErro('resumo') }}" rows="3"
+                                        placeholder="Breve descrição exibida nas listagens e no topo do post">{{ old('resumo', post.resumo ?? '') }}</textarea>
+                                    {{ erro('resumo') }}
+                                </div>
+
+                                <div class="mb-0">
+                                    <label for="conteudo" class="form-label fw-semibold">Conteúdo</label>
+                                    <textarea name="conteudo" id="conteudo" class="{{ classeErro('conteudo') }}"
+                                        rows="12" placeholder="Escreva o conteúdo completo do post"
+                                        required>{{ old('conteudo', post.conteudo ?? '') }}</textarea>
+                                    {{ erro('conteudo') }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- =================== IMAGEM DE CAPA =================== -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-transparent fw-semibold">
+                                <i class="fas fa-image me-2 text-secondary"></i>Imagem de capa
+                            </div>
+                            <div class="card-body">
+
+                                {% set temCapa = editando and post.imagem_destacada %}
+                                {% set capaAtualUrl = temCapa ? url(post.imagem_destacada) : url('templates/assets/imagens/no_image.png') %}
+
+                                <div class="mb-3" id="capaAtualPreview">
+                                    <label class="form-label fw-semibold">
+                                        {{ temCapa ? 'Capa atual' : 'Pré-visualização da capa' }}
+                                    </label>
+                                    <div class="d-flex flex-wrap align-items-center gap-3">
+                                        <div class="previa-capa" id="cartaoCapaAtual">
+                                            <img id="capaPreview" src="{{ capaAtualUrl }}"
+                                                data-imagem-atual="{{ capaAtualUrl }}"
+                                                data-imagem-padrao="{{ url('templates/assets/imagens/no_image.png') }}"
+                                                alt="{{ temCapa ? 'Capa atual do post' : 'Imagem genérica de capa' }}">
+                                        </div>
+                                    </div>
+                                    <span class="small text-muted text-break d-none" id="capaNomeArquivo"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="imagem_destacada" class="form-label fw-semibold">
+                                        {{ temCapa ? 'Substituir a capa' : 'Selecionar a capa' }}
+                                    </label>
+                                    
+                                    <input type="file" name="imagem_destacada" id="imagem_destacada" class="form-control" accept="image/*">
+                                    
+                                    <div class="form-text">
+                                        Formatos aceitos: JPG, PNG, WebP. Tamanho máximo: 5MB. A imagem é convertida
+                                        para WebP automaticamente.
+                                    </div>
+                                </div>
+
+                                {% if temCapa %}
+                                <input type="hidden" name="remover_imagem_destacada" value="0">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox"
+                                        name="remover_imagem_destacada" id="remover_imagem_destacada" value="1">
+                                    <label class="form-check-label text-danger" for="remover_imagem_destacada">
+                                        Remover a capa atual
+                                    </label>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- =================== COLUNA LATERAL =================== -->
+                    <div class="col-12 col-xl-4">
+
+                        <div class="card mb-4">
+                            <div class="card-header bg-transparent fw-semibold">
+                                <i class="fas fa-sliders me-2 text-secondary"></i>Publicação
+                            </div>
+                            <div class="card-body">
+
+                                <div class="mb-3">
+                                    <label for="status_destino" class="form-label fw-semibold">Status</label>
+
+                                    {% if statusAtual %}
+                                    <div class="mb-2">
+                                        <span class="badge text-bg-secondary">Status atual: {{ statusAtual }}</span>
+                                    </div>
+                                    {% endif %}
+
+                                    <select name="status_destino" id="status_destino"
+                                        class="{{ classeErro('status_destino', 'form-select') }}">
+                                        <option value="">Manter o status atual</option>
+                                        {% for destino in statusDestinos %}
+                                        <option value="{{ destino.slug }}" {% if old('status_destino')==destino.slug
+                                            %}selected{% endif %}>
+                                            {{ destino.nome }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <small class="form-text text-muted">
+                                        O status só muda por ação editorial validada. Ao editar um post já publicado, o
+                                        conteúdo no ar permanece e a alteração vira uma revisão.
+                                    </small>
+                                    {{ erro('status_destino') }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="usuario_id" class="form-label fw-semibold">Autor</label>
+                                    <select name="usuario_id" id="usuario_id"
+                                        class="{{ classeErro('usuario_id', 'form-select') }}" required>
+                                        <option value="">Selecione um autor</option>
+                                        {% for usuario in usuarios %}
+                                        <option value="{{ usuario.id }}" {% if old('usuario_id', post.usuario_id ?? ''
+                                            )==usuario.id %}selected{% endif %}>
+                                            {{ usuario.nome }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    {{ erro('usuario_id') }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="categoria_id" class="form-label fw-semibold">Categoria</label>
+                                    <select name="categoria_id" id="categoria_id"
+                                        class="{{ classeErro('categoria_id', 'form-select') }}">
+                                        <option value="">Nenhuma categoria</option>
+                                        {% for categoria in categorias %}
+                                        <option value="{{ categoria.id }}" {% if old('categoria_id', post.categoria_id
+                                            ?? '' )==categoria.id %}selected{% endif %}>
+                                            {{ categoria.nome }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    {{ erro('categoria_id') }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="publicado_em" class="form-label fw-semibold">Publicar em</label>
+                                    <input type="datetime-local" name="publicado_em" id="publicado_em"
+                                        class="{{ classeErro('publicado_em') }}"
+                                        value="{{ old('publicado_em', post.publicado_em ?? '')|replace({ ' ': 'T' })|slice(0, 16) }}">
+                                    {{ erro('publicado_em') }}
+                                    <div class="form-text">Deixe em branco para usar a data atual no momento da
+                                        publicação.</div>
+                                </div>
+
+                                <div class="mb-0">
+                                    <label for="arquivar_em" class="form-label fw-semibold">Arquivar em</label>
+                                    <input type="datetime-local" name="arquivar_em" id="arquivar_em"
+                                        class="{{ classeErro('arquivar_em') }}"
+                                        value="{{ old('arquivar_em', post.arquivar_em ?? '')|replace({ ' ': 'T' })|slice(0, 16) }}">
+                                    {{ erro('arquivar_em') }}
+                                    <div class="form-text">Data para o arquivamento automático (opcional).</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card mb-4">
+                            <div class="card-header bg-transparent fw-semibold">
+                                <i class="fas fa-tags me-2 text-secondary"></i>Tags
+                            </div>
+                            <div class="card-body">
+
+                                <div class="tags-selecionadas mb-2" id="tagsSelecionadas">
+                                    <span class="text-muted small">Nenhuma tag selecionada.</span>
+                                </div>
+
+                                <div class="caixa-tags">
+                                    {% set tagsAtuais = old('tags') is not empty ? old('tags') : (tagsSelecionadas is
+                                    defined ? tagsSelecionadas : []) %}
+                                    {% for tag in tags %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tags[]"
+                                            id="tag_{{ tag.id }}" value="{{ tag.id }}" data-nome="{{ tag.nome }}" {% if
+                                            tag.id in tagsAtuais %}checked{% endif %}>
+                                        <label class="form-check-label" for="tag_{{ tag.id }}">{{ tag.nome }}</label>
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted small mb-0">Nenhuma tag cadastrada.</p>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card mb-4">
+                            <div class="card-header bg-transparent fw-semibold">
+                                <i class="fas fa-toggle-on me-2 text-secondary"></i>Opções
+                            </div>
+                            <div class="card-body">
+
+                                {% set comentariosAtual = old('permitir_comentarios', post.permitir_comentarios ?? 1) %}
+                                <input type="hidden" name="permitir_comentarios" value="0">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" role="switch"
+                                        name="permitir_comentarios" id="permitir_comentarios" value="1" {{
+                                        comentariosAtual==1 ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="permitir_comentarios">
+                                        Permitir comentários
+                                    </label>
+                                </div>
+
+                                {% set destaqueAtual = old('destaque', post.destaque ?? 0) %}
+                                <input type="hidden" name="destaque" value="0">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="destaque"
+                                        id="destaque" value="1" {{ destaqueAtual==1 ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="destaque">
+                                        Post em destaque
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-transparent">
+                <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 py-2">
+                    <a href="{{ url('/admin/posts') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-save me-1"></i>{{ editando ? 'Salvar alterações' : 'Salvar post' }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url('/templates/assets/libs/summernote/summernote-bs5.min.js') }}"></script>
+<script>
+    (function () {
+        'use strict';
+
+        /* ================================================================
+         * Editor de texto rico
+         * ================================================================ */
+
+        $(document).ready(function () {
+            $('#resumo').summernote({
+                placeholder: 'Resumo do post',
+                tabsize: 2,
+                height: 180,
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'italic', 'underline', 'clear']],
+                    ['fontname', ['fontname']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['insert', ['link']],
+                    ['view', ['codeview']]
+                ]
+            });
+
+            $('#conteudo').summernote({
+                placeholder: 'Conteúdo completo do post',
+                tabsize: 2,
+                height: 320,
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'italic', 'underline', 'clear']],
+                    ['fontname', ['fontname']],
+                    ['fontsize', ['fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['insert', ['link', 'picture', 'video']],
+                    ['view', ['fullscreen', 'codeview']]
+                ]
+            });
+
+        });
+
+
+
+
+        /* ================================================================
+         * Slug automático
+         * ================================================================ */
+        (function slugAutomatico() {
+            const campoTitulo = document.getElementById('titulo');
+            const campoSlug = document.getElementById('slug');
+
+            if (!campoTitulo || !campoSlug) {
+                return;
+            }
+
+            const gerarSlug = function (texto) {
+                return texto
+                    .toString()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[^a-z0-9\s-]/g, '')
+                    .replace(/\s+/g, '-')
+                    .replace(/-+/g, '-');
+            };
+
+            // A edição manual do slug assume o controle e desliga a geração automática
+            let slugManual = campoSlug.value.trim() !== '';
+
+            campoTitulo.addEventListener('input', function () {
+                if (!slugManual) {
+                    campoSlug.value = gerarSlug(this.value);
+                }
+            });
+
+            campoSlug.addEventListener('input', function () {
+                slugManual = this.value.trim() !== '';
+            });
+        })();
+
+        /* ================================================================
+         * Tags selecionadas
+         * ================================================================ */
+        (function tagsSelecionadas() {
+            const container = document.getElementById('tagsSelecionadas');
+            const caixas = document.querySelectorAll('input[name="tags[]"]');
+
+            if (!container || !caixas.length) {
+                return;
+            }
+
+            function normalizar(texto) {
+                return (texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            }
+
+            function atualizar() {
+                const marcadas = Array.prototype.filter.call(caixas, function (caixa) {
+                    return caixa.checked;
+                });
+
+                container.innerHTML = '';
+
+                if (!marcadas.length) {
+                    const aviso = document.createElement('span');
+                    aviso.className = 'text-muted small';
+                    aviso.textContent = 'Nenhuma tag selecionada.';
+                    container.appendChild(aviso);
+                    return;
+                }
+
+                marcadas.forEach(function (caixa) {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge text-bg-primary me-1 mb-1';
+                    badge.textContent = caixa.dataset.nome || caixa.value;
+
+                    const remover = document.createElement('button');
+                    remover.type = 'button';
+                    remover.className = 'btn-close btn-close-white ms-1';
+                    remover.setAttribute('aria-label', 'Remover tag ' + badge.textContent);
+
+                    remover.addEventListener('click', function () {
+                        caixa.checked = false;
+                        atualizar();
+                    });
+
+                    badge.appendChild(remover);
+                    container.appendChild(badge);
+                });
+            }
+
+            Array.prototype.forEach.call(caixas, function (caixa) {
+                caixa.addEventListener('change', atualizar);
+            });
+
+            atualizar();
+        })();
+
+        /* ================================================================
+         * Imagem de capa
+         * ================================================================ */
+        (function capaDoPost() {
+            const inputCapa = document.getElementById('imagem_destacada');
+            const previewImg = document.getElementById('capaPreview');
+            const cartaoAtual = document.getElementById('cartaoCapaAtual');
+            const nomeArquivo = document.getElementById('capaNomeArquivo');
+            const removerCapa = document.getElementById('remover_imagem_destacada');
+
+            if (!inputCapa || !previewImg) {
+                return;
+            }
+
+            const imagemPadrao = previewImg.dataset.imagemPadrao || '';
+            const imagemAtual = previewImg.dataset.imagemAtual || imagemPadrao;
+
+            function atualizarNome(arquivo) {
+                if (!nomeArquivo) {
+                    return;
+                }
+
+                if (arquivo) {
+                    nomeArquivo.textContent = arquivo.name;
+                    nomeArquivo.classList.remove('d-none');
+                } else {
+                    nomeArquivo.textContent = '';
+                    nomeArquivo.classList.add('d-none');
+                }
+            }
+
+            inputCapa.addEventListener('change', function () {
+                const arquivo = this.files && this.files[0];
+
+                if (!arquivo) {
+                    previewImg.src = removerCapa && removerCapa.checked ? imagemPadrao : imagemAtual;
+                    atualizarNome(null);
+                    return;
+                }
+
+                previewImg.src = URL.createObjectURL(arquivo);
+                atualizarNome(arquivo);
+
+                if (removerCapa) {
+                    removerCapa.checked = false;
+                }
+
+                if (cartaoAtual) {
+                    cartaoAtual.classList.remove('remover');
+                }
+            });
+
+            if (removerCapa) {
+                removerCapa.addEventListener('change', function () {
+                    const marcado = this.checked;
+
+                    if (cartaoAtual) {
+                        cartaoAtual.classList.toggle('remover', marcado);
+                    }
+
+                    if (marcado) {
+                        inputCapa.value = '';
+                        atualizarNome(null);
+                        previewImg.src = imagemPadrao;
+                    } else {
+                        previewImg.src = imagemAtual;
+                    }
+                });
+            }
+        })();
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{# Sidebar padrão do site: últimos posts, categorias e contato #}
+{% set redes = redesSociais|default([]) %}
+
+<!-- Últimos Posts -->
+<div class="card mb-4 shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Últimos Posts</h5>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for post in postsAside %}
+    <a href="{{ url('/post/' ~ post.slug) }}" class="list-group-item list-group-item-action">
+      <div class="d-flex align-items-center">
+        <img
+          src="{{ post.imagem_destacada ? url(post.imagem_destacada) : url('uploads/posts/sem-imagem.png') }}"
+          class="rounded me-3" alt="Miniatura de {{ post.titulo }}"
+          style="width: 60px; height: 60px; object-fit: cover" />
+        <div class="flex-grow-1">
+          <h6 class="mb-1 text-truncate" style="max-width: 220px">{{ post.titulo }}</h6>
+          <small class="text-muted fst-italic small">
+            <i class="fas fa-calendar-day me-1"></i>
+            {{ post.publicado_em ? post.publicado_em|date('d/m/Y') : 'sem data' }}
+          </small>
+        </div>
+      </div>
+    </a>
+    {% else %}
+    <div class="list-group-item text-muted">Nenhum post publicado ainda.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Categorias -->
+<div class="card mb-4 shadow-sm">
+  <div class="card-header bg-success text-white">
+    <h5 class="mb-0"><i class="fas fa-grip me-2"></i>Categorias</h5>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for categoria in categoriasAside %}
+    <a href="{{ url('/categoria/' ~ categoria.slug) }}"
+      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+      <span>
+        <i class="{{ categoria.icone ?: 'fas fa-folder' }} text-primary me-1"></i>
+        {{ categoria.nome }}
+      </span>
+      <span class="badge bg-primary rounded-pill">{{ categoria.total_posts }}</span>
+    </a>
+    {% else %}
+    <div class="list-group-item text-muted">Nenhuma categoria ativa.</div>
+    {% endfor %}
+  </div>
+  <div class="card-footer bg-transparent border-0">
+    <a href="{{ url('/categorias') }}" class="btn btn-outline-success btn-sm w-100">Ver todas</a>
+  </div>
+</div>
+
+<!-- Contato -->
+<div class="card mb-4 shadow-sm">
+  <div class="card-header bg-dark text-white">
+    <h5 class="mb-0"><i class="fas fa-envelope me-2"></i>Fale conosco</h5>
+  </div>
+  <div class="card-body">
+    {% set email = config.contato_email|default(config.rodape_email)|default('') %}
+    {% set telefone = config.contato_telefone|default(config.rodape_telefone)|default('') %}
+
+    {% if telefone %}
+    <p class="mb-2"><i class="fas fa-phone me-2 text-primary"></i>{{ telefone }}</p>
+    {% endif %}
+    {% if email %}
+    <p class="mb-2 text-break"><i class="fas fa-envelope me-2 text-primary"></i>{{ email }}</p>
+    {% endif %}
+
+    {% if redes|length > 0 %}
+    <div class="d-flex flex-wrap gap-3 mt-3">
+      {% for rede in redes %}
+      <a href="{{ rede.url }}" target="_blank" rel="noopener" class="text-secondary fs-5 lh-1"
+        title="{{ rede.nome }}" aria-label="{{ rede.nome }}">
+        <i class="{{ rede.icone ?: 'fas fa-link' }}"></i>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <a href="{{ url('/contato') }}" class="btn btn-primary btn-sm w-100 mt-3">
+      <i class="fas fa-paper-plane me-1"></i>Enviar mensagem
+    </a>
+  </div>
+</div>

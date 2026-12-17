@@ -1,0 +1,70 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+{% include 'usuarios/_estilos_crud.html' %}
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="sge-kpi-icon sge-soft-primary mb-0">
+                <i class="bi bi-person-vcard"></i>
+            </div>
+            <div>
+                <h1 class="h3 mb-0">{{ titulo }}</h1>
+                <p class="text-muted small mb-0">{{ subtitulo }}</p>
+            </div>
+        </div>
+
+        <a href="{{ url('/admin/usuarios') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+
+    {{ flash() | raw }}
+
+    <div class="sge-card">
+        <div class="sge-card-body">
+            {% include 'usuarios/_detalhes_conteudo.html' %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('click', function (evento) {
+    var botao = evento.target.closest('.js-usuario-excluir');
+
+    if (!botao) {
+        return;
+    }
+
+    evento.preventDefault();
+
+    var url = botao.getAttribute('data-url-deletar');
+    var nome = botao.getAttribute('data-nome') || 'este usuário';
+
+    if (!url || !window.confirm('Mover "' + nome + '" para a lixeira?')) {
+        return;
+    }
+
+    var form = document.createElement('form');
+    form.method = 'post';
+    form.action = url;
+
+    var token = document.createElement('input');
+    token.type = 'hidden';
+    token.name = '_token';
+    token.value = '{{ csrf_token() }}';
+    form.appendChild(token);
+
+    document.body.appendChild(form);
+    form.submit();
+});
+</script>
+{% endblock %}

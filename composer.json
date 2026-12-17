@@ -1,0 +1,34 @@
+{
+    "name": "bebel/meu-blog",
+    "description": "Sistema de blog com PHP 8 e também criado um micro framework usando o padrão de projeto MVC",
+    "type": "project",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        },
+        "files": [
+            "app/configuracoes.php"
+        ]   
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "require": {
+        "php": ">=8.5",
+        "ext-pdo": "*",
+        "ext-mbstring": "*",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-gd": "*",
+        "twig/twig": "4.x-dev",
+        "phpmailer/phpmailer": "dev-master",
+        "bebel/router": "dev-main"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "11.5.50"
+    }
+}

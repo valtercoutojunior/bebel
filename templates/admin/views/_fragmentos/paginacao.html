@@ -1,0 +1,59 @@
+{#
+  Paginação reutilizável do painel administrativo.
+
+  Espera:
+    paginador  -> App\Database\Paginador
+    rota       -> caminho base, ex.: '/admin/posts'
+    query      -> query string já montada, sem o parâmetro `pagina` (opcional)
+    rotulo     -> substantivo usado nos textos ('post') (opcional)
+#}
+
+{% set paginaAtual = paginador.currentPage %}
+{% set totalPaginas = paginador.lastPage %}
+{% set query = query|default('') %}
+{% set rotulo = rotulo|default('post') %}
+{% set plural = rotulo ~ 's' %}
+{% set anterior = paginaAtual > 1 ? paginaAtual - 1 : 1 %}
+{% set proxima = paginaAtual < totalPaginas ? paginaAtual + 1 : totalPaginas %}
+{% set inicio = (paginaAtual - 2) < 1 ? 1 : (paginaAtual - 2) %}
+{% set fim = (inicio + 4) > totalPaginas ? totalPaginas : (inicio + 4) %}
+{% set inicio = (fim - 4) < 1 ? 1 : (fim - 4) %}
+{% set urlPagina = url(rota ~ (query != '' ? '?' ~ query ~ '&' : '?') ~ 'pagina=') %}
+{% set primeiro = paginador.total > 0 ? (((paginaAtual - 1) * paginador.perPage) + 1) : 0 %}
+{% set ultimo = paginador.total > 0 ? (((paginaAtual - 1) * paginador.perPage) + paginador.items|length) : 0 %}
+
+{% if totalPaginas > 1 %}
+<div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+  <p class="text-muted small mb-0" aria-live="polite">
+    Mostrando <strong>{{ primeiro }}</strong> a <strong>{{ ultimo }}</strong> de
+    <strong>{{ paginador.total }}</strong> {{ paginador.total == 1 ? rotulo : plural }}
+  </p>
+
+  <nav aria-label="Paginação dos posts">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item {{ paginaAtual == 1 ? 'disabled' }}">
+        <a class="page-link" href="{{ urlPagina }}{{ anterior }}" aria-label="Página anterior">
+          <i class="fas fa-chevron-left"></i>
+        </a>
+      </li>
+
+      {% for numero in inicio..fim %}
+      <li class="page-item {{ numero == paginaAtual ? 'active' }}">
+        <a class="page-link" href="{{ urlPagina }}{{ numero }}"
+          {{ numero == paginaAtual ? 'aria-current="page"' : '' }}>{{ numero }}</a>
+      </li>
+      {% endfor %}
+
+      <li class="page-item {{ paginaAtual == totalPaginas ? 'disabled' }}">
+        <a class="page-link" href="{{ urlPagina }}{{ proxima }}" aria-label="Próxima página">
+          <i class="fas fa-chevron-right"></i>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<p class="text-muted small mb-0 mt-2">
+  Página {{ paginaAtual }} de {{ totalPaginas }}
+</p>
+{% endif %}

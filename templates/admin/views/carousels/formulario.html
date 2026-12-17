@@ -1,0 +1,683 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+    .preview-coluna {
+        position: sticky;
+        top: 1rem;
+    }
+
+    .slide-preview {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 8;
+        border: 2px dashed #dee2e6;
+        border-radius: 1rem;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+
+    .slide-preview__img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+    }
+
+    .slide-preview__vazio {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #adb5bd;
+        font-size: 0.85rem;
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .slide-preview__caption {
+        position: absolute;
+        inset: auto 0 0 0;
+        margin: 0 0.75rem 0.75rem;
+        padding: 0.9rem 1rem;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(4px);
+        border-radius: 0.75rem;
+    }
+
+    .slide-preview__caption h2 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .slide-preview__caption p {
+        font-size: 0.9rem;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        padding: 1.25rem;
+        text-align: center;
+        background: #f8f9fa;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-area:hover,
+    .upload-area.is-dragging {
+        border-color: var(--bs-primary);
+        background: #f1f6ff;
+    }
+
+    .ordem-hint {
+        font-size: 0.78rem;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+{% set coresTexto = {
+'text-white': 'Branco',
+'text-light': 'Claro',
+'text-dark': 'Escuro',
+'text-primary': 'Azul (primária)',
+'text-secondary': 'Cinza (secundária)',
+'text-success': 'Verde (sucesso)',
+'text-danger': 'Vermelho (perigo)',
+'text-warning': 'Amarelo (aviso)',
+'text-info': 'Ciano (informação)'
+} %}
+{% set coresBotao = {
+'btn-primary': 'Azul (primária)',
+'btn-secondary': 'Cinza (secundária)',
+'btn-success': 'Verde (sucesso)',
+'btn-danger': 'Vermelho (perigo)',
+'btn-warning': 'Amarelo (aviso)',
+'btn-info': 'Ciano (informação)',
+'btn-light': 'Claro',
+'btn-dark': 'Escuro',
+'btn-outline-primary': 'Azul (contorno)',
+'btn-outline-light': 'Claro (contorno)',
+'btn-outline-dark': 'Escuro (contorno)'
+} %}
+{% set posicoes = {
+'text-start': 'Esquerda',
+'text-center': 'Centro',
+'text-end': 'Direita'
+} %}
+{% set edicao = carousel is defined %}
+<div class="content-wrapper">
+
+    <div class="card col-12">
+        <div class="card-header mt-3 bg-transparent border-0">
+            <h3 class="card-title">
+                {{ edicao ? 'Editar Carousel' : 'Novo Carousel' }}
+            </h3>
+            <p class="text-muted mb-0">
+                {{ edicao
+                ? 'Atualize o conteúdo, a imagem e a ordem de exibição do carousel'
+                : 'Preencha os dados ao lado e veja o resultado na pré-visualização' }}
+            </p>
+        </div>
+
+        <form method="post" id="formCarousel" action="{{ edicao
+                         ? url('/admin/carousel/atualizar/'~carousel.id)
+                         : url('/admin/carousel/armazenar') }}" enctype="multipart/form-data">{{ csrf_field() }}
+
+            <div class="card-body">
+
+                {{ flash() }}
+
+                <div class="row g-4">
+
+                    <!-- ================= COLUNA ESQUERDA ================= -->
+                    <div class="col-lg-7">
+
+                        <!-- Imagem -->
+                        <div class="mb-4">
+                            <label for="imagem" class="form-label fw-bold">
+                                Imagem do banner
+                                {% if edicao and carousel.imagem %}
+                                <span class="badge bg-success-subtle text-success-emphasis fw-normal ms-1">
+                                    já cadastrada</span>
+                                {% endif %}
+                            </label>
+
+                            <div class="upload-area" id="uploadArea" role="button" tabindex="0"
+                                aria-describedby="uploadAjuda">
+                                <i class="fas fa-cloud-arrow-up fa-2x text-muted"></i>
+                                <p class="mb-0 mt-2">
+                                    <strong>Clique para escolher</strong> ou arraste a imagem até aqui
+                                </p>
+                                <small class="text-muted" id="uploadAjuda">
+                                    JPG, PNG, GIF ou WEBP · até 5MB · 640x480 ou maior
+                                </small>
+                            </div>
+
+                            <input type="file" name="imagem" id="imagem" accept="image/*" class="d-none">
+
+                            <div class="form-text mt-2 d-none" id="arquivoSelecionado">
+                                <i class="fas fa-file-image text-success me-1"></i>
+                                <span id="arquivoNome"></span>
+                            </div>
+
+                            {{ erro('imagem') }}
+
+                            {% if edicao %}
+                            <div class="ordem-hint mt-2">
+                                <i class="fas fa-circle-info me-1"></i>
+                                Enviar uma nova imagem apaga automaticamente o arquivo atual do servidor.
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Título e subtítulo -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="titulo" class="form-label fw-bold">Título</label>
+                                <input type="text" name="titulo" id="titulo" maxlength="255"
+                                    class="{{ classeErro('titulo') }}" placeholder="Ex.: Artigos sobre tecnologia"
+                                    value="{{ old('titulo', edicao ? carousel.titulo : '') }}" autocomplete="off">
+                                {{ erro('titulo') }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="subtitulo" class="form-label fw-bold">Subtítulo</label>
+                                <input type="text" name="subtitulo" id="subtitulo" maxlength="255"
+                                    class="{{ classeErro('subtitulo') }}" placeholder="Uma frase de apoio"
+                                    value="{{ old('subtitulo', edicao ? carousel.subtitulo : '') }}"
+                                    autocomplete="off">
+                                {{ erro('subtitulo') }}
+                            </div>
+                        </div>
+
+                        <!-- Descrição -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label for="descricao" class="form-label fw-bold">Descrição</label>
+                                <small class="ordem-hint" id="contadorDescricao">0 caracteres</small>
+                            </div>
+                            <textarea name="descricao" id="descricao" rows="4" class="{{ classeErro('descricao') }}"
+                                placeholder="Texto descritivo do banner (opcional)">{{ old('descricao', edicao ? carousel.descricao : '') }}</textarea>
+                            {{ erro('descricao') }}
+                            <div class="form-text">
+                                Texto livre, sem HTML. Acima de 300 caracteres o contador fica em amarelo;
+                                acima de 500, em vermelho.
+                            </div>
+                        </div>
+
+                        <!-- Botão e link -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="botao" class="form-label fw-bold">Botão — Texto</label>
+                                <input type="text" name="botao" id="botao" maxlength="100" class="{{ classeErro('botao') }}"
+                                    placeholder="Ex: Saiba mais" value="{{ old('botao', edicao ? carousel.botao : '') }}">
+                                {{ erro('botao') }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="url" class="form-label fw-bold">Link / URL de Destino</label>
+                                <input type="text" name="url" id="url" maxlength="255" class="{{ classeErro('url') }}"
+                                    placeholder="/categoria/tecnologia ou https://exemplo.com"
+                                    value="{{ old('url', edicao ? carousel.url : '') }}">
+                                {{ erro('url') }}
+                                <div class="ordem-hint">O botão só aparece quando existe uma URL.</div>
+                            </div>
+                        </div>
+
+                        <!-- Exibição -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="ordem" class="form-label fw-bold">Ordem</label>
+                                <input type="number" name="ordem" id="ordem" min="1" class="{{ classeErro('ordem') }}"
+                                    value="{{ old('ordem', edicao ? carousel.ordem : (proximaOrdem ?? 1)) }}"
+                                    placeholder="{{ proximaOrdem ?? 1 }}">
+                                {{ erro('ordem') }}
+                                <div class="ordem-hint">
+                                    {{ edicao
+                                    ? 'Posição entre os ' ~ (totalCarousels ?? 0) ~ ' carousels; os demais se reorganizam.'
+                                    : 'Próxima posição livre: ' ~ (proximaOrdem ?? 1) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="status" class="form-label fw-bold">Status</label>
+                                <select name="status" id="status" class="{{ classeErro('status') }}">
+                                    <option value="ativo" {{ old('status', edicao ? carousel.status : 'ativo' )=='ativo'
+                                        ? 'selected' : '' }}>Ativo</option>
+                                    <option value="inativo" {{ old('status', edicao ? carousel.status : 'ativo' )=='inativo'
+                                        ? 'selected' : '' }}>Inativo</option>
+                                </select>
+                                {{ erro('status') }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="inicio_publicacao" class="form-label fw-bold">Início da Publicação</label>
+                                <input type="datetime-local" name="inicio_publicacao" id="inicio_publicacao"
+                                    class="{{ classeErro('inicio_publicacao') }}"
+                                    value="{{ old('inicio_publicacao', edicao and carousel.inicio_publicacao ? carousel.inicio_publicacao|date('Y-m-d\\TH:i') : '') }}">
+                                {{ erro('inicio_publicacao') }}
+                                <div class="ordem-hint">Vazio = exibir imediatamente.</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="fim_publicacao" class="form-label fw-bold">Fim da Publicação</label>
+                                <input type="datetime-local" name="fim_publicacao" id="fim_publicacao"
+                                    class="{{ classeErro('fim_publicacao') }}"
+                                    value="{{ old('fim_publicacao', edicao and carousel.fim_publicacao ? carousel.fim_publicacao|date('Y-m-d\\TH:i') : '') }}">
+                                {{ erro('fim_publicacao') }}
+                                <div class="ordem-hint">Vazio = não expira.</div>
+                            </div>
+                        </div>
+
+                        <!-- Personalização -->
+                        <h6 class="fw-bold mt-4 mb-3"><i class="fas fa-palette me-2"></i>Personalização do Carrossel</h6>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold" for="mostrar_titulo">Mostrar Título</label>
+                                <input type="hidden" name="mostrar_titulo" value="0">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="mostrar_titulo"
+                                        id="mostrar_titulo" value="1" {{ old('mostrar_titulo', edicao ? carousel.mostrar_titulo : 1) ? 'checked'
+                                        : '' }}>
+                                    <label class="form-check-label" for="mostrar_titulo">Exibir na home</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold" for="mostrar_subtitulo">Mostrar Subtítulo</label>
+                                <input type="hidden" name="mostrar_subtitulo" value="0">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="mostrar_subtitulo"
+                                        id="mostrar_subtitulo" value="1" {{ old('mostrar_subtitulo', edicao ? carousel.mostrar_subtitulo : 1) ? 'checked'
+                                        : '' }}>
+                                    <label class="form-check-label" for="mostrar_subtitulo">Exibir na home</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold" for="mostrar_botao">Mostrar Botão</label>
+                                <input type="hidden" name="mostrar_botao" value="0">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="mostrar_botao"
+                                        id="mostrar_botao" value="1" {{ old('mostrar_botao', edicao ? carousel.mostrar_botao : 1) ? 'checked'
+                                        : '' }}>
+                                    <label class="form-check-label" for="mostrar_botao">Exibir na home</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="titulo_cor" class="form-label fw-bold">Título — Cor</label>
+                                <select name="titulo_cor" id="titulo_cor" class="{{ classeErro('titulo_cor') }}">
+                                    {% set corTitulo = old('titulo_cor', edicao ? carousel.titulo_cor : 'text-white') %}
+                                    {% for valor, rotulo in coresTexto %}
+                                    <option value="{{ valor }}" {{ corTitulo==valor ? 'selected' : '' }}>
+                                        {{ rotulo }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {{ erro('titulo_cor') }}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="titulo_posicao" class="form-label fw-bold">Título — Posição</label>
+                                <select name="titulo_posicao" id="titulo_posicao"
+                                    class="{{ classeErro('titulo_posicao') }}">
+                                    {% set posTitulo = old('titulo_posicao', edicao ? carousel.titulo_posicao : 'text-center') %}
+                                    {% for valor, rotulo in posicoes %}
+                                    <option value="{{ valor }}" {{ posTitulo==valor ? 'selected' : '' }}>
+                                        {{ rotulo }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {{ erro('titulo_posicao') }}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="subtitulo_cor" class="form-label fw-bold">Subtítulo — Cor</label>
+                                <select name="subtitulo_cor" id="subtitulo_cor" class="{{ classeErro('subtitulo_cor') }}">
+                                    {% set corSub = old('subtitulo_cor', edicao ? carousel.subtitulo_cor : 'text-light') %}
+                                    {% for valor, rotulo in coresTexto %}
+                                    <option value="{{ valor }}" {{ corSub==valor ? 'selected' : '' }}>
+                                        {{ rotulo }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {{ erro('subtitulo_cor') }}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="subtitulo_posicao" class="form-label fw-bold">Subtítulo — Posição</label>
+                                <select name="subtitulo_posicao" id="subtitulo_posicao"
+                                    class="{{ classeErro('subtitulo_posicao') }}">
+                                    {% set posSub = old('subtitulo_posicao', edicao ? carousel.subtitulo_posicao : 'text-center') %}
+                                    {% for valor, rotulo in posicoes %}
+                                    <option value="{{ valor }}" {{ posSub==valor ? 'selected' : '' }}>
+                                        {{ rotulo }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {{ erro('subtitulo_posicao') }}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="botao_cor" class="form-label fw-bold">Botão — Cor</label>
+                                <select name="botao_cor" id="botao_cor" class="{{ classeErro('botao_cor') }}">
+                                    {% set corBotao = old('botao_cor', edicao ? carousel.botao_cor : 'btn-primary') %}
+                                    {% for valor, rotulo in coresBotao %}
+                                    <option value="{{ valor }}" {{ corBotao==valor ? 'selected' : '' }}>
+                                        {{ rotulo }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {{ erro('botao_cor') }}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="botao_posicao" class="form-label fw-bold">Botão — Posição</label>
+                                <select name="botao_posicao" id="botao_posicao" class="{{ classeErro('botao_posicao') }}">
+                                    {% set posBotao = old('botao_posicao', edicao ? carousel.botao_posicao : 'text-center') %}
+                                    {% for valor, rotulo in posicoes %}
+                                    <option value="{{ valor }}" {{ posBotao==valor ? 'selected' : '' }}>
+                                        {{ rotulo }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {{ erro('botao_posicao') }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- ================= COLUNA DIREITA ================= -->
+                    <div class="col-lg-5">
+                        <div class="preview-coluna">
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label fw-bold mb-0">
+                                    <i class="fas fa-eye me-1"></i>Pré-visualização
+                                </label>
+                                <small class="ordem-hint">
+                                    <i class="fas fa-desktop me-1"></i>Como aparece na home
+                                </small>
+                            </div>
+
+                            <div class="slide-preview" id="slidePreview"
+                                data-imagem-atual="{{ edicao and carousel.imagem ? url(carousel.imagem) : '' }}">
+
+                                <img src="{{ edicao and carousel.imagem ? url(carousel.imagem) : url('templates/assets/imagens/no_image.png') }}"
+                                    alt="{{ edicao and carousel.imagem ? 'Imagem do banner' : 'Imagem genérica do banner' }}"
+                                    class="slide-preview__img" id="previewImg">
+
+                                <div class="slide-preview__caption" id="previewCaption">
+                                    <h2 class="mb-1 text-white text-center d-none" id="previewTitulo">
+                                        Título do banner
+                                    </h2>
+                                    <p class="mb-1 text-light text-center d-none" id="previewSubtitulo">
+                                        Subtítulo do banner
+                                    </p>
+                                    <div class="text-center d-none" id="previewBotaoCaixa">
+                                        <a href="#" class="btn btn-primary mt-2" id="previewBotao"
+                                            onclick="return false">Saiba mais</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ordem-hint mt-2">
+                                <i class="fas fa-circle-info me-1"></i>
+                                Título, subtítulo e botão aparecem somente quando o texto está preenchido, o
+                                interruptor está ativo e, no botão, existe uma URL.
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0">
+                <div class="d-flex justify-content-between pb-3">
+                    <a href="{{ url('/admin/carousels') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Voltar para Carousels
+                    </a>
+
+                    <button class="btn btn-{{ edicao ? 'warning' : 'primary' }}" type="submit">
+                        <i class="fas fa-save me-1"></i>{{ edicao ? 'Atualizar Carousel' : 'Salvar Carousel' }}
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const formulario = document.getElementById('formCarousel');
+        const areaUpload = document.getElementById('uploadArea');
+        const inputImagem = document.getElementById('imagem');
+        const nomeArquivo = document.getElementById('arquivoNome');
+        const caixaArquivo = document.getElementById('arquivoSelecionado');
+        const LIMITE_BYTES = 5 * 1024 * 1024;
+
+        const preview = {
+            caixa: document.getElementById('slidePreview'),
+            img: document.getElementById('previewImg'),
+            titulo: document.getElementById('previewTitulo'),
+            subtitulo: document.getElementById('previewSubtitulo'),
+            botaoCaixa: document.getElementById('previewBotaoCaixa'),
+            botao: document.getElementById('previewBotao')
+        };
+
+        function valor(campo) {
+            const elemento = document.getElementById(campo);
+            return elemento ? elemento.value.trim() : '';
+        }
+
+        function marcado(campo) {
+            const elemento = document.getElementById(campo);
+            return elemento ? elemento.checked : false;
+        }
+
+        function tamanhoLegivel(bytes) {
+            return bytes > 1048576
+                ? (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB'
+                : Math.round(bytes / 1024) + ' KB';
+        }
+
+        /* ---------- Pré-visualização em tempo real (espelha o frontend) ---------- */
+        function atualizarPreview() {
+            const titulo = valor('titulo');
+            const subtitulo = valor('subtitulo');
+            const botao = valor('botao');
+
+            if (titulo && marcado('mostrar_titulo')) {
+                preview.titulo.textContent = titulo;
+                preview.titulo.className = 'mb-1 ' + (valor('titulo_cor') || 'text-white') + ' '
+                    + (valor('titulo_posicao') || 'text-center');
+                preview.titulo.classList.remove('d-none');
+            } else {
+                preview.titulo.classList.add('d-none');
+            }
+
+            if (subtitulo && marcado('mostrar_subtitulo')) {
+                preview.subtitulo.textContent = subtitulo;
+                preview.subtitulo.className = 'mb-1 ' + (valor('subtitulo_cor') || 'text-light') + ' '
+                    + (valor('subtitulo_posicao') || 'text-center');
+                preview.subtitulo.classList.remove('d-none');
+            } else {
+                preview.subtitulo.classList.add('d-none');
+            }
+
+            if (botao && valor('url') && marcado('mostrar_botao')) {
+                preview.botao.textContent = botao;
+                preview.botao.className = 'btn ' + (valor('botao_cor') || 'btn-primary') + ' mt-2';
+                preview.botaoCaixa.className = (valor('botao_posicao') || 'text-center') + ' d-inline-block';
+                preview.botaoCaixa.classList.remove('d-none');
+            } else {
+                preview.botaoCaixa.classList.add('d-none');
+            }
+        }
+
+        function mostrarImagem(origem) {
+            preview.img.src = origem;
+        }
+
+        function avisarArquivo(mensagem, erro) {
+            areaUpload.classList.toggle('is-dragging', false);
+            nomeArquivo.textContent = mensagem;
+            nomeArquivo.className = erro === true ? 'text-danger' : 'text-muted';
+            caixaArquivo.classList.remove('d-none');
+
+            const icone = caixaArquivo.querySelector('i');
+            if (icone) {
+                icone.className = erro === true
+                    ? 'fas fa-triangle-exclamation text-danger me-1'
+                    : 'fas fa-file-image text-success me-1';
+            }
+        }
+
+        function selecionarArquivo(arquivo) {
+            if (!arquivo) {
+                return;
+            }
+
+            if (!/^image\//.test(arquivo.type)) {
+                avisarArquivo('Formato inválido: envie uma imagem (JPG, PNG, GIF ou WEBP).', true);
+                return;
+            }
+
+            if (arquivo.size > LIMITE_BYTES) {
+                avisarArquivo('Imagem muito grande (' + tamanhoLegivel(arquivo.size) + '). O limite é 5MB.', true);
+                return;
+            }
+
+            avisarArquivo(arquivo.name + ' (' + tamanhoLegivel(arquivo.size) + ')', false);
+
+            const leitor = new FileReader();
+            leitor.onload = function (evento) {
+                mostrarImagem(evento.target.result);
+            };
+            leitor.readAsDataURL(arquivo);
+        }
+
+        /* ---------- Upload por clique e arrastar ---------- */
+        areaUpload.addEventListener('click', function () {
+            inputImagem.click();
+        });
+
+        areaUpload.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Enter' || evento.key === ' ') {
+                evento.preventDefault();
+                inputImagem.click();
+            }
+        });
+
+        ['dragenter', 'dragover'].forEach(function () {
+            areaUpload.addEventListener('dragover', function (ev) {
+                ev.preventDefault();
+                areaUpload.classList.add('is-dragging');
+            });
+
+            areaUpload.addEventListener('dragleave', function () {
+                areaUpload.classList.remove('is-dragging');
+            });
+        });
+
+        areaUpload.addEventListener('drop', function (evento) {
+            evento.preventDefault();
+            areaUpload.classList.remove('is-dragging');
+
+            const arquivos = evento.dataTransfer ? evento.dataTransfer.files : null;
+
+            if (arquivos && arquivos.length) {
+                const transferencia = new DataTransfer();
+                transferencia.items.add(arquivos[0]);
+                inputImagem.files = transferencia.files;
+                selecionarArquivo(arquivos[0]);
+            }
+        });
+
+        inputImagem.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                selecionarArquivo(this.files[0]);
+            }
+        });
+
+        /* ---------- Contador de caracteres da descrição ---------- */
+        const campoDescricao = document.getElementById('descricao');
+        const contadorDescricao = document.getElementById('contadorDescricao');
+
+        function atualizarContador() {
+            const total = campoDescricao ? campoDescricao.value.length : 0;
+
+            if (!contadorDescricao) {
+                return;
+            }
+
+            contadorDescricao.textContent = total + (total === 1 ? ' caractere' : ' caracteres');
+
+            if (total > 500) {
+                contadorDescricao.className = 'ordem-hint text-danger fw-semibold';
+            } else if (total > 300) {
+                contadorDescricao.className = 'ordem-hint text-warning fw-semibold';
+            } else {
+                contadorDescricao.className = 'ordem-hint';
+            }
+        }
+
+        /* ---------- Início: imagem atual + textos ---------- */
+        if (preview.caixa.dataset.imagemAtual) {
+            mostrarImagem(preview.caixa.dataset.imagemAtual);
+        }
+
+        if (inputImagem.files && inputImagem.files[0]) {
+            avisarArquivo(inputImagem.files[0].name, false);
+        }
+
+        atualizarPreview();
+        atualizarContador();
+
+        if (campoDescricao) {
+            campoDescricao.addEventListener('input', atualizarContador);
+        }
+
+        /* ---------- Eventos do formulário ---------- */
+        formulario.addEventListener('input', function () {
+            atualizarPreview();
+        });
+
+        formulario.addEventListener('change', function (evento) {
+            if (evento.target === inputImagem) {
+                return;
+            }
+
+            atualizarPreview();
+        });
+
+        formulario.addEventListener('submit', function (evento) {
+            const temImagemAtual = preview.caixa.dataset.imagemAtual !== '';
+            const temArquivo = inputImagem.files && inputImagem.files.length > 0;
+
+            if (!temImagemAtual && !temArquivo) {
+                evento.preventDefault();
+                avisarArquivo('Selecione uma imagem para o banner antes de salvar.', true);
+                areaUpload.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    })();
+</script>
+{% endblock %}

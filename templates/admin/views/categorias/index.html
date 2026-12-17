@@ -1,0 +1,139 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Categorias</h3>
+                <p class="text-muted small mb-0">Gerencie as categorias do blog</p>
+            </div>
+            <div class="d-flex gap-2">
+                {% if temPermissao('categorias_deletar') %}
+                <a href="{{ url('/admin/categoria/lixeira') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-trash-can me-1"></i>Lixeira
+                </a>
+                {% endif %}
+                {% if temPermissao('categorias_cadastrar') %}
+                <a href="{{ url('/admin/categoria/cadastrar') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Nova Categoria
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr class="align-middle">
+                            <th style="width: 48px;"></th>
+                            <th>Nome</th>
+                            <th class="d-none d-xxl-table-cell">Slug</th>
+                            <th>Status</th>
+                            <th class="d-none d-lg-table-cell">Cadastrado em</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for categoria in categorias %}
+                        <tr class="align-middle">
+                            <td>
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center"
+                                    style="width: 34px; height: 34px;">
+                                    <i class="fas {{ categoria.icone ?: 'fa-folder' }} text-secondary"></i>
+                                </div>
+                            </td>
+                            <td>{{ categoria.nome }}</td>
+                            <td class="d-none d-xxl-table-cell"><code>{{ categoria.slug }}</code></td>
+                            <td>
+                                {% if categoria.status == 'ativa' %}
+                                <span class="badge bg-success-subtle text-success-emphasis">
+                                    <i class="fas fa-circle-check me-1"></i>Ativa
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                    <i class="fas fa-circle-xmark me-1"></i>Inativa
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="d-none d-lg-table-cell">{{ formatarDataPtBr(categoria.cadastrado_em) }}</td>
+
+                            <td class="text-end d-none d-xl-table-cell">
+                                {% if temPermissao('categorias_detalhes') %}
+                                <a href="{{ url('/admin/categoria/detalhes/'~categoria.id) }}"
+                                    class="btn btn-outline-secondary">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    <span class="d-none d-md-inline">Detalhes</span>
+                                </a>
+                                {% endif %}
+                                {% if temPermissao('categorias_editar') %}
+                                <a href="{{ url('/admin/categoria/editar/'~categoria.id) }}"
+                                    class="btn btn-outline-primary">
+                                    <i class="fas fa-edit me-1"></i>
+                                    <span class="d-none d-md-inline">Editar</span>
+                                </a>
+                                {% endif %}
+                                {% if temPermissao('categorias_deletar') %}
+                                <form method="post" action="{{ url('/admin/categoria/deletar/'~categoria.id) }}"
+                                    class="d-inline" onsubmit="return confirm('Mover esta categoria para a lixeira?')">{{ csrf_field() }}
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="fas fa-trash me-1"></i>
+                                        <span class="d-none d-md-inline">Excluir</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end d-table-cell d-xl-none">
+                                <div class="btn-group px-0">
+                                    <button class="btn btn-secondary dropdown-toggle" type="button"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-ellipsis-v me-3"></i>Selecione
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        {% if temPermissao('categorias_detalhes') %}
+                                        <li>
+                                            <a href="{{ url('/admin/categoria/detalhes/'~categoria.id) }}"
+                                                class="dropdown-item">
+                                                <i class="fas fa-info-circle me-1"></i>Detalhes
+                                            </a>
+                                        </li>
+                                        {% endif %}
+                                        {% if temPermissao('categorias_editar') %}
+                                        <li>
+                                            <a href="{{ url('/admin/categoria/editar/'~categoria.id) }}"
+                                                class="dropdown-item">
+                                                <i class="fas fa-edit me-1"></i>Editar
+                                            </a>
+                                        </li>
+                                        {% endif %}
+                                        {% if temPermissao('categorias_deletar') %}
+                                        <li>
+                                            <form method="post"
+                                                action="{{ url('/admin/categoria/deletar/'~categoria.id) }}"
+                                                onsubmit="return confirm('Mover esta categoria para a lixeira?')">{{ csrf_field() }}
+                                                <button type="submit" class="dropdown-item text-danger">
+                                                    <i class="fas fa-trash me-1"></i>Excluir
+                                                </button>
+                                            </form>
+                                        </li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                <i class="fas fa-folder-open fa-2x mb-2 d-block"></i>
+                                Nenhuma categoria cadastrada ainda.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

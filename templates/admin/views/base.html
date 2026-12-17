@@ -1,0 +1,349 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+  <!-- Cabeçalho de boas-vindas -->
+  <div class="mb-4">
+    <h5 class="fw-bold mb-1" style="color: var(--text-strong);">Bom dia, Diego! 👋</h5>
+    <p class="text-muted mb-0" style="font-size:0.85rem;">Aqui está um resumo do que está acontecendo no seu
+      sistema hoje.</p>
+  </div>
+
+  {{ flash() }}
+
+  <!-- ===== CARDS DE ESTATÍSTICAS ===== -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+      <div class="card stat-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="stat-icon" style="background: rgba(14, 165, 233, 0.12); color: #0ea5e9;">
+              <i class="fas fa-users"></i>
+            </div>
+            <span class="stat-change positive"><i class="fas fa-arrow-up me-1"></i>12%</span>
+          </div>
+          <div class="stat-value">2.847</div>
+          <div class="stat-label">Usuários Ativos</div>
+          <div class="progress mt-2" style="height: 4px;">
+            <div class="progress-bar" style="width: 72%; background: #0ea5e9;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+      <div class="card stat-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.12); color: #6366f1;">
+              <i class="fas fa-file-alt"></i>
+            </div>
+            <span class="stat-change positive"><i class="fas fa-arrow-up me-1"></i>8%</span>
+          </div>
+          <div class="stat-value">1.254</div>
+          <div class="stat-label">Posts Publicados</div>
+          <div class="progress mt-2" style="height: 4px;">
+            <div class="progress-bar" style="width: 58%; background: #6366f1;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+      <div class="card stat-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+              <i class="fas fa-tags"></i>
+            </div>
+            <span class="stat-change positive"><i class="fas fa-arrow-up me-1"></i>3%</span>
+          </div>
+          <div class="stat-value">86</div>
+          <div class="stat-label">Categorias</div>
+          <div class="progress mt-2" style="height: 4px;">
+            <div class="progress-bar" style="width: 40%; background: #10b981;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+      <div class="card stat-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
+              <i class="fas fa-dollar-sign"></i>
+            </div>
+            <span class="stat-change negative"><i class="fas fa-arrow-down me-1"></i>2%</span>
+          </div>
+          <div class="stat-value">R$ 148k</div>
+          <div class="stat-label">Receita Mensal</div>
+          <div class="progress mt-2" style="height: 4px;">
+            <div class="progress-bar" style="width: 65%; background: #f59e0b;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GRÁFICOS ===== -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-8">
+      <div class="card chart-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="card-title">Receita vs Despesas</h6>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary active"
+              onclick="updateRevenueChart('monthly', this)">Mensal</button>
+            <button class="btn btn-sm btn-outline-secondary"
+              onclick="updateRevenueChart('weekly', this)">Semanal</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container chart-lg">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4">
+      <div class="card chart-card">
+        <div class="card-header">
+          <h6 class="card-title">Posts por Categoria</h6>
+        </div>
+        <div class="card-body d-flex flex-column align-items-center">
+          <div class="chart-container chart-lg" style="height: 240px;">
+            <canvas id="categoryChart"></canvas>
+          </div>
+          <div class="d-flex flex-wrap justify-content-center gap-3 mt-3">
+            <div class="d-flex align-items-center gap-1"><span
+                style="width:10px;height:10px;border-radius:50%;background:#0ea5e9;display:inline-block;"></span><small
+                class="text-muted">Tecnologia</small></div>
+            <div class="d-flex align-items-center gap-1"><span
+                style="width:10px;height:10px;border-radius:50%;background:#6366f1;display:inline-block;"></span><small
+                class="text-muted">Negócios</small></div>
+            <div class="d-flex align-items-center gap-1"><span
+                style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;"></span><small
+                class="text-muted">Saúde</small></div>
+            <div class="d-flex align-items-center gap-1"><span
+                style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;"></span><small
+                class="text-muted">Educação</small></div>
+            <div class="d-flex align-items-center gap-1"><span
+                style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;"></span><small
+                class="text-muted">Esportes</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BARRAS + TABELA ===== -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-4">
+      <div class="card chart-card">
+        <div class="card-header">
+          <h6 class="card-title">Novos Usuários</h6>
+        </div>
+        <div class="card-body">
+          <div class="chart-container chart-md"><canvas id="usersBarChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-8">
+      <div class="card table-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="card-title">Últimos Pedidos</h6>
+          <a href="#" class="text-decoration-none"
+            style="font-size:0.82rem; color: var(--primary); font-weight:500;">Ver todos</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Pedido</th>
+                  <th>Cliente</th>
+                  <th>Produto</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                  <th>Data</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-semibold">#4521</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div
+                        style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#0ea5e9,#06b6d4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.65rem;font-weight:600;">
+                        MS</div>Mariana Santos
+                    </div>
+                  </td>
+                  <td>Plano Premium</td>
+                  <td class="fw-semibold">R$ 1.290,00</td>
+                  <td><span class="badge-status"
+                      style="background:rgba(16,185,129,0.12);color:#10b981;">Concluído</span>
+                  </td>
+                  <td>15/01/2025</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">#4520</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div
+                        style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.65rem;font-weight:600;">
+                        RC</div>Rafael Costa
+                    </div>
+                  </td>
+                  <td>Curso Online</td>
+                  <td class="fw-semibold">R$ 497,00</td>
+                  <td><span class="badge-status"
+                      style="background:rgba(14,165,233,0.12);color:#0ea5e9;">Processando</span>
+                  </td>
+                  <td>14/01/2025</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">#4519</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div
+                        style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.65rem;font-weight:600;">
+                        AL</div>Ana Lima
+                    </div>
+                  </td>
+                  <td>Licença Anual</td>
+                  <td class="fw-semibold">R$ 2.400,00</td>
+                  <td><span class="badge-status" style="background:rgba(245,158,11,0.12);color:#f59e0b;">Pendente</span>
+                  </td>
+                  <td>14/01/2025</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">#4518</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div
+                        style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.65rem;font-weight:600;">
+                        PF</div>Pedro Ferreira
+                    </div>
+                  </td>
+                  <td>Consultoria</td>
+                  <td class="fw-semibold">R$ 3.800,00</td>
+                  <td><span class="badge-status"
+                      style="background:rgba(16,185,129,0.12);color:#10b981;">Concluído</span>
+                  </td>
+                  <td>13/01/2025</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">#4517</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div
+                        style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#ef4444,#dc2626);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.65rem;font-weight:600;">
+                        JN</div>Julia Neves
+                    </div>
+                  </td>
+                  <td>Plano Básico</td>
+                  <td class="fw-semibold">R$ 89,90</td>
+                  <td><span class="badge-status" style="background:rgba(239,68,68,0.12);color:#ef4444;">Cancelado</span>
+                  </td>
+                  <td>13/01/2025</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TRÁFEGO + ATIVIDADES ===== -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-6">
+      <div class="card chart-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="card-title">Tráfego do Site</h6>
+          <span class="badge bg-light text-dark" style="font-size:0.72rem;">
+            <i class="fas fa-circle text-success me-1" style="font-size:0.45rem;"></i> Visitantes:
+            24.5k
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container chart-sm"><canvas id="trafficChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-6">
+      <div class="card chart-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="card-title">Atividades Recentes</h6>
+          <a href="#" class="text-decoration-none"
+            style="font-size:0.82rem; color: var(--primary); font-weight:500;">Ver todas</a>
+        </div>
+        <div class="card-body">
+          <div class="d-flex align-items-start mb-3">
+            <div
+              style="width:36px;height:36px;border-radius:9px;background:rgba(14,165,233,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="fas fa-user-plus" style="color:#0ea5e9;font-size:0.8rem;"></i>
+            </div>
+            <div class="ms-3">
+              <div style="font-size:0.82rem;color:var(--text-strong);font-weight:500;">Novo usuário
+                registrado</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Mariana Santos criou uma conta</div>
+              <div style="font-size:0.68rem;color:var(--text-faint);margin-top:2px;">Há 5 minutos</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-start mb-3">
+            <div
+              style="width:36px;height:36px;border-radius:9px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="fas fa-shopping-bag" style="color:#10b981;font-size:0.8rem;"></i>
+            </div>
+            <div class="ms-3">
+              <div style="font-size:0.82rem;color:var(--text-strong);font-weight:500;">Novo pedido realizado
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Pedido #4521 - R$ 1.290,00</div>
+              <div style="font-size:0.68rem;color:var(--text-faint);margin-top:2px;">Há 15 minutos</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-start mb-3">
+            <div
+              style="width:36px;height:36px;border-radius:9px;background:rgba(99,102,241,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="fas fa-pen" style="color:#6366f1;font-size:0.8rem;"></i>
+            </div>
+            <div class="ms-3">
+              <div style="font-size:0.82rem;color:var(--text-strong);font-weight:500;">Post atualizado</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">"Tendências de IA para 2025" foi
+                publicado</div>
+              <div style="font-size:0.68rem;color:var(--text-faint);margin-top:2px;">Há 1 hora</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-start mb-3">
+            <div
+              style="width:36px;height:36px;border-radius:9px;background:rgba(245,158,11,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="fas fa-credit-card" style="color:#f59e0b;font-size:0.8rem;"></i>
+            </div>
+            <div class="ms-3">
+              <div style="font-size:0.82rem;color:var(--text-strong);font-weight:500;">Pagamento recebido
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">R$ 3.800,00 - Consultoria Pedro
+                Ferreira</div>
+              <div style="font-size:0.68rem;color:var(--text-faint);margin-top:2px;">Há 2 horas</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-start">
+            <div
+              style="width:36px;height:36px;border-radius:9px;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="fas fa-exclamation-circle" style="color:#ef4444;font-size:0.8rem;"></i>
+            </div>
+            <div class="ms-3">
+              <div style="font-size:0.82rem;color:var(--text-strong);font-weight:500;">Alerta de segurança
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">3 tentativas de login falhadas
+                detectadas</div>
+              <div style="font-size:0.68rem;color:var(--text-faint);margin-top:2px;">Há 3 horas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

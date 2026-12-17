@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="agendaOffcanvas"
+    aria-labelledby="agendaOffcanvasTitulo" style="--bs-offcanvas-width: min(100vw, 640px); --bs-offcanvas-zindex: 1060;">
+    <div class="offcanvas-header border-bottom">
+      
+      <h5 class="offcanvas-title" id="agendaOffcanvasTitulo">
+        {{ titulo }}
+      </h5>
+      
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+      
+    </div>
+    <div id="agendaOffcanvasConteudo" class="d-flex flex-column flex-grow-1 overflow-hidden" style="min-height: 0;">
+      {% include 'agendas/_detalhes_conteudo.html' %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% include 'agendas/_modal_confirmacao.html' %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var elemento = document.getElementById('agendaOffcanvas');
+    if (!elemento || typeof bootstrap === 'undefined') {
+      return;
+    }
+
+    var offcanvas = bootstrap.Offcanvas.getOrCreateInstance(elemento);
+
+    elemento.addEventListener('hidden.bs.offcanvas', function () {
+      window.location.href = '{{ url('/admin/agendas') }}';
+    }, { once: true });
+
+    offcanvas.show();
+  });
+</script>
+{% endblock %}

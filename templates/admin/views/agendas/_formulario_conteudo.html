@@ -1,0 +1,131 @@
+{% set inicioValor = agenda and agenda.data_inicio ? agenda.data_inicio|date('Y-m-d H:i')|replace({' ': 'T'}) : '' %}
+{% set fimValor = agenda and agenda.data_fim ? agenda.data_fim|date('Y-m-d H:i')|replace({' ': 'T'}) : '' %}
+{% set statusAtual = old('status', agenda ? agenda.status : 'agendado') %}
+{% set classificacaoAtual = old('classificacao', agenda ? agenda.classificacao : 'primary') %}
+
+<form action="{{ acoesFormulario }}" method="post" novalidate class="d-flex flex-column flex-grow-1 h-100 m-0">
+  {{ csrf_field() }}
+
+  <div class="offcanvas-body flex-grow-1">
+    <p class="small text-muted mb-3">Os campos com * são obrigatórios.</p>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <label for="titulo" class="form-label fw-semibold">Título *</label>
+        <input type="text" name="titulo" id="titulo" class="{{ classeErro('titulo') }}"
+          value="{{ old('titulo', agenda ? agenda.titulo : '') }}" placeholder="Ex.: Reunião com cliente"
+          maxlength="180" required autofocus>
+        {{ erro('titulo') }}
+      </div>
+
+      <div class="col-sm-6">
+        <label for="data_inicio" class="form-label fw-semibold">Início *</label>
+        <input type="datetime-local" name="data_inicio" id="data_inicio" class="{{ classeErro('data_inicio') }}"
+          value="{{ old('data_inicio', inicioValor) }}" required>
+        {{ erro('data_inicio') }}
+      </div>
+
+      <div class="col-sm-6">
+        <label for="data_fim" class="form-label fw-semibold">Término *</label>
+        <input type="datetime-local" name="data_fim" id="data_fim" class="{{ classeErro('data_fim') }}"
+          value="{{ old('data_fim', fimValor) }}" required>
+        {{ erro('data_fim') }}
+      </div>
+
+      <div class="col-sm-6">
+        <label for="status" class="form-label fw-semibold">Status</label>
+        <select name="status" id="status" class="{{ classeErro('status', 'form-select') }}">
+          {% for slug, rotulo in statusOpcoes %}
+          <option value="{{ slug }}" {% if statusAtual == slug %}selected{% endif %}>{{ rotulo }}</option>
+          {% endfor %}
+        </select>
+        {{ erro('status') }}
+      </div>
+
+      <div class="col-sm-6">
+        <label for="classificacao" class="form-label fw-semibold">Classificação</label>
+        <select name="classificacao" id="classificacao" class="{{ classeErro('classificacao', 'form-select') }}">
+          {% for slug, rotulo in classificacoesOpcoes %}
+          <option value="{{ slug }}" {% if classificacaoAtual == slug %}selected{% endif %}>{{ rotulo }}</option>
+          {% endfor %}
+        </select>
+        {{ erro('classificacao') }}
+      </div>
+
+      <div class="col-12">
+        <label for="usuario_id" class="form-label fw-semibold">Responsável</label>
+        <select name="usuario_id" id="usuario_id" class="{{ classeErro('usuario_id', 'form-select') }}">
+          {% for item in usuariosOpcoes %}
+          <option value="{{ item.id }}"
+            {% if old('usuario_id', agenda ? agenda.usuario_id : usuario.id) == item.id %}selected{% endif %}>
+            {{ item.nome }}
+          </option>
+          {% endfor %}
+        </select>
+        {{ erro('usuario_id') }}
+      </div>
+
+      <div class="col-12">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" name="dia_inteiro" id="dia_inteiro"
+            value="1" {% if old('dia_inteiro', agenda ? agenda.dia_inteiro : false) %}checked{% endif %}>
+          <label class="form-check-label" for="dia_inteiro">Compromisso de dia inteiro</label>
+        </div>
+        <div class="form-text">O horário será ajustado para 00:00:00 e 23:59:59 automaticamente.</div>
+      </div>
+
+      <div class="col-12"><hr class="text-muted"></div>
+
+      <div class="col-sm-6">
+        <label for="cliente_nome" class="form-label fw-semibold">Cliente</label>
+        <input type="text" name="cliente_nome" id="cliente_nome" class="{{ classeErro('cliente_nome') }}"
+          value="{{ old('cliente_nome', agenda ? agenda.cliente_nome : '') }}" maxlength="150">
+        {{ erro('cliente_nome') }}
+      </div>
+
+      <div class="col-sm-6">
+        <label for="cliente_telefone" class="form-label fw-semibold">Telefone do cliente</label>
+        <input type="text" name="cliente_telefone" id="cliente_telefone" class="{{ classeErro('cliente_telefone') }}"
+          value="{{ old('cliente_telefone', agenda ? agenda.cliente_telefone : '') }}" maxlength="30">
+        {{ erro('cliente_telefone') }}
+      </div>
+
+      <div class="col-12">
+        <label for="cliente_email" class="form-label fw-semibold">E-mail do cliente</label>
+        <input type="email" name="cliente_email" id="cliente_email" class="{{ classeErro('cliente_email') }}"
+          value="{{ old('cliente_email', agenda ? agenda.cliente_email : '') }}" maxlength="180">
+        {{ erro('cliente_email') }}
+      </div>
+
+      <div class="col-12">
+        <label for="local" class="form-label fw-semibold">Local</label>
+        <input type="text" name="local" id="local" class="{{ classeErro('local') }}"
+          value="{{ old('local', agenda ? agenda.local : '') }}" placeholder="Ex.: Sala de reuniões" maxlength="180">
+        {{ erro('local') }}
+      </div>
+
+      <div class="col-12">
+        <label for="descricao" class="form-label fw-semibold">Descrição</label>
+        <textarea name="descricao" id="descricao" rows="4" class="{{ classeErro('descricao') }}"
+          placeholder="Detalhes do compromisso">{{ old('descricao', agenda ? agenda.descricao : '') }}</textarea>
+        {{ erro('descricao') }}
+      </div>
+
+      <div class="col-12">
+        <label for="observacoes" class="form-label fw-semibold">Observações</label>
+        <textarea name="observacoes" id="observacoes" rows="4" class="{{ classeErro('observacoes') }}"
+          placeholder="Anotações internas">{{ old('observacoes', agenda ? agenda.observacoes : '') }}</textarea>
+        {{ erro('observacoes') }}
+      </div>
+    </div>
+  </div>
+
+  <div class="border-top p-3 d-flex flex-wrap justify-content-between gap-2 bg-body">
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">
+      <i class="fas fa-arrow-left me-1"></i>Cancelar
+    </button>
+    <button type="submit" class="btn btn-primary">
+      <i class="fas fa-floppy-disk me-1"></i>{{ agenda ? 'Atualizar' : 'Cadastrar' }}
+    </button>
+  </div>
+</form>

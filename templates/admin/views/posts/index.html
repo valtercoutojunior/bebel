@@ -1,0 +1,631 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+    /* Capa do post na listagem */
+    .post-capa {
+        width: 88px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 8px;
+        background-color: var(--sge-surface-2);
+        border: 1px solid var(--sge-border);
+    }
+
+    .post-capa-vazia {
+        width: 88px;
+        height: 56px;
+        border-radius: 8px;
+        background-color: var(--sge-surface-2);
+        border: 1px dashed var(--sge-border);
+        color: var(--sge-text-soft);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Avatar do autor */
+    .post-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid var(--sge-border);
+        flex-shrink: 0;
+    }
+
+    /* Realce do termo buscado */
+    .post-realce {
+        background-color: rgba(var(--sge-warning), 0.35);
+        color: inherit;
+        font-weight: 700;
+        border-radius: 3px;
+        padding: 0 .1rem;
+    }
+
+    /* Cabeçalho da tabela */
+    .post-tabela thead th {
+        font-size: .72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--sge-text-soft);
+        white-space: nowrap;
+        border-bottom-width: 1px;
+    }
+
+    /* Título do post */
+    .post-titulo {
+        font-weight: 600;
+        color: var(--sge-heading);
+        display: block;
+        max-width: 340px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Resumo do post */
+    .post-resumo {
+        font-size: .78rem;
+        color: var(--sge-text-muted);
+        display: block;
+        max-width: 340px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Datas */
+    .post-data {
+        font-size: .75rem;
+        color: var(--sge-text-muted);
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    {# A listagem admin mostra apenas posts ativos, por isso o status
+       "lixeira" (usado só como rótulo visual) não entra no filtro. #}
+    {% set rotulosStatus = {
+    'publicado': 'Publicado',
+    'agendado': 'Agendado',
+    'aprovado': 'Aprovado',
+    'em-revisao': 'Em Revisão',
+    'pendente': 'Pendente',
+    'rejeitado': 'Rejeitado',
+    'rascunho': 'Rascunho',
+    'arquivado': 'Arquivado'
+    } %}
+
+    {% set mapaStatus = {
+    'publicado': ['bg-success-subtle', 'text-success-emphasis', 'fa-circle-check'],
+    'agendado': ['bg-info-subtle', 'text-info-emphasis', 'fa-calendar-check'],
+    'aprovado': ['bg-primary-subtle', 'text-primary-emphasis', 'fa-thumbs-up'],
+    'em-revisao': ['bg-warning-subtle', 'text-warning-emphasis', 'fa-clock'],
+    'pendente': ['bg-warning-subtle', 'text-warning-emphasis', 'fa-hourglass-half'],
+    'rejeitado': ['bg-danger-subtle', 'text-danger-emphasis', 'fa-thumbs-down'],
+    'rascunho': ['bg-secondary-subtle', 'text-secondary-emphasis', 'fa-pen-ruler'],
+    'arquivado': ['bg-dark-subtle', 'text-dark-emphasis', 'fa-box-archive'],
+    'lixeira': ['bg-danger-subtle', 'text-danger-emphasis', 'fa-trash']
+    } %}
+
+    <div class="card">
+        <div class="card-header">
+            <div
+                class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                <div>
+                    <h3 class="card-title mb-0">Posts</h3>
+                    <p class="text-muted small mb-0">Visualize e gerencie os posts do blog</p>
+                </div>
+
+                {% if temPermissao('posts_cadastrar') %}
+                <a href="{{ url('/admin/post/cadastrar') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Novo Post
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if posts|length > 0 or temFiltro %}
+
+        <div class="card-body border-bottom">
+            {{ flash() }}
+
+            <form method="get" action="{{ url(rota) }}" id="filtros-posts" class="row g-2 align-items-end">
+                <div class="col-12 col-lg">
+                    <label class="visually-hidden" for="busca-post">Buscar posts</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="search" name="busca" id="busca-post" class="form-control" autocomplete="off"
+                            value="{{ filtros.busca }}"
+                            placeholder="Buscar por título, categoria, autor ou status..." aria-label="Buscar posts">
+                        {% if filtros.busca != '' %}
+                        <button class="btn btn-outline-secondary" type="submit" title="Limpar busca" aria-label="Limpar busca">
+                            <i class="fas fa-xmark"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-status">Filtrar por status</label>
+                    <select class="form-select" name="status" id="filtro-status" aria-label="Filtrar por status">
+                        <option value="">Todos os status</option>
+                        {% for chave, rotulo in rotulosStatus %}
+                        <option value="{{ chave }}" {{ filtros.status == chave ? 'selected' }}>{{ rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-categoria">Filtrar por categoria</label>
+                    <select class="form-select" name="categoria" id="filtro-categoria" aria-label="Filtrar por categoria">
+                        <option value="">Todas as categorias</option>
+                        {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}" {{ filtros.categoria == categoria.id ? 'selected' }}>
+                            {{ categoria.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-comentarios">Filtrar comentários</label>
+                    <select class="form-select" name="comentarios" id="filtro-comentarios" aria-label="Filtrar comentários">
+                        <option value="">Comentários</option>
+                        <option value="sim" {{ filtros.comentarios == 'sim' ? 'selected' }}>Permitidos</option>
+                        <option value="nao" {{ filtros.comentarios == 'nao' ? 'selected' }}>Desabilitados</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-auto">
+                    <label class="visually-hidden" for="ordenacao-posts">Ordenar por</label>
+                    <select class="form-select" name="ordem" id="ordenacao-posts" aria-label="Ordenar posts">
+                        <option value="">Mais recentes</option>
+                        <option value="antigos" {{ filtros.ordem == 'antigos' ? 'selected' }}>Mais antigos</option>
+                        <option value="views" {{ filtros.ordem == 'views' ? 'selected' }}>Mais visualizados</option>
+                        <option value="titulo" {{ filtros.ordem == 'titulo' ? 'selected' }}>Título (A-Z)</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter me-1"></i>Filtrar
+                    </button>
+                    {% if temFiltro %}
+                    <a href="{{ url(rota) }}" class="btn btn-outline-secondary" title="Restaurar filtros">
+                        <i class="fas fa-rotate-left me-1"></i>Restaurar
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+
+            {% if temFiltro %}
+            <div class="small text-muted mt-2" aria-live="polite">
+                <strong>{{ paginador.total }}</strong>
+                {% if paginador.total == 1 %}post encontrado{% else %}posts encontrados{% endif %}
+                {%- if filtros.busca != '' %} para “{{ filtros.busca }}”{% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0 post-tabela" id="tabela-posts">
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 110px;">Capa</th>
+                        <th scope="col">Post</th>
+                        <th scope="col" class="d-none d-lg-table-cell">Categoria</th>
+                        <th scope="col" class="d-none d-xl-table-cell">Autor</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-center">Comentários</th>
+                        <th scope="col" class="text-center d-none d-md-table-cell">Visualizações</th>
+                        <th scope="col" class="d-none d-xxl-table-cell">Publicação</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="corpo-posts">
+                    {% for post in posts %}
+                    {% set estilo = mapaStatus[post.status_slug] ?? ['bg-secondary-subtle', 'text-secondary-emphasis',
+                    'fa-circle-question'] %}
+                    <tr>
+                        <td>
+                            {% if post.imagem_destacada %}
+                            <img src="{{ url(post.imagem_destacada) }}" class="post-capa"
+                                alt="Capa do post {{ post.titulo }}" loading="lazy">
+                            {% else %}
+                            <span class="post-capa-vazia" title="Post sem imagem de capa">
+                                <i class="fas fa-image"></i>
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="post-titulo js-destaque" title="{{ post.titulo }}">{{ post.titulo }}</span>
+                            {% if post.resumo %}
+                            <span class="post-resumo d-none d-xxl-block js-destaque">
+                                {{ resumirTexto(post.resumo, 90) }}
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="d-none d-lg-table-cell">
+                            {% if post.categoria_nome %}
+                            <span class="badge text-bg-light border">
+                                <i class="fas fa-table-cells-large me-1"></i>{{ post.categoria_nome }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted small">Sem categoria</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="d-none d-xl-table-cell">
+                            <div class="d-flex align-items-center gap-2">
+
+                                {% if post.usuario_avatar !== null %}
+                                <img src="{{ url(post.usuario_avatar) }}" class="post-avatar"
+                                    alt="Avatar de {{ post.usuario_nome }}" loading="lazy">
+                                {% else %}
+                                <img src="{{ url('/uploads/avatares/no-avatar.png') }}" class="post-avatar"
+                                    alt="Avatar de {{ post.usuario_nome }}" loading="lazy">
+                                {% endif %}
+
+                                <!-- <img src="{{ post.usuario_avatar ? url(post.usuario_avatar) : url('/uploads/avatares/no-avatar.png') }}"
+                                    class="post-avatar" alt="Avatar de {{ post.usuario_nome }}" loading="lazy"> -->
+                                <span class="small text-truncate" style="max-width: 130px;">
+                                    {{ post.usuario_nome ?: 'Desconhecido' }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="badge {{ estilo[0] }} {{ estilo[1] }}">
+                                <i class="fas {{ estilo[2] }} me-1"></i>{{ post.status_nome ?: 'Sem status' }}
+                            </span>
+                            {% if post.arquivar_em %}
+                            <span class="d-block post-data mt-1" title="Arquivamento automático">
+                                <i class="fas fa-box-archive me-1"></i>
+                                {{ formatarDataPtBr(post.arquivar_em) }}
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            {% if post.permitir_comentarios %}
+                            <span class="badge bg-success-subtle text-success-emphasis" title="Comentários permitidos">
+                                <i class="fas fa-comment-dots"></i>
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis"
+                                title="Comentários desabilitados">
+                                <i class="fas fa-comment-slash"></i>
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center d-none d-md-table-cell">
+                            <span class="badge bg-primary-subtle text-primary-emphasis">
+                                <i class="fas fa-eye me-1"></i>{{ post.visualizacoes }}
+                            </span>
+                        </td>
+
+                        <td class="d-none d-xxl-table-cell">
+                            {% if post.publicado_em %}
+                            <span class="post-data" title="Data de publicação">
+                                <i class="fas fa-calendar-check text-success me-1"></i>
+                                {{ formatarDataPtBr(post.publicado_em) }}
+                            </span>
+                            {% else %}
+                            <span class="post-data">
+                                <i class="fas fa-clock me-1"></i>Não publicado
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1 flex-wrap justify-end">
+
+                                {# Ações do fluxo editorial: cada botão é uma
+                                   ação validada pelo FluxoEditorialService. #}
+                                {% if post.status_slug == 'pendente' and temPermissao('posts_aprovar') %}
+                                <form method="post" action="{{ url('/admin/revisao/aprovar/'~post.id) }}" class="d-inline">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Aprovar post">
+                                        <i class="fas fa-thumbs-up"></i><span class="d-none d-xxl-inline ms-1">Aprovar</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if post.status_slug in ['pendente', 'em-revisao'] and temPermissao('posts_rejeitar') %}
+                                <form method="post" id="form-rejeitar-post-{{ post.id }}"
+                                    action="{{ url('/admin/revisao/rejeitar/'~post.id) }}" class="d-inline">{{ csrf_field()
+                                    }}
+                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Rejeitar post"
+                                    data-bs-toggle="modal" data-bs-target="#modalRejeitarPost"
+                                    data-form="form-rejeitar-post-{{ post.id }}" data-titulo="{{ post.titulo }}">
+                                    <i class="fas fa-thumbs-down"></i><span class="d-none d-xxl-inline ms-1">Rejeitar</span>
+                                </button>
+                                {% endif %}
+
+                                {% if post.status_slug == 'aprovado' and temPermissao('posts_publicar') %}
+                                <form method="post" action="{{ url('/admin/revisao/publicar/'~post.id) }}" class="d-inline">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Publicar post">
+                                        <i class="fas fa-paper-plane"></i><span class="d-none d-xxl-inline ms-1">Publicar</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if post.status_slug == 'rascunho' and temPermissao('posts_enviar_revisao') %}
+                                <form method="post" action="{{ url('/admin/revisao/enviar/'~post.id) }}" class="d-inline">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-info" title="Enviar para revisão">
+                                        <i class="fas fa-paper-plane"></i><span class="d-none d-xxl-inline ms-1">Revisar</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if temPermissao('posts_detalhes') %}
+                                <a href="{{ url('/admin/post/detalhes/'~post.id) }}"
+                                    class="btn btn-sm btn-outline-primary" title="Ver detalhes do post">
+                                    <i class="fas fa-eye"></i><span class="d-none d-xxl-inline ms-1">Ver</span>
+                                </a>
+                                {% endif %}
+
+                                {% if temPermissao('posts_editar') %}
+                                <a href="{{ url('/admin/post/editar/'~post.id) }}"
+                                    class="btn btn-sm btn-outline-secondary" title="Editar post">
+                                    <i class="fas fa-pen"></i><span class="d-none d-xxl-inline ms-1">Editar</span>
+                                </a>
+                                {% endif %}
+
+                                {% if temPermissao('posts_deletar') %}
+                                <form method="post" id="form-excluir-post-{{ post.id }}"
+                                    action="{{ url('/admin/post/deletar/'~post.id) }}" class="d-inline">{{ csrf_field()
+                                    }}
+                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Excluir post"
+                                        data-bs-toggle="modal" data-bs-target="#modalExcluirPost"
+                                        data-form="form-excluir-post-{{ post.id }}" data-titulo="{{ post.titulo }}">
+                                        <i class="fas fa-trash"></i><span
+                                            class="d-none d-xxl-inline ms-1">Excluir</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {# Estado vazio com filtro aplicado: resolvido no servidor. #}
+                    {% if posts|length == 0 %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="fas fa-magnifying-glass fa-3x d-block mb-3"></i>
+                            <p class="fw-semibold mb-1">Nenhum post encontrado</p>
+                            <p class="small mb-3">Ajuste o termo da busca ou restaure os filtros.</p>
+                            <a href="{{ url(rota) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-rotate-left me-1"></i>Restaurar lista
+                            </a>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if posts|length > 0 %}
+        <div class="card-footer">
+            {% include '_fragmentos/paginacao.html'
+                with { paginador: paginador, rota: rota, query: queryPaginacao } %}
+        </div>
+        {% endif %}
+
+        {% else %}
+
+        <div class="card-body">
+            {{ flash() }}
+
+            <div class="text-center py-5">
+                <i class="fas fa-book fa-3x text-secondary d-block mb-3"></i>
+                <p class="fw-semibold mb-1">Nenhum post cadastrado</p>
+                <p class="text-muted small mb-3">Crie o primeiro post para começar a publicar no blog.</p>
+                {% if temPermissao('posts_cadastrar') %}
+                <a href="{{ url('/admin/post/cadastrar') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Criar o primeiro post
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal de confirmação de exclusão -->
+<div class="modal fade" id="modalExcluirPost" tabindex="-1" aria-labelledby="modalExcluirPostLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalExcluirPostLabel">
+                    <i class="fas fa-triangle-exclamation me-2 text-danger"></i>Confirme para excluir
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2 text-center">
+                    Tem certeza que deseja excluir o post <strong id="modalExcluirPostNome"></strong>?
+                </p>
+                <p class="text-muted small mb-0 text-center">
+                    A imagem de capa será removida do servidor. Esta ação não poderá ser desfeita.
+                </p>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-xmark me-1"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-danger" id="btnConfirmarExclusaoPost">
+                    <i class="fas fa-trash me-1"></i>Sim, excluir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de rejeição do post -->
+<div class="modal fade" id="modalRejeitarPost" tabindex="-1" aria-labelledby="modalRejeitarPostLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" id="form-rejeitar-post" action="">
+                {{ csrf_field() }}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalRejeitarPostLabel">
+                        <i class="fas fa-thumbs-down me-2 text-danger"></i>Rejeitar post
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-3">
+                        Informe o motivo da rejeição do post <strong id="modalRejeitarPostNome"></strong>.
+                    </p>
+                    <label for="modalRejeitarPostMotivo" class="form-label">Motivo</label>
+                    <textarea class="form-control" id="modalRejeitarPostMotivo" name="motivo" rows="3" required
+                        placeholder="Explique ao autor o que precisa ser corrigido."></textarea>
+                    <p class="form-text text-muted mb-0">
+                        O motivo fica registrado no histórico editorial e é visível ao autor.
+                    </p>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-xmark me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-thumbs-down me-1"></i>Rejeitar post
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        'use strict';
+
+        /* ================================================================
+         * Confirmação de exclusão
+         * ================================================================ */
+        (function modalExclusao() {
+            const modal = document.getElementById('modalExcluirPost');
+            const campoNome = document.getElementById('modalExcluirPostNome');
+            const botaoConfirmar = document.getElementById('btnConfirmarExclusaoPost');
+
+            if (!modal || !campoNome || !botaoConfirmar) {
+                return;
+            }
+
+            let formExclusao = null;
+
+            modal.addEventListener('show.bs.modal', function (evento) {
+                const botao = evento.relatedTarget;
+
+                if (!botao) {
+                    return;
+                }
+
+                formExclusao = document.getElementById(botao.dataset.form);
+                campoNome.textContent = botao.dataset.titulo ? botao.dataset.titulo : '(sem título)';
+            });
+
+            botaoConfirmar.addEventListener('click', function () {
+                bootstrap.Modal.getInstance(modal).hide();
+
+                if (formExclusao) {
+                    formExclusao.submit();
+                }
+            });
+        })();
+
+        /* ================================================================
+         * Rejeição do post: injeta a action do form e abre o modal.
+         * ================================================================ */
+        (function modalRejeicao() {
+            const modal = document.getElementById('modalRejeitarPost');
+            const form = document.getElementById('form-rejeitar-post');
+            const campoNome = document.getElementById('modalRejeitarPostNome');
+            const campoMotivo = document.getElementById('modalRejeitarPostMotivo');
+
+            if (!modal || !form || !campoNome || !campoMotivo) {
+                return;
+            }
+
+            modal.addEventListener('show.bs.modal', function (evento) {
+                const botao = evento.relatedTarget;
+
+                if (!botao) {
+                    return;
+                }
+
+                const formRejeicao = document.getElementById(botao.dataset.form);
+
+                form.action = formRejeicao ? formRejeicao.getAttribute('action') : '';
+                campoNome.textContent = botao.dataset.titulo ? botao.dataset.titulo : '(sem título)';
+                campoMotivo.value = '';
+            });
+        })();
+
+        /* ================================================================
+         * Filtros
+         *
+         * A filtragem é feita no servidor: o form é enviado via GET e a página
+         * volta com a busca já aplicada e a paginação correta.
+         * ================================================================ */
+        (function filtros() {
+            const form = document.getElementById('filtros-posts');
+
+            if (!form) {
+                return;
+            }
+
+            const campoBusca = document.getElementById('busca-post');
+
+            // Enviar direto ao escolher um filtro, sem precisar clicar em "Filtrar".
+            ['filtro-status', 'filtro-categoria', 'filtro-comentarios', 'ordenacao-posts'].forEach(function (id) {
+                const campo = document.getElementById(id);
+
+                if (campo) {
+                    campo.addEventListener('change', function () {
+                        form.submit();
+                    });
+                }
+            });
+
+            // Atalho "/" foca a busca.
+            document.addEventListener('keydown', function (evento) {
+                const alvo = evento.target;
+                const digitando = alvo && (
+                    alvo.tagName === 'INPUT'
+                    || alvo.tagName === 'TEXTAREA'
+                    || alvo.tagName === 'SELECT'
+                    || alvo.isContentEditable
+                );
+
+                if (evento.key === '/' && campoBusca && !digitando && !evento.ctrlKey && !evento.metaKey) {
+                    evento.preventDefault();
+                    campoBusca.focus();
+                    campoBusca.select();
+                }
+            });
+        })();
+    })();
+</script>
+{% endblock %}

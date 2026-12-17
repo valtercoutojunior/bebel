@@ -1,0 +1,129 @@
+{% extends 'base.html' %} {% block conteudo %}
+
+<!-- Carousel -->
+{% if carousels is defined and carousels|length > 0 %}
+<div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+  <!-- Indicadores -->
+  <div class="carousel-indicators">
+    {% for carousel in carousels %}
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ loop.index0 }}"
+      class="{{ loop.first ? 'active' : '' }}"></button>
+    {% endfor %}
+  </div>
+
+  <!-- Slides -->
+  <div class="carousel-inner">
+    {% for carousel in carousels %}
+    <div class="carousel-item {{ loop.first ? 'active' : '' }}">
+      {% if carousel.url %}
+      <a href="{{ carousel.url }}" title="{{ carousel.titulo ?: 'Carousel' }}">
+        <img src="{{ url(carousel.imagem) }}" class="d-block w-100 img-fluid img-zue-60"
+          alt="{{ carousel.titulo ?: 'Carousel' }}" />
+      </a>
+      {% else %}
+      <img src="{{ url(carousel.imagem) }}" class="d-block w-100 img-fluid img-zue-60"
+        alt="{{ carousel.titulo ?: 'Carousel' }}" />
+      {% endif %}
+
+      
+      {% if (carousel.mostrar_titulo and carousel.titulo) or (carousel.mostrar_subtitulo and carousel.subtitulo) or carousel.descricao %}
+      <div class="carousel-caption d-none d-md-block">
+        
+        {% if carousel.mostrar_titulo and carousel.titulo %}
+        <h2 class="mb-1 {{ carousel.titulo_cor ?: 'text-white' }} {{ carousel.titulo_posicao ?: 'text-center' }}">
+          {{ carousel.titulo }}
+        </h2>
+        {% endif %}
+
+        {% if carousel.mostrar_subtitulo and carousel.subtitulo %}
+        <p class="mb-1 {{ carousel.subtitulo_cor ?: 'text-light' }} {{ carousel.subtitulo_posicao ?: 'text-center' }}">
+          {{ carousel.subtitulo }}
+        </p>
+        {% endif %}
+       
+       
+        {% if carousel.mostrar_botao and carousel.url and carousel.botao %}
+        <div class="{{ carousel.botao_posicao ?: 'text-center' }}">
+          <a href="{{ carousel.url }}" class="btn {{ carousel.botao_cor ?: 'btn-primary' }} mt-2">{{ carousel.botao }}</a>
+        </div>
+        {% endif %}
+
+      </div>
+      {% endif %}
+
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Controles -->
+  <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+{% endif %}
+
+<!-- Barra de Pesquisa Full Width -->
+<section class="bg-white py-4 shadow-sm">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8">
+        
+        
+        <div class="search-wrapper">
+          <form data-url-pesquisa="{{ url('/pesquisar') }}" method="POST" class="d-flex">
+            {{ csrf_field() }}
+            <div class="input-group input-group-lg">
+              <i class="bi bi-search input-group-text"></i>
+              <input type="search" class="form-control" name="termo" id="termo" autocomplete="off"
+                placeholder="Pesquisar artigos, tópicos, autores..." />
+            </div>
+          </form>
+
+          <div id="resultadoPesquisa" class="pesquisa-sugestoes" aria-live="polite"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Conteúdo Principal com Sidebar -->
+<section class="py-5" id="posts">
+  <div class="container">
+    <div class="row">
+      <!-- Coluna Principal - Grid de Posts -->
+      <div class="col-12 col-lg-8">
+        <div class="text-center mb-4">
+          <h2 class="fw-bold text-dark">Últimos Artigos</h2>
+          <p class="text-muted">Explore nossa coleção de posts incríveis</p>
+        </div>
+
+        <div class="row g-4">
+          {% for post in posts %}
+          <div class="col-12 col-md-6">
+            {% include '_fragmentos/card_post.html' with {post: post} %}
+          </div>
+          {% else %}
+          <div class="col-12">
+            <div class="alert alert-info mb-0">
+              <i class="fas fa-circle-info me-2"></i>
+              Nenhum post publicado até o momento.
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Paginação -->
+        {% include '_fragmentos/paginacao.html' with {paginador: paginador, rota: '/', query: queryPaginacao} %}
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-12 col-lg-4">{% include '_fragmentos/aside.html' %}</div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

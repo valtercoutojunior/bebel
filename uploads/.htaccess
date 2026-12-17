@@ -1,0 +1,23 @@
+# =============================================================================
+# Proteção do diretório de uploads
+#  - Bloqueia a execução de qualquer script PHP/interpretado dentro de uploads
+#  - Desativa a listagem de diretórios
+# =============================================================================
+Options -Indexes
+
+# Bloqueia execução de scripts PHP e outras linguagens interpretadas
+<FilesMatch "\.(php|php\d|phtml|phar|cgi|pl|py|asp|aspx|jsp|sh)$">
+    Require all denied
+</FilesMatch>
+
+# Proteção extra para arquivos .htaccess internos
+<FilesMatch "^\.htaccess">
+    Require all denied
+</FilesMatch>
+
+# Força download em vez de execução para extensões sensíveis
+<FilesMatch "\.(sql|log|json|env|ini)$">
+    <IfModule mod_headers.c>
+        Header set X-Content-Type-Options "nosniff"
+    </IfModule>
+</FilesMatch>

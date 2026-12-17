@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<section class="bg-light border-bottom py-5">
+  <div class="container">
+    <div class="text-center">
+      <h1 class="h2 mb-1">{{ pagina ? pagina.titulo : titulo }}</h1>
+      {% if pagina and pagina.resumo %}
+      <p class="lead text-muted mb-0">{{ pagina.resumo }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8">
+        {% if pagina and pagina.conteudo %}
+        <div class="pagina-conteudo fs-5">
+          {{ pagina.conteudo|raw }}
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+          <i class="fas fa-triangle-exclamation me-2"></i>
+          Esta página ainda não possui conteúdo publicado.
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        {% include '_fragmentos/aside.html' %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

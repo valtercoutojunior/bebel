@@ -1,0 +1,410 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<section class="py-5" id="painel-site">
+  <div class="container">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+
+      <div class="p-2 flex-grow-1">
+        <h2 class="text-capitalize text-light fst-italic mb-0">
+          {{ saudacao() }}, {{ usuario.nome }}
+        </h2>
+        <p class="text-light small mb-0">
+          Acompanhe aqui a sua atuação no sistema.
+        </p>
+      </div>
+
+      <div class="p-2">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item active text-light" aria-current="page">
+              Meu painel
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+    </div>
+
+    {{ flash() }}
+
+    <div class="row g-3">
+
+      <!-- Perfil -->
+      <div class="col-12 col-lg-3">
+
+        <div class="card border-0 h-100">
+
+          <div class="card-body">
+
+            <div class="text-center">
+              <img src="{{ usuario.avatar ? url(usuario.avatar) : url('uploads/avatares/no-avatar.png') }}"
+                alt="Foto de {{ usuario.nome }}" class="img-fluid rounded mb-3 shadow-sm" />
+            </div>
+
+            <h5 class="mb-0 text-center">
+              {{ usuario.nome }}
+            </h5>
+
+            <p class="text-muted small text-center">
+              {{ usuario.email }}
+            </p>
+
+            <div class="text-start small border-top pt-3">
+
+              <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">
+                  Cadastrado em
+                </span>
+
+                <span class="fw-semibold">
+                  {{ usuario.cadastrado_em ? formatarDataPtBr(usuario.cadastrado_em) : '—' }}
+                </span>
+              </div>
+
+              <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">
+                  Último acesso
+                </span>
+                <span class="fw-semibold">
+                  {{ usuario.ultimo_login ? formatarDataPtBr(usuario.ultimo_login) : '—' }}
+                </span>
+              </div>
+
+            </div>
+
+            <hr>
+
+            <div class="d-grid gap-2">
+              <a href="{{ url('/painel/posts') }}" class="btn btn-outline-primary">
+                <i class="fa-solid fa-book-open me-2"></i>Meus posts
+              </a>
+              <a href="{{ url('/painel/post/cadastrar') }}" class="btn btn-primary">
+                <i class="fa-solid fa-plus me-2"></i>Novo post
+              </a>
+              <a href="{{ url('/painel/agenda') }}" class="btn btn-outline-primary">
+                <i class="fa-solid fa-calendar-days me-2"></i>Minha agenda
+              </a>
+              <a href="{{ url('/painel/perfil') }}" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-user me-2"></i>Meu perfil
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Conteúdo principal -->
+      <div class="col-12 col-lg-9">
+
+        <!-- cards de métricas -->
+        <div class="row g-3 mb-4">
+
+          <!-- Posts criados -->
+          <div class="col-xl-3 col-md-6">
+            <div class="card border-0 zue-stat-card zue-stat-card-blue h-100">
+              <div class="card-body d-flex align-items-center gap-3">
+
+                <div class="zue-stat-icon">
+                  <i class="fa-solid fa-pen-nib"></i>
+                </div>
+
+                <div class="min-width-0">
+                  <div class="zue-stat-value">{{ estatisticas.totalPosts }}</div>
+                  <div class="zue-stat-label">Posts criados</div>
+                </div>
+
+              </div>
+
+              <div class="zue-stat-trend zue-stat-trend-blue">
+                <a href="{{ url('/painel/posts') }}" class="text-decoration-none text-white">
+                  <i class="fa-solid fa-book-open fa-lg me-1"></i>Ver meus posts
+                </a>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Visualizações -->
+          <div class="col-xl-3 col-md-6">
+            <div class="card border-0 zue-stat-card zue-stat-card-green h-100">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="zue-stat-icon">
+                  <i class="fa-solid fa-eye"></i>
+                </div>
+                <div class="min-width-0">
+                  <div class="zue-stat-value">{{ estatisticas.totalViews }}</div>
+                  <div class="zue-stat-label">Visualizações</div>
+                </div>
+              </div>
+              <div class="zue-stat-trend zue-stat-trend-green">
+                <i class="fa-solid fa-chart-line me-1"></i>Total de leituras
+              </div>
+            </div>
+          </div>
+
+          <!-- Comentários -->
+          <div class="col-xl-3 col-md-6">
+            <div class="card border-0 zue-stat-card zue-stat-card-orange h-100">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="zue-stat-icon">
+                  <i class="fa-solid fa-comments"></i>
+                </div>
+                <div class="min-width-0">
+                  <div class="zue-stat-value">{{ estatisticas.totalComentarios }}</div>
+                  <div class="zue-stat-label">Comentários</div>
+                </div>
+              </div>
+              <div class="zue-stat-trend zue-stat-trend-orange">
+                <i class="fa-solid fa-reply me-1"></i>Feitos por você
+              </div>
+            </div>
+          </div>
+
+          <!-- Ações no sistema -->
+          <div class="col-xl-3 col-md-6">
+            <div class="card border-0 zue-stat-card zue-stat-card-purple h-100">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="zue-stat-icon">
+                  <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div class="min-width-0">
+                  <div class="zue-stat-value">{{ estatisticas.totalAcoes }}</div>
+                  <div class="zue-stat-label">Ações no sistema</div>
+                </div>
+              </div>
+              <div class="zue-stat-trend zue-stat-trend-purple">
+                <i class="fa-solid fa-clock-rotate-left me-1"></i>Histórico registrado
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <!-- fim cards de métricas -->
+
+        <!-- Dados dos gráficos -->
+        <script>
+          window.BLOG_PAINEL = {
+            mes: {
+              labels: {{ graficoMes.labels | json_encode | raw }},
+          publicados: {{ graficoMes.publicados | json_encode | raw }}
+            },
+          categoria: {
+labels: {{ graficoCategoria.labels | json_encode | raw }},
+    valores: {{ graficoCategoria.valores | json_encode | raw }}
+          },
+          status: {
+labels: {{ graficoStatus.labels | json_encode | raw }},
+    valores: {{ graficoStatus.valores | json_encode | raw }}
+          }
+          };
+        </script>
+
+        <!-- Gráficos -->
+        <div class="row g-3 mb-4">
+
+          <!-- Posts por mês -->
+          <div class="col-12 col-xl-8">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header bg-transparent border-0 pt-3">
+                <h3 class="mb-0 text-primary h5">
+                  <i class="fa-solid fa-chart-line me-2"></i>Publicações por mês
+                </h3>
+              </div>
+              <div class="card-body">
+                <div style="height: 280px;">
+                  <canvas id="chartPostsMes"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Posts por status -->
+          <div class="col-12 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header bg-transparent border-0 pt-3">
+                <h3 class="mb-0 text-primary h5">
+                  <i class="fa-solid fa-chart-pie me-2"></i>Posts por status
+                </h3>
+              </div>
+              <div class="card-body">
+                <div style="height: 280px;">
+                  <canvas id="chartPostsStatus"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="row g-3 mb-4">
+
+          <!-- Posts por categoria -->
+          <div class="col-12 col-xl-7">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
+                <h3 class="mb-0 text-primary h5">
+                  <i class="fa-solid fa-chart-column me-2"></i>Posts por categoria
+                </h3>
+                <span class="badge text-bg-light">{{ graficoCategoria.labels|length }} categorias</span>
+              </div>
+              <div class="card-body">
+                <div style="height: 260px;">
+                  <canvas id="chartPostsCategoria"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Posts mais visualizados -->
+          <div class="col-12 col-xl-5">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header bg-transparent border-0 pt-3">
+                <h3 class="mb-0 text-primary h5">
+                  <i class="fa-solid fa-fire me-2"></i>Mais visualizados
+                </h3>
+              </div>
+              <div class="card-body">
+                {% if postsTop|length > 0 %}
+                <ul class="list-group list-group-flush">
+                  {% for post in postsTop %}
+                  <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                    <div class="min-width-0">
+                      <div class="fw-semibold text-truncate">{{ resumirTexto(post.titulo, 34) }}</div>
+                      <div class="small text-muted">
+                        {{ post.publicado_em ? formatarDataPtBr(post.publicado_em) : 'Não publicado' }}
+                      </div>
+                    </div>
+                    <span class="badge text-bg-success rounded-pill flex-shrink-0">
+                      <i class="fa-solid fa-eye me-1"></i>{{ post.visualizacoes }}
+                    </span>
+                  </li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                  <i class="fa-solid fa-eye-slash fs-3 d-block mb-2"></i>
+                  Ainda não há visualizações para exibir.
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  $(document).ready(function () {
+    var dados = window.BLOG_PAINEL || {};
+
+    Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+
+    // 1) Linha — publicações por mês
+    var elMes = document.getElementById('chartPostsMes');
+    if (elMes && typeof Chart !== 'undefined') {
+      new Chart(elMes.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: dados.mes.labels || [],
+          datasets: [{
+            label: 'Publicações',
+            data: dados.mes.publicados || [],
+            borderColor: '#0d6efd',
+            backgroundColor: 'rgba(13, 110, 253, 0.15)',
+            fill: true,
+            tension: 0.4,
+            borderWidth: 3,
+            pointBackgroundColor: '#0d6efd',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { backgroundColor: '#212529' }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 }
+            }
+          }
+        }
+      });
+    }
+
+    // 2) Rosca — posts por status
+    var elStatus = document.getElementById('chartPostsStatus');
+    if (elStatus && typeof Chart !== 'undefined') {
+      new Chart(elStatus.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: dados.status.labels || [],
+          datasets: [{
+            data: dados.status.valores || [],
+            backgroundColor: ['#198754', '#ffc107', '#0dcaf0', '#0d6efd', '#dc3545', '#6f42c1'],
+            borderWidth: 0,
+            hoverOffset: 8,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { usePointStyle: true, pointStyle: 'circle', padding: 16 }
+            }
+          }
+        }
+      });
+    }
+
+    // 3) Barras — posts por categoria
+    var elCategoria = document.getElementById('chartPostsCategoria');
+    if (elCategoria && typeof Chart !== 'undefined') {
+      new Chart(elCategoria.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: dados.categoria.labels || [],
+          datasets: [{
+            label: 'Posts',
+            data: dados.categoria.valores || [],
+            backgroundColor: ['#0d6efd', '#198754', '#0dcaf0', '#ffc107', '#dc3545', '#6f42c1', '#fd7e14'],
+            borderRadius: 8,
+            borderSkipped: false,
+            maxBarThickness: 38,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

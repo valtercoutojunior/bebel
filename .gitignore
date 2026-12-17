@@ -1,0 +1,44 @@
+# Ambiente / segredos
+.env
+.env.*
+!.env.example
+
+# Controle do assistente de instalação
+/storage/instalacao.json
+/storage/instalacao.token
+
+# Dependências
+/vendor/
+
+# Logs e arquivos gerados em tempo de execução
+/storage/logs/*
+/storage/throttle/*
+/storage/backups/*
+!/storage/logs/.gitkeep
+!/storage/throttle/.gitkeep
+!/storage/backups/.gitkeep
+
+# Uploads feitos pelos usuários
+/uploads/avatares/*
+!/uploads/avatares/no-avatar.png
+/uploads/posts/*
+!/uploads/posts/sem-imagem.png
+/uploads/carousels/*
+!/uploads/carousels/.gitkeep
+/uploads/midias/*
+!/uploads/midias/.gitkeep
+/uploads/anexos/*
+!/uploads/anexos/.gitkeep
+
+# Cache de testes
+/.phpunit.cache/
+
+# IDE e SO
+.vscode/
+.idea/
+*.suo
+Thumbs.db
+.DS_Store
+
+# Windows
+desktop.ini

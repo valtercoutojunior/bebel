@@ -1,0 +1,227 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+    .auditoria-timeline-header {
+        background: linear-gradient(135deg, var(--sge-primary), #7c3aed);
+        border-radius: var(--sge-radius);
+        padding: 1.5rem 2rem;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+    }
+
+    .auditoria-timeline-header .avatar-user {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(255, 255, 255, 0.6);
+        flex-shrink: 0;
+    }
+
+    .auditoria-timeline-header h2 {
+        color: #fff;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .auditoria-timeline-header small {
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .historico-scroll {
+        max-height: 480px;
+        overflow-y: auto;
+        padding-right: .25rem;
+    }
+
+    .historico-dia-titulo {
+        font-size: .8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        color: var(--bs-secondary-color);
+        margin-bottom: .75rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .historico-dia-titulo::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--bs-border-color);
+    }
+
+    .historico-card {
+        border: 1px solid var(--bs-border-color);
+        border-left: 4px solid var(--bs-primary);
+        border-radius: .5rem;
+        padding: .85rem 1rem;
+        margin-bottom: .75rem;
+        /* background: var(--bs-card-bg, #fff); */
+    }
+
+    .historico-card--create {
+        border-left-color: #22c55e;
+    }
+
+    .historico-card--update {
+        border-left-color: #0ea5e9;
+    }
+
+    .historico-card--delete {
+        border-left-color: #ef4444;
+    }
+
+    .historico-card--restore {
+        border-left-color: #f59e0b;
+    }
+
+    .historico-card--login {
+        border-left-color: #6366f1;
+    }
+
+    .historico-card--logout {
+        border-left-color: #64748b;
+    }
+
+    .historico-card--auth_error {
+        border-left-color: #f97316;
+    }
+
+    .historico-card--view {
+        border-left-color: #8b5cf6;
+    }
+
+    .historico-card--action {
+        border-left-color: #06b6d4;
+    }
+
+    .historico-card-titulo {
+        font-weight: 600;
+        font-size: .92rem;
+        margin: 0;
+    }
+
+    .historico-card-data {
+        font-size: .75rem;
+        color: var(--bs-secondary-color);
+        white-space: nowrap;
+    }
+
+    .historico-card-info {
+        font-size: .8rem;
+        color: var(--bs-secondary-color);
+        margin-top: .35rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem 1rem;
+    }
+
+    @media print {
+        .sidebar, .topbar, .sge-header, .no-print { display: none !important; }
+        body { 
+            background: #fff !important;
+            /* background: #ff0000 !important; */
+         }
+    }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    {{ flash() | raw }}
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 no-print">
+        <a href="{{ url('/admin/auditoria') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Voltar
+        </a>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                <i class="fas fa-print me-1"></i>Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="auditoria-timeline-header">
+        <img src="{{ usuario.avatar ? url(usuario.avatar) : 'https://ui-avatars.com/api/?name=' ~ usuario.nome|url_encode ~ '&size=128&background=ffffff&color=4f46e5' }}"
+            class="avatar-user" alt="Avatar de {{ usuario.nome }}">
+        <div class="flex-grow-1">
+            <h2>{{ usuario.nome }}</h2>
+            <small>{{ usuario.email }} · {{ totalAcoes }} ação(ões) registrada(s)</small>
+        </div>
+        {% if usuario.status == 'ativo' %}
+        <span class="badge bg-light-subtle text-dark"><i class="fas fa-circle-check me-1"></i>Ativo</span>
+        {% elseif usuario.status == 'bloqueado' %}
+        <span class="badge bg-light-subtle text-dark"><i class="fas fa-lock me-1"></i>Bloqueado</span>
+        {% else %}
+        <span class="badge bg-light-subtle text-dark"><i class="fas fa-circle-xmark me-1"></i>Inativo</span>
+        {% endif %}
+    </div>
+
+    <div class="mt-4">
+        {% if timeline %}
+        <div class="historico-scroll">
+            {% for dia, acoes in timeline %}
+            <div class="mb-3">
+                <div class="historico-dia-titulo">
+                    <i class="fa-solid fa-calendar-day"></i>{{ formatarDataExtensoPtBr(dia ~ '
+                    00:00:00') }}
+                </div>
+
+                {% for acao in acoes %}
+                <div class="historico-card historico-card--{{ acao.evento }}">
+                    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                        <p class="historico-card-titulo">{{ acao.descricao }}</p>
+                        <span class="historico-card-data">{{ formatarDataPtBr(acao.cadastrado_em) }}</span>
+                    </div>
+
+                    <div class="historico-card-info">
+                        <span>
+                            {% if acao.evento == 'create' %}
+                            <i class="fas fa-plus me-1"></i>Criação
+                            {% elseif acao.evento == 'update' %}
+                            <i class="fas fa-pen me-1"></i>Atualização
+                            {% elseif acao.evento == 'delete' %}
+                            <i class="fas fa-trash me-1"></i>Exclusão
+                            {% elseif acao.evento == 'restore' %}
+                            <i class="fas fa-rotate-left me-1"></i>Restauração
+                            {% elseif acao.evento == 'login' %}
+                            <i class="fas fa-right-to-bracket me-1"></i>Login
+                            {% elseif acao.evento == 'logout' %}
+                            <i class="fas fa-right-from-bracket me-1"></i>Logout
+                            {% elseif acao.evento == 'auth_error' %}
+                            <i class="fas fa-triangle-exclamation me-1"></i>Falha de login
+                            {% elseif acao.evento == 'view' %}
+                            <i class="fas fa-eye me-1"></i>Visualização
+                            {% elseif acao.evento == 'action' %}
+                            <i class="fas fa-bolt me-1"></i>Ação
+                            {% else %}
+                            {{ acao.evento }}
+                            {% endif %}
+                        </span>
+                        <span><i class="fas fa-database me-1"></i>{{ acao.tabela }}</span>
+                        <span><i class="fas fa-hashtag me-1"></i>#{{ acao.registro_id }}</span>
+                        <span><i class="fas fa-globe me-1"></i>{{ acao.ip ?: '—' }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-clock-rotate-left fa-3x mb-3 d-block"></i>
+            Nenhuma ação registrada para este usuário.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

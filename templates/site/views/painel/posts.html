@@ -1,0 +1,486 @@
+{% extends 'base.html' %}
+
+{% block estilos %}
+<style>
+  .post-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  .post-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15) !important;
+  }
+
+  .post-card-img {
+    height: 180px;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .post-card-img-placeholder {
+    height: 180px;
+    background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .post-card-body {
+    padding: 1.25rem;
+  }
+
+  .post-card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--bs-dark);
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .post-card-meta {
+    font-size: 0.8rem;
+    color: var(--bs-secondary);
+  }
+
+  .post-card-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.78rem;
+    color: var(--bs-secondary);
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--bs-border-color);
+    border-bottom: 1px solid var(--bs-border-color);
+    margin: 0.75rem 0;
+  }
+
+  .post-card-stats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .post-card-dates {
+    font-size: 0.75rem;
+    color: var(--bs-secondary);
+    margin-bottom: 0.5rem;
+  }
+
+  .post-card-dates div {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .post-card-actions {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--bs-border-color);
+    background: var(--bs-tertiary-bg);
+  }
+
+  .search-input {
+    border-radius: 0.5rem;
+    border: 1px solid var(--bs-border-color);
+    padding: 0.5rem 1rem;
+    max-width: 300px;
+  }
+
+  .search-input:focus {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  }
+
+  #postsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<section class="py-5" id="painel-site">
+  <div class="container">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+      <div>
+        <h2 class="text-capitalize text-light mb-1 fs-1">Meus posts</h2>
+
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">
+              <a href="{{ url('/painel') }}" class="text-decoration-none text-muted">Meu painel</a>
+            </li>
+            <li class="breadcrumb-item active text-light" aria-current="page">Meus posts</li>
+          </ol>
+        </nav>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url('/painel') }}" class="btn btn-outline-secondary">
+          <i class="fa-solid fa-arrow-left me-1"></i>Voltar
+        </a>
+        <a href="{{ url('/painel/posts/lixeira') }}" class="btn btn-outline-secondary">
+          <i class="fa-solid fa-trash-can me-1"></i>Lixeira
+          {% if totalLixeira > 0 %}
+          <span class="badge text-bg-secondary ms-1">{{ totalLixeira }}</span>
+          {% endif %}
+        </a>
+        <a href="{{ url('/painel/post/cadastrar') }}" class="btn btn-primary">
+          <i class="fa-solid fa-plus me-1"></i>Novo post
+        </a>
+      </div>
+    </div>
+
+    {{ flash() }}
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-0 pt-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+          <h3 class="mb-0 text-primary">
+            <i class="fa-solid fa-book-open me-2"></i>Lista de posts
+          </h3>
+        </div>
+
+        {# Busca, filtros e ordenação são aplicados no servidor via GET. #}
+        <form method="get" action="{{ url(rota) }}" id="filtrosPosts" class="row g-2 align-items-end">
+          <div class="col-12 col-md-4">
+            <label for="buscaPosts" class="form-label small text-muted mb-1">Buscar</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-transparent">
+                <i class="fa-solid fa-magnifying-glass text-muted"></i>
+              </span>
+              <input type="search" name="busca" id="buscaPosts" class="form-control search-input"
+                value="{{ filtros.busca }}" placeholder="Digite para buscar..." aria-label="Buscar posts">
+            </div>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label for="filtroStatus" class="form-label small text-muted mb-1">Status</label>
+            <select name="status" id="filtroStatus" class="form-select form-select-sm">
+              <option value="">Todos os status</option>
+              {% for status in statusPosts %}
+              <option value="{{ status.slug }}" {{ filtros.status == status.slug ? 'selected' }}>{{ status.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label for="filtroCategoria" class="form-label small text-muted mb-1">Categoria</label>
+            <select name="categoria" id="filtroCategoria" class="form-select form-select-sm">
+              <option value="">Todas as categorias</option>
+              {% for categoria in categorias %}
+              <option value="{{ categoria.id }}" {{ filtros.categoria == categoria.id ? 'selected' }}>
+                {{ categoria.nome }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-2">
+            <label for="ordenacaoPosts" class="form-label small text-muted mb-1">Ordenar por</label>
+            <select name="ordem" id="ordenacaoPosts" class="form-select form-select-sm">
+              <option value="">Mais recentes</option>
+              <option value="antigos" {{ filtros.ordem == 'antigos' ? 'selected' }}>Mais antigos</option>
+              <option value="views" {{ filtros.ordem == 'views' ? 'selected' }}>Mais visualizados</option>
+              <option value="titulo" {{ filtros.ordem == 'titulo' ? 'selected' }}>Título (A-Z)</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-md-auto d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary">
+              <i class="fa-solid fa-filter me-1"></i>Filtrar
+            </button>
+            {% if temFiltro %}
+            <a href="{{ url(rota) }}" class="btn btn-sm btn-outline-secondary" title="Restaurar filtros">
+              <i class="fa-solid fa-rotate-left me-1"></i>Restaurar
+            </a>
+            {% endif %}
+          </div>
+        </form>
+
+        <p class="small text-muted mb-0 mt-2" aria-live="polite">
+          <i class="fa-solid fa-circle-info me-1"></i>
+          <strong id="contadorPosts">{{ paginador.total }}</strong>
+          {% if paginador.total == 1 %}post encontrado{% else %}posts encontrados{% endif %}.
+        </p>
+      </div>
+
+      <div class="card-body">
+        {% if posts|length > 0 %}
+        <div id="postsGrid">
+          {% for post in posts %}
+          <div class="post-card card shadow-sm h-100">
+
+            {% if post.imagem_destacada %}
+            <img src="{{ url(post.imagem_destacada) }}" class="post-card-img" alt="{{ post.titulo }}">
+            {% else %}
+            <div class="post-card-img-placeholder">
+              <i class="fa-solid fa-newspaper text-white" style="font-size: 3rem; opacity: .5;"></i>
+            </div>
+            {% endif %}
+
+            <div class="post-card-body card-body d-flex flex-column justify-content-between">
+              <h5 class="post-card-title fw-bold">{{ post.titulo }}</h5>
+
+              <div class="post-card-meta d-flex flex-wrap gap-2 mb-2">
+                <span>
+                  <i class="fa-solid fa-table-cells-large me-1 text-success"></i>
+                  {{ post.categoria_nome ?: 'Sem categoria' }}
+                </span>
+              </div>
+
+              <div class="mb-2">
+                {% if post.status_slug == 'publicado' %}
+                <span class="badge text-bg-success">
+                  <i class="fa-solid fa-check me-1"></i>{{ post.status_nome }}
+                </span>
+                {% elseif post.status_slug == 'rascunho' or post.status_slug == 'pendente' %}
+                <span class="badge text-bg-warning">
+                  <i class="fa-regular fa-clock me-1"></i>{{ post.status_nome }}
+                </span>
+                {% else %}
+                <span class="badge text-bg-secondary">{{ post.status_nome }}</span>
+                {% endif %}
+              </div>
+
+              <div class="post-card-stats">
+                <span title="Visualizações">
+                  <i class="fa-solid fa-eye text-info"></i>{{ post.visualizacoes }}
+                </span>
+                <span title="Comentários">
+                  <i class="fa-solid fa-comments"></i>{{ post.total_comentarios }}
+                </span>
+                {% if post.permitir_comentarios %}
+                <span title="Comentários permitidos">
+                  <i class="fa-solid fa-comment-dots text-success"></i>
+                </span>
+                {% else %}
+                <span title="Comentários desabilitados">
+                  <i class="fa-solid fa-comment-slash text-secondary"></i>
+                </span>
+                {% endif %}
+              </div>
+
+              <div class="post-card-dates">
+                {% if post.publicado_em %}
+                <div>
+                  <i class="fa-regular fa-calendar-check text-success"></i>
+                  <span>Publicado: {{ formatarDataPtBr(post.publicado_em) }}</span>
+                </div>
+                {% endif %}
+                {% if post.arquivar_em %}
+                <div>
+                  <i class="fa-solid fa-box-archive text-warning"></i>
+                  <span>Arquivar: {{ formatarDataPtBr(post.arquivar_em) }}</span>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="post-card-actions d-flex flex-wrap gap-2">
+                {% if post.status_slug == 'rascunho' or post.status_slug == 'rejeitado' %}
+                <form method="post" action="{{ url('/painel/post/enviar-revisao/'~post.id) }}" class="d-flex flex-fill">
+                  {{ csrf_field() }}
+                  <button type="submit" class="btn btn-sm btn-outline-info flex-fill w-100"
+                    title="Enviar este post para a fila de revisão">
+                    <i class="fa-solid fa-paper-plane me-1"></i>Revisar
+                  </button>
+                </form>
+                {% endif %}
+
+                <button type="button" class="btn btn-sm btn-outline-primary flex-fill" data-bs-toggle="modal"
+                  data-bs-target="#verPostModal" title="Pré-visualizar post"
+                  data-url="{{ url('/painel/post/'~post.id~'/visualizar') }}">
+                  <i class="fa-solid fa-eye me-1"></i>Prévia
+                </button>
+                <a href="{{ url('/painel/post/detalhes/'~post.id) }}" class="btn btn-sm btn-outline-primary flex-fill"
+                  title="Ver detalhes do post">
+                  <i class="fa-solid fa-list me-1"></i>Detalhes
+                </a>
+                <a href="{{ url('/painel/post/editar/'~post.id) }}" class="btn btn-sm btn-outline-secondary flex-fill"
+                  title="Editar post">
+                  <i class="fa-solid fa-pen me-1"></i>Editar
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-danger flex-fill" data-bs-toggle="modal"
+                  data-bs-target="#modalExcluirPost" title="Excluir post"
+                  data-form="formExcluirPost{{ post.id }}" data-titulo="{{ post.titulo }}">
+                  <i class="fa-solid fa-trash me-1"></i>Excluir
+                </button>
+              </div>
+
+              <form method="post" id="formExcluirPost{{ post.id }}"
+                action="{{ url('/painel/post/deletar/'~post.id) }}" class="d-none">
+                {{ csrf_field() }}
+              </form>
+            </div>
+
+          </div>
+          {% endfor %}
+        </div>
+
+        {% include '_fragmentos/paginacao.html'
+          with { paginador: paginador, rota: rota, query: queryPaginacao } %}
+
+        {% else %}
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+          {% if temFiltro %}
+          <i class="fa-solid fa-magnifying-glass fa-5x text-primary"></i>
+          <p class="mt-3 mb-3 text-muted">Nenhum post encontrado com os filtros selecionados.</p>
+          <a href="{{ url(rota) }}" class="btn btn-outline-primary px-4">
+            <i class="fa-solid fa-rotate-left me-1"></i>Restaurar filtros
+          </a>
+          {% else %}
+          <i class="fa-solid fa-book fa-5x text-primary"></i>
+          <p class="mt-3 mb-3 text-muted">Você ainda não publicou nenhum post por aqui.</p>
+          <a href="{{ url('/painel/post/cadastrar') }}" class="btn btn-primary px-5 py-2">
+            <i class="fa-solid fa-plus me-2"></i>Criar o primeiro post
+          </a>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal fade" id="verPostModal" tabindex="-1" aria-labelledby="verPostModalTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="verPostModalTitulo">
+          <i class="fa-solid fa-eye me-2 text-primary"></i>Pré-visualizar post
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center py-5" id="verPostCarregando">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Carregando...</span>
+          </div>
+          <p class="text-muted small mt-2 mb-0">Carregando post...</p>
+        </div>
+        <div id="verPostConteudo"></div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="fa-solid fa-xmark me-1"></i>Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalExcluirPost" tabindex="-1" aria-labelledby="tituloModalExcluirPost"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="tituloModalExcluirPost">
+          <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Confirmar exclusão
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">Tem certeza que deseja excluir o post
+          <strong id="nomePostExcluir" class="text-break"></strong>?
+        </p>
+        <p class="small text-muted mb-0 mt-2">
+          <i class="fa-solid fa-circle-info me-1"></i>
+          O post vai para a lixeira e pode ser restaurado depois.
+        </p>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmarExclusao">
+          <i class="fa-solid fa-trash me-1"></i>Excluir
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  $(document).ready(function () {
+    // Busca, filtros e ordenação são enviados ao servidor via GET, garantindo
+    // que a paginação e a contagem reflitam o conjunto completo de posts.
+    var $formFiltros = $('#filtrosPosts');
+
+    $('#filtroStatus, #filtroCategoria, #ordenacaoPosts').on('change', function () {
+      $formFiltros.submit();
+    });
+
+    // atalho "/" foca a busca
+    $(document).on('keydown', function (evento) {
+      var alvo = evento.target;
+      var digitando = alvo && (
+        alvo.tagName === 'INPUT'
+        || alvo.tagName === 'TEXTAREA'
+        || alvo.tagName === 'SELECT'
+        || alvo.isContentEditable
+      );
+
+      if (evento.key === '/' && !digitando && !evento.ctrlKey && !evento.metaKey) {
+        evento.preventDefault();
+        $('#buscaPosts').trigger('focus').trigger('select');
+      }
+    });
+
+    // Pré-visualização via AJAX (partial _conteudo_post.html)
+    var modalVerPost = document.getElementById('verPostModal');
+    var verPostConteudo = document.getElementById('verPostConteudo');
+    var verPostCarregando = document.getElementById('verPostCarregando');
+
+    if (modalVerPost) {
+      modalVerPost.addEventListener('show.bs.modal', function (event) {
+        var urlPost = $(event.relatedTarget).data('url');
+
+        verPostConteudo.html('');
+        verPostCarregando.classList.remove('d-none');
+
+        if (!urlPost) {
+          return;
+        }
+
+        $.get(urlPost)
+          .done(function (html) {
+            verPostConteudo.html(html);
+            verPostCarregando.classList.add('d-none');
+          })
+          .fail(function () {
+            verPostCarregando.html(
+              '<div class="alert alert-danger mb-0">' +
+              '<i class="fa-solid fa-triangle-exclamation me-2"></i>' +
+              'Não foi possível carregar o post.</div>'
+            );
+          });
+      });
+    }
+
+    // Exclusão via modal
+    var $formExclusao = null;
+
+    $('#modalExcluirPost').on('show.bs.modal', function (event) {
+      var botao = $(event.relatedTarget);
+      $formExclusao = $('#' + botao.data('form'));
+      $('#nomePostExcluir').text(botao.data('titulo'));
+    });
+
+    $('#btnConfirmarExclusao').on('click', function () {
+      if ($formExclusao) {
+        $formExclusao.trigger('submit');
+      }
+    });
+  });
+</script>
+{% endblock %}

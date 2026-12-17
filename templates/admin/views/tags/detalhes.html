@@ -1,0 +1,109 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="card col-lg-6 mx-auto">
+        <div class="card-header mt-3 bg-transparent border-0">
+            <h3 class="card-title">
+                {{ tag.nome ?? 'Detalhes da Tag' }}
+            </h3>
+            <p class="text-muted mb-0">
+                Veja aqui todos os detalhes da tag <b>{{ tag.nome ?? '' }}</b>
+            </p>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label">Nome</label>
+                <input type="text" name="nome" id="nome" class="form-control form-control-lg"
+                    value="{{ old.nome ?? tag.nome ?? '' }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Slug</label>
+                <input type="text" name="slug" id="slug" class="form-control" value="{{ old.slug ?? tag.slug ?? '' }}"
+                    disabled>
+            </div>
+
+            <div class="mb-3">
+                <textarea class="form-control" name="descricao" id="descricao" rows="4" placeholder="Descrição da tag"
+                    style="resize: none; height: 150px;" disabled>{{ old.descricao ?? tag.descricao ?? '' }}</textarea>
+            </div>
+            <div class="row">
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Criado em</label>
+                    <input type="text" class="form-control" name="cadastrado_em" id="cadastrado_em"
+                        value="{{ tag.getCadastradoEmFormatado() }}" disabled>
+
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Atualizado em</label>
+                    <input type="text" class="form-control" name="atualizado_em" id="atualizado_em"
+                        value="{{ tag.getAtualizadoEmFormatado() }}" disabled>
+
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Posts com esta tag ({{ tag.posts|length }})</label>
+                {% if tag.posts|length %}
+                <ul class="list-group">
+                    {% for post in tag.posts %}
+                    <li class="list-group-item">{{ post.titulo }} <span class="text-muted">({{ post.slug }})</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">Nenhum post vinculado a esta tag.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div class="card-footer bg-transparent border-0">
+            <div class="d-flex justify-content-between pb-3">
+                <a href="{{ url('/admin/tags') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar para tags
+                </a>
+
+                <a href="{{ url('/admin/tag/editar/'~tag.id) }}" class="btn btn-warning">
+                    <i class="fas fa-edit me-1"></i>Editar tag
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function criarSlug() {
+        const inputNome = document.getElementById('nome');
+        const inputSlug = document.getElementById('slug');
+
+        // Verifica se os dois elementos existem na página
+        if (!inputNome || !inputSlug) {
+            return;
+        }
+
+        // Gera o slug a partir do valor do inputNome
+        const slugGerado = inputNome.value
+            .toString()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+            .replace(/\s+/g, '-')
+            .replace(/[^\w\-]+/g, '')
+            .replace(/\-\-+/g, '-')
+            .substring(0, 255);
+
+        // Insere o slug gerado dentro do input de slug
+        inputSlug.value = slugGerado;
+    }
+
+</script>
+
+{% endblock %}

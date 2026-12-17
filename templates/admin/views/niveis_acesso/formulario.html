@@ -1,0 +1,53 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-lg-8 mx-auto">
+        <div class="card-header d-flex justify-content-between align-items-center border-0 bg-transparent">
+            <div class="align-items-center">
+                <h3 class="card-title mb-0 me-2">{{ nivel is defined ? 'Editar Nível' : 'Novo Nível' }}</h3>
+                <p class="text-muted small mb-0">{{ nivel is defined ? 'Atualize os dados do nível' : 'Cadastre um novo nível de acesso' }}</p>
+            </div>
+        </div>
+
+        {{ flash() | raw }}
+
+        <form method="post"
+            action="{{ nivel is defined ? url('/admin/niveis-acesso/atualizar/'~nivel.id) : url('/admin/niveis-acesso/armazenar') }}">{{ csrf_field() }}
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label for="nome" class="form-label">Nome do nível</label>
+                        <input type="text" class="form-control" name="nome" id="nome" value="{{ nivel.nome ?? '' }}" placeholder="Nome do nível">
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label for="slug" class="form-label">Slug</label>
+                        <input type="text" class="form-control" name="slug" id="slug" value="{{ nivel.slug ?? '' }}" placeholder="slug-do-nivel">
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label for="descricao" class="form-label">Descrição</label>
+                        <textarea class="form-control" name="descricao" rows="4">{{ nivel.descricao ?? '' }}</textarea>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-footer border-0 bg-transparent">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url('/admin/niveis-acesso') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Voltar
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Salvar
+                    </button>
+                </div>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

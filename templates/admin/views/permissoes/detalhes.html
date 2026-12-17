@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Detalhes da Permissão</h3>
+            <p class="text-muted small mb-0">Informações da permissão</p>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Nome</dt>
+                <dd class="col-sm-9">{{ permissao.nome }}</dd>
+
+                <dt class="col-sm-3">Label</dt>
+                <dd class="col-sm-9">{{ permissao.label_slug }}</dd>
+
+                <dt class="col-sm-3">Slug</dt>
+                <dd class="col-sm-9">{{ permissao.slug }}</dd>
+
+                <dt class="col-sm-3">Módulo</dt>
+                <dd class="col-sm-9">{{ permissao.modulo }}</dd>
+
+                <dt class="col-sm-3">Descrição</dt>
+                <dd class="col-sm-9">{{ permissao.descricao }}</dd>
+
+                <dt class="col-sm-3">Cadastrado em</dt>
+                <dd class="col-sm-9">{{ formatarDataPtBr(permissao.cadastrado_em) }}</dd>
+
+                <dt class="col-sm-3">Atualizado em</dt>
+                <dd class="col-sm-9">{{ formatarDataPtBr(permissao.atualizado_em) }}</dd>
+            </dl>
+
+            <a href="{{ url('/admin/permissoes') }}" class="btn btn-secondary">Voltar</a>
+            {% if temPermissao('permissoes_editar') %}
+            <a href="{{ url('/admin/permissao/editar/' ~ permissao.id) }}" class="btn btn-primary">Editar</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

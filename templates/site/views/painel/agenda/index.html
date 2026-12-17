@@ -1,0 +1,364 @@
+{% extends 'base.html' %}
+
+{% block estilos %}
+<style>
+  #calendarioAgenda .fc-event { cursor: pointer; }
+  .agenda-titulo { font-weight: 600; }
+  .agenda-badge { font-size: .75rem; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<section class="py-5" id="painel-site">
+  <div class="container-fluid px-4">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+      <div>
+        <h2 class="fw-bold mb-1 text-light">{{ titulo }}</h2>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">
+              <a href="{{ url('/painel') }}" class="text-decoration-none text-muted">Meu painel</a>
+            </li>
+            <li class="breadcrumb-item active text-light" aria-current="page">Agenda</li>
+          </ol>
+        </nav>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url('/painel/agenda/lixeira') }}" class="btn btn-outline-secondary">
+          <i class="fa-solid fa-trash-can me-1"></i>Lixeira
+        </a>
+        <a href="{{ url('/painel/agenda/cadastrar') }}" class="btn btn-primary js-agenda-offcanvas"
+          data-url="{{ url('/painel/agenda/cadastrar') }}" data-titulo="Novo compromisso">
+          <i class="fa-solid fa-plus me-1"></i>Novo compromisso
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      {% for slug, total in contagemStatus %}
+      <div class="col-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body d-flex align-items-center justify-content-between">
+            <div>
+              <div class="small text-muted">{{ statusOpcoes[slug]|default(slug) }}</div>
+              <div class="fs-3 fw-bold">{{ total }}</div>
+            </div>
+            <i class="fa-solid fa-calendar-check fa-2x text-primary opacity-25"></i>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent border-0 pt-3">
+        <form method="get" action="{{ url('/painel/agenda') }}" class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label for="busca" class="form-label small mb-1">Buscar</label>
+            <input type="search" name="busca" id="busca" class="form-control form-control-sm"
+              value="{{ filtros.busca }}" placeholder="Título, cliente ou local">
+          </div>
+          <div class="col-md-3">
+            <label for="status" class="form-label small mb-1">Status</label>
+            <select name="status" id="status" class="form-select form-select-sm">
+              <option value="">Todos</option>
+              {% for slug, rotulo in statusOpcoes %}
+              <option value="{{ slug }}" {% if filtros.status == slug %}selected{% endif %}>{{ rotulo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="classificacao" class="form-label small mb-1">Classificação</label>
+            <select name="classificacao" id="classificacao" class="form-select form-select-sm">
+              <option value="">Todas</option>
+              {% for slug, rotulo in classificacoesOpcoes %}
+              <option value="{{ slug }}" {% if filtros.classificacao == slug %}selected{% endif %}>{{ rotulo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% if usuariosOpcoes|length > 1 %}
+          <div class="col-md-2">
+            <label for="usuario_id" class="form-label small mb-1">Responsável</label>
+            <select name="usuario_id" id="usuario_id" class="form-select form-select-sm">
+              <option value="0">Todos</option>
+              {% for item in usuariosOpcoes %}
+              <option value="{{ item.id }}" {% if filtros.usuario_id == item.id %}selected{% endif %}>{{ item.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+          <div class="col-md-3">
+            <label for="periodo_inicio" class="form-label small mb-1">De</label>
+            <input type="date" name="periodo_inicio" id="periodo_inicio" class="form-control form-control-sm"
+              value="{{ filtros.periodo_inicio }}">
+          </div>
+          <div class="col-md-3">
+            <label for="periodo_fim" class="form-label small mb-1">Até</label>
+            <input type="date" name="periodo_fim" id="periodo_fim" class="form-control form-control-sm"
+              value="{{ filtros.periodo_fim }}">
+          </div>
+          <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary">
+              <i class="fa-solid fa-filter me-1"></i>Filtrar
+            </button>
+            <a href="{{ url('/painel/agenda') }}" class="btn btn-sm btn-outline-secondary">
+              <i class="fa-solid fa-rotate-left me-1"></i>Limpar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent border-0 pt-3">
+        <h3 class="h5 mb-0 text-primary"><i class="fa-solid fa-calendar-days me-2"></i>Calendário</h3>
+        <p class="small text-muted mb-0">Arraste um evento para alterar o período ou redimensione a duração.</p>
+      </div>
+      <div class="card-body">
+        <div id="calendarioAgenda"></div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
+        <h3 class="h5 mb-0 text-primary"><i class="fa-solid fa-list me-2"></i>Compromissos</h3>
+        <span class="badge bg-primary-subtle text-primary-emphasis">{{ agendas|length }}</span>
+      </div>
+      <div class="card-body">
+        {% if agendas|length > 0 %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Compromisso</th>
+                <th>Cliente / Local</th>
+                <th>Período</th>
+                <th>Status</th>
+                <th class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in agendas %}
+              {% set classe = item.classificacao ?: 'primary' %}
+              {% set textoClasse = classe in ['warning', 'light'] ? 'text-dark' : 'text-white' %}
+              <tr>
+                <td>
+                  <div class="agenda-titulo">{{ item.titulo }}</div>
+                  <span class="badge bg-{{ classe }} {{ textoClasse }} agenda-badge">
+                    {{ classificacoesOpcoes[classe]|default(classe) }}
+                  </span>
+                </td>
+                <td>
+                  <div>{{ item.cliente_nome ?: '—' }}</div>
+                  <div class="small text-muted">{{ item.local ?: '—' }}</div>
+                </td>
+                <td class="small">{{ item.formatarPeriodo() }}</td>
+                <td>
+                  <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                    {{ statusOpcoes[item.status]|default(item.status) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="d-flex justify-content-end gap-1">
+                    <a href="{{ url('/painel/agenda/detalhes/' ~ item.id) }}" class="btn btn-sm btn-outline-info js-agenda-offcanvas"
+                      title="Detalhes" data-url="{{ url('/painel/agenda/detalhes/' ~ item.id) }}"
+                      data-titulo="Detalhes do compromisso">
+                      <i class="fa-solid fa-eye"></i>
+                    </a>
+                    {% if podeEditar %}
+                    <a href="{{ url('/painel/agenda/editar/' ~ item.id) }}" class="btn btn-sm btn-outline-primary js-agenda-offcanvas"
+                      title="Editar" data-url="{{ url('/painel/agenda/editar/' ~ item.id) }}"
+                      data-titulo="Editar compromisso">
+                      <i class="fa-solid fa-pen"></i>
+                    </a>
+                    {% endif %}
+                    <form method="post" action="{{ url('/painel/agenda/deletar/' ~ item.id) }}"
+                      class="js-agenda-confirmar-exclusao">
+                      {{ csrf_field() }}
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+          <i class="fa-solid fa-calendar-xmark fa-4x text-muted"></i>
+          <p class="mt-3 mb-3 text-muted">Nenhum compromisso encontrado com os filtros selecionados.</p>
+          <a href="{{ url('/painel/agenda/cadastrar') }}" class="btn btn-primary js-agenda-offcanvas"
+            data-url="{{ url('/painel/agenda/cadastrar') }}" data-titulo="Novo compromisso">
+            <i class="fa-solid fa-plus me-1"></i>Criar primeiro compromisso
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="agendaOffcanvas"
+      aria-labelledby="agendaOffcanvasTitulo" style="--bs-offcanvas-width: min(100vw, 640px);">
+      <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title" id="agendaOffcanvasTitulo">Compromisso</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+      </div>
+      <div id="agendaOffcanvasConteudo" class="d-flex flex-column flex-grow-1 overflow-hidden" style="min-height: 0;">
+        <div class="d-flex align-items-center justify-content-center flex-grow-1">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Carregando...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% include 'painel/agenda/_modal_confirmacao.html' %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script>
+  (function () {
+    var offcanvasEl = document.getElementById('agendaOffcanvas');
+    var conteudoEl = document.getElementById('agendaOffcanvasConteudo');
+    var tituloEl = document.getElementById('agendaOffcanvasTitulo');
+
+    if (!offcanvasEl || !conteudoEl || typeof bootstrap === 'undefined') {
+      window.abrirAgendaOffcanvas = function (url) { window.location.href = url; };
+      return;
+    }
+
+    var instancia = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
+
+    function mostrarCarregando() {
+      conteudoEl.innerHTML = '<div class="d-flex align-items-center justify-content-center flex-grow-1 py-5">' +
+        '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Carregando...</span></div></div>';
+    }
+
+    window.abrirAgendaOffcanvas = function (url, titulo) {
+      if (!url) {
+        return;
+      }
+
+      if (tituloEl) {
+        tituloEl.textContent = titulo || 'Compromisso';
+      }
+
+      mostrarCarregando();
+      instancia.show();
+
+      var alvo = url + (url.indexOf('?') === -1 ? '?' : '&') + 'fragmento=1';
+      var alvoSeguro = alvo.replace(/'/g, '%27');
+
+      fetch(alvoSeguro, {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(function (resposta) {
+          if (!resposta.ok) {
+            throw new Error('Falha ao carregar o compromisso.');
+          }
+          return resposta.text();
+        })
+        .then(function (html) {
+          conteudoEl.innerHTML = html;
+        })
+        .catch(function () {
+          conteudoEl.innerHTML = '<div class="offcanvas-body">' +
+            '<div class="alert alert-danger mb-0">Não foi possível carregar as informações do compromisso.</div></div>';
+        });
+    };
+
+    document.addEventListener('click', function (evento) {
+      var gatilho = evento.target.closest('.js-agenda-offcanvas');
+      if (!gatilho) {
+        return;
+      }
+
+      evento.preventDefault();
+      window.abrirAgendaOffcanvas(gatilho.getAttribute('data-url'), gatilho.getAttribute('data-titulo'));
+    });
+  })();
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var elemento = document.getElementById('calendarioAgenda');
+    if (!elemento || typeof FullCalendar === 'undefined') {
+      return;
+    }
+
+    function salvarPeriodo(info) {
+      var inicio = info.event.start ? info.event.start.toISOString() : '';
+      var fim = info.event.end ? info.event.end.toISOString() : inicio;
+
+      fetch('{{ url('/painel/agenda/atualizar-datas/') }}' + encodeURIComponent(info.event.id), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'X-CSRF-TOKEN': '{{ csrf_token() }}',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: new URLSearchParams({
+          start: inicio,
+          end: fim,
+          allDay: info.event.allDay ? '1' : '0'
+        })
+      })
+        .then(function (resposta) { return resposta.json(); })
+        .then(function (dados) {
+          if (!dados.sucesso) {
+            info.revert();
+            window.alert(dados.mensagem || 'Não foi possível atualizar o período.');
+          }
+        })
+        .catch(function () {
+          info.revert();
+          window.alert('Não foi possível atualizar o período.');
+        });
+    }
+
+    var calendario = new FullCalendar.Calendar(elemento, {
+      initialView: 'dayGridMonth',
+      firstDay: 1,
+      height: 650,
+      locale: 'pt-br',
+      monthNames: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'],
+      monthNamesShort: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+      dayNames: ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'],
+      dayNamesShort: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+      buttonText: { today: 'Hoje', month: 'Mês', week: 'Semana', day: 'Dia', list: 'Lista' },
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+      },
+      events: {
+        url: '{{ url('/painel/agenda/eventos') }}',
+        extraParams: function () {
+          return {
+            busca: {{ filtros.busca|json_encode|raw }},
+            status: {{ filtros.status|json_encode|raw }},
+            classificacao: {{ filtros.classificacao|json_encode|raw }},
+            usuario_id: {{ filtros.usuario_id|json_encode|raw }}
+          };
+        }
+      },
+      eventClick: function (info) {
+        info.jsEvent.preventDefault();
+        if (info.event.extendedProps.url) {
+          window.abrirAgendaOffcanvas(info.event.extendedProps.url, 'Detalhes do compromisso');
+        }
+      },
+      eventDrop: salvarPeriodo,
+      eventResize: salvarPeriodo
+    });
+
+    calendario.render();
+  });
+</script>
+{% endblock %}

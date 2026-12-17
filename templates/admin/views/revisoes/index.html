@@ -1,0 +1,457 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+    .post-capa {
+        width: 88px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 8px;
+        background-color: var(--sge-surface-2);
+        border: 1px solid var(--sge-border);
+    }
+
+    .post-capa-vazia {
+        width: 88px;
+        height: 56px;
+        border-radius: 8px;
+        background-color: var(--sge-surface-2);
+        border: 1px dashed var(--sge-border);
+        color: var(--sge-text-soft);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .post-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        object-fit: cover;
+        background-color: var(--sge-surface-2);
+    }
+
+    .post-titulo {
+        font-weight: 600;
+        display: block;
+    }
+
+    .post-data {
+        font-size: .75rem;
+        color: var(--sge-text-muted);
+        white-space: nowrap;
+    }
+
+    .linha-tempo {
+        position: relative;
+        padding-left: 1.75rem;
+    }
+
+    .linha-tempo::before {
+        content: '';
+        position: absolute;
+        left: .55rem;
+        top: .35rem;
+        bottom: .35rem;
+        width: 2px;
+        background-color: var(--sge-border);
+    }
+
+    .linha-tempo-item {
+        position: relative;
+        padding-bottom: 1rem;
+    }
+
+    .linha-tempo-item::before {
+        content: '';
+        position: absolute;
+        left: -1.35rem;
+        top: .35rem;
+        width: .7rem;
+        height: .7rem;
+        border-radius: 50%;
+        background-color: var(--sge-primary, #0d6efd);
+    }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    {% set mapaStatus = {
+    'publicado': ['bg-success-subtle', 'text-success-emphasis', 'fa-circle-check'],
+    'aprovado': ['bg-primary-subtle', 'text-primary-emphasis', 'fa-thumbs-up'],
+    'em-revisao': ['bg-warning-subtle', 'text-warning-emphasis', 'fa-clock'],
+    'pendente': ['bg-warning-subtle', 'text-warning-emphasis', 'fa-hourglass-half'],
+    'rejeitado': ['bg-danger-subtle', 'text-danger-emphasis', 'fa-thumbs-down'],
+    'rascunho': ['bg-secondary-subtle', 'text-secondary-emphasis', 'fa-pen-ruler'],
+    'arquivado': ['bg-dark-subtle', 'text-dark-emphasis', 'fa-box-archive']
+    } %}
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <div
+                class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                <div>
+                    <h3 class="card-title mb-0">Fila Editorial</h3>
+                    <p class="text-muted small mb-0">Posts aguardando aprovação e revisões de conteúdo publicado</p>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-warning-subtle text-warning-emphasis">
+                        <i class="fas fa-hourglass-half me-1"></i>{{ totalRevisoes }} revisões pendentes
+                    </span>
+                    <a href="{{ url('/admin/posts') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-list me-1"></i>Todos os posts
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body border-bottom">
+            {{ flash() }}
+
+            <form method="get" action="{{ url(rota) }}" id="filtros-revisoes" class="row g-2 align-items-end">
+                <div class="col-12 col-lg">
+                    <label class="visually-hidden" for="busca-revisao">Buscar na fila</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="search" name="busca" id="busca-revisao" class="form-control" autocomplete="off"
+                            value="{{ filtros.busca }}"
+                            placeholder="Buscar por título, categoria ou autor..." aria-label="Buscar na fila editorial">
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-status-revisao">Filtrar por status</label>
+                    <select class="form-select" name="status" id="filtro-status-revisao" aria-label="Filtrar por status">
+                        <option value="">Todos os status</option>
+                        <option value="pendente" {{ filtros.status == 'pendente' ? 'selected' }}>Pendente</option>
+                        <option value="em-revisao" {{ filtros.status == 'em-revisao' ? 'selected' }}>Em Revisão</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-categoria-revisao">Filtrar por categoria</label>
+                    <select class="form-select" name="categoria" id="filtro-categoria-revisao"
+                        aria-label="Filtrar por categoria">
+                        <option value="">Todas as categorias</option>
+                        {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}" {{ filtros.categoria == categoria.id ? 'selected' }}>
+                            {{ categoria.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter me-1"></i>Filtrar
+                    </button>
+                    {% if temFiltro %}
+                    <a href="{{ url(rota) }}" class="btn btn-outline-secondary" title="Restaurar filtros">
+                        <i class="fas fa-rotate-left me-1"></i>Restaurar
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 110px;">Capa</th>
+                        <th scope="col">Post</th>
+                        <th scope="col" class="d-none d-xl-table-cell">Autor</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in posts %}
+                    {% set estilo = mapaStatus[post.status_slug] ?? ['bg-secondary-subtle', 'text-secondary-emphasis',
+                    'fa-circle-question'] %}
+                    <tr>
+                        <td>
+                            {% if post.imagem_destacada %}
+                            <img src="{{ url(post.imagem_destacada) }}" class="post-capa"
+                                alt="Capa do post {{ post.titulo }}" loading="lazy">
+                            {% else %}
+                            <span class="post-capa-vazia" title="Post sem imagem de capa">
+                                <i class="fas fa-image"></i>
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="post-titulo" title="{{ post.titulo }}">{{ post.titulo }}</span>
+                            {% if post.resumo %}
+                            <span class="d-block post-data">{{ resumirTexto(post.resumo, 90) }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="d-none d-xl-table-cell">
+                            <div class="d-flex align-items-center gap-2">
+                                {% if post.usuario_avatar !== null %}
+                                <img src="{{ url(post.usuario_avatar) }}" class="post-avatar"
+                                    alt="Avatar de {{ post.usuario_nome }}" loading="lazy">
+                                {% else %}
+                                <img src="{{ url('/uploads/avatares/no-avatar.png') }}" class="post-avatar"
+                                    alt="Avatar de {{ post.usuario_nome }}" loading="lazy">
+                                {% endif %}
+                                <span class="small text-truncate" style="max-width: 130px;">
+                                    {{ post.usuario_nome ?: 'Desconhecido' }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="badge {{ estilo[0] }} {{ estilo[1] }}">
+                                <i class="fas {{ estilo[2] }} me-1"></i>{{ post.status_nome ?: 'Sem status' }}
+                            </span>
+                            {% if post.enviado_revisao_em %}
+                            <span class="d-block post-data mt-1" title="Enviado para revisão">
+                                <i class="fas fa-paper-plane me-1"></i>
+                                {{ formatarDataPtBr(post.enviado_revisao_em) }}
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1 flex-wrap justify-end">
+                                {% if post.status_slug == 'pendente' and temPermissao('posts_revisar') %}
+                                <form method="post" action="{{ url('/admin/revisao/iniciar/'~post.id) }}" class="d-inline">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="Assumir a revisão">
+                                        <i class="fas fa-hand"></i><span class="d-none d-xxl-inline ms-1">Revisar</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if post.status_slug in ['pendente', 'em-revisao'] and temPermissao('posts_aprovar') %}
+                                <form method="post" action="{{ url('/admin/revisao/aprovar/'~post.id) }}" class="d-inline">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Aprovar post">
+                                        <i class="fas fa-thumbs-up"></i><span class="d-none d-xxl-inline ms-1">Aprovar</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if post.status_slug in ['pendente', 'em-revisao'] and temPermissao('posts_rejeitar') %}
+                                <form method="post" id="form-rejeitar-revisao-{{ post.id }}"
+                                    action="{{ url('/admin/revisao/rejeitar/'~post.id) }}" class="d-inline">{{ csrf_field()
+                                    }}
+                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Rejeitar post"
+                                    data-bs-toggle="modal" data-bs-target="#modalRejeitar"
+                                    data-form="form-rejeitar-revisao-{{ post.id }}" data-titulo="{{ post.titulo }}">
+                                    <i class="fas fa-thumbs-down"></i><span class="d-none d-xxl-inline ms-1">Rejeitar</span>
+                                </button>
+                                {% endif %}
+
+                                {% if post.status_slug == 'aprovado' and temPermissao('posts_publicar') %}
+                                <form method="post" action="{{ url('/admin/revisao/publicar/'~post.id) }}" class="d-inline">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Publicar post">
+                                        <i class="fas fa-paper-plane"></i><span class="d-none d-xxl-inline ms-1">Publicar</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if temPermissao('posts_detalhes') %}
+                                <a href="{{ url('/admin/revisao/detalhes/'~post.id) }}" class="btn btn-sm btn-outline-primary"
+                                    title="Ver histórico do post">
+                                    <i class="fas fa-clock-rotate-left"></i><span class="d-none d-xxl-inline ms-1">Histórico</span>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if posts|length == 0 %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fas fa-inbox fa-3x d-block mb-3"></i>
+                            <p class="fw-semibold mb-1">Fila editorial vazia</p>
+                            <p class="small mb-0">Nenhum post aguardando aprovação ou revisão no momento.</p>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if posts|length > 0 %}
+        <div class="card-footer">
+            {% include '_fragmentos/paginacao.html'
+                with { paginador: paginador, rota: rota, query: queryPaginacao } %}
+        </div>
+        {% endif %}
+    </div>
+
+    {# ============ Revisões de conteúdo de posts já publicados ============ #}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title mb-0">Revisões de conteúdo publicado</h3>
+            <p class="text-muted small mb-0">
+                Alterações enviadas por autores em posts que já estão no ar. O conteúdo publicado só muda quando a
+                revisão é aprovada.
+            </p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Post</th>
+                        <th scope="col" class="d-none d-lg-table-cell">Autor</th>
+                        <th scope="col" class="d-none d-md-table-cell">Versão</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for revisao in revisoes %}
+                    <tr>
+                        <td>
+                            <span class="post-titulo">{{ revisao.post_titulo }}</span>
+                            <span class="d-block post-data">
+                                <i class="fas fa-clock me-1"></i>{{ formatarDataPtBr(revisao.criado_em) }}
+                            </span>
+                        </td>
+                        <td class="d-none d-lg-table-cell">
+                            <span class="small">{{ revisao.autor_nome ?: 'Desconhecido' }}</span>
+                        </td>
+                        <td class="d-none d-md-table-cell">
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">v{{ revisao.versao }}</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1 justify-end">
+                                {% if temPermissao('posts_aprovar') %}
+                                <form method="post" action="{{ url('/admin/revisao/aprovar-revisao/'~revisao.id) }}"
+                                    class="d-inline">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Aprovar revisão">
+                                        <i class="fas fa-thumbs-up"></i><span class="d-none d-xxl-inline ms-1">Aprovar</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if temPermissao('posts_rejeitar') %}
+                                <form method="post" id="form-rejeitar-rev-{{ revisao.id }}"
+                                    action="{{ url('/admin/revisao/rejeitar-revisao/'~revisao.id) }}" class="d-inline">
+                                    {{ csrf_field() }}
+                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Rejeitar revisão"
+                                    data-bs-toggle="modal" data-bs-target="#modalRejeitar"
+                                    data-form="form-rejeitar-rev-{{ revisao.id }}" data-titulo="{{ revisao.post_titulo }}">
+                                    <i class="fas fa-thumbs-down"></i><span class="d-none d-xxl-inline ms-1">Rejeitar</span>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if revisoes|length == 0 %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="fas fa-check-double fa-3x d-block mb-3"></i>
+                            <p class="fw-semibold mb-1">Nenhuma revisão pendente</p>
+                            <p class="small mb-0">Não há alterações aguardando parecer em posts publicados.</p>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de rejeição -->
+<div class="modal fade" id="modalRejeitar" tabindex="-1" aria-labelledby="modalRejeitarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" id="form-rejeitar-modal" action="">
+                {{ csrf_field() }}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalRejeitarLabel">
+                        <i class="fas fa-thumbs-down me-2 text-danger"></i>Rejeitar
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-3">
+                        Informe o motivo da rejeição de <strong id="modalRejeitarNome"></strong>.
+                    </p>
+                    <label for="modalRejeitarMotivo" class="form-label">Motivo</label>
+                    <textarea class="form-control" id="modalRejeitarMotivo" name="motivo" rows="3" required
+                        placeholder="Explique o que precisa ser corrigido."></textarea>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-xmark me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-thumbs-down me-1"></i>Rejeitar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        'use strict';
+
+        (function modalRejeicao() {
+            const modal = document.getElementById('modalRejeitar');
+            const form = document.getElementById('form-rejeitar-modal');
+            const campoNome = document.getElementById('modalRejeitarNome');
+            const campoMotivo = document.getElementById('modalRejeitarMotivo');
+
+            if (!modal || !form || !campoNome || !campoMotivo) {
+                return;
+            }
+
+            modal.addEventListener('show.bs.modal', function (evento) {
+                const botao = evento.relatedTarget;
+
+                if (!botao) {
+                    return;
+                }
+
+                const formRejeicao = document.getElementById(botao.dataset.form);
+
+                form.action = formRejeicao ? formRejeicao.getAttribute('action') : '';
+                campoNome.textContent = botao.dataset.titulo ? botao.dataset.titulo : '(sem título)';
+                campoMotivo.value = '';
+            });
+        })();
+
+        (function filtros() {
+            const form = document.getElementById('filtros-revisoes');
+
+            if (!form) {
+                return;
+            }
+
+            ['filtro-status-revisao', 'filtro-categoria-revisao'].forEach(function (id) {
+                const campo = document.getElementById(id);
+
+                if (campo) {
+                    campo.addEventListener('change', function () {
+                        form.submit();
+                    });
+                }
+            });
+        })();
+    })();
+</script>
+{% endblock %}

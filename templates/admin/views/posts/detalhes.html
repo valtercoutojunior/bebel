@@ -1,0 +1,418 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+    /* Ficha de dados do post */
+    .ficha dt {
+        font-size: .72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--sge-text-soft);
+    }
+
+    .ficha dd {
+        color: var(--sge-heading);
+    }
+
+    /* Avatar do autor na ficha */
+    .ficha-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid var(--sge-border);
+        flex-shrink: 0;
+    }
+
+    /* Indicadores do topo */
+    .detalhe-indicador {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: .875rem 1rem;
+        border: 1px solid var(--sge-border);
+        border-radius: var(--sge-radius-sm);
+        background-color: var(--sge-surface);
+        height: 100%;
+    }
+
+    .detalhe-indicador-icone {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .detalhe-indicador-icone--visualizacoes {
+        background-color: rgba(var(--sge-primary-rgb), .12);
+        color: var(--sge-primary);
+    }
+
+    .detalhe-indicador-icone--comentarios {
+        background-color: rgba(var(--sge-success), .14);
+        color: var(--sge-success);
+    }
+
+    .detalhe-indicador-icone--publicacao {
+        background-color: rgba(var(--sge-info), .14);
+        color: var(--sge-info);
+    }
+
+    .detalhe-indicador-icone--tags {
+        background-color: rgba(var(--sge-warning), .16);
+        color: #b45309;
+    }
+
+    [data-bs-theme="dark"] .detalhe-indicador-icone--tags {
+        color: var(--sge-warning);
+    }
+
+    .detalhe-indicador-valor {
+        font-size: 1.1rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--sge-heading);
+    }
+
+    .detalhe-indicador-rotulo {
+        font-size: .72rem;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        font-weight: 600;
+        color: var(--sge-text-soft);
+    }
+
+    /* Texto do conteúdo */
+    .detalhe-texto {
+        line-height: 1.7;
+        color: var(--sge-text);
+    }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    {% set mapaStatus = {
+        'publicado': ['bg-success-subtle', 'text-success-emphasis', 'fa-circle-check'],
+        'agendado': ['bg-info-subtle', 'text-info-emphasis', 'fa-calendar-check'],
+        'em-revisao': ['bg-warning-subtle', 'text-warning-emphasis', 'fa-clock'],
+        'rascunho': ['bg-secondary-subtle', 'text-secondary-emphasis', 'fa-pen-ruler'],
+        'arquivado': ['bg-dark-subtle', 'text-dark-emphasis', 'fa-box-archive'],
+        'lixeira': ['bg-danger-subtle', 'text-danger-emphasis', 'fa-trash']
+    } %}
+    {% set estilo = mapaStatus[post.status_slug] ?? ['bg-secondary-subtle', 'text-secondary-emphasis',
+        'fa-circle-question'] %}
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item">
+                <a href="{{ url('/admin/posts') }}">Posts</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                Post #{{ post.post_id }}
+            </li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3">
+
+                <div class="d-flex align-items-center gap-3">
+                    <div
+                        class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                        style="width: 48px; height: 48px;">
+                        <i class="fas fa-newspaper fa-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title mb-1">{{ post.titulo }}</h3>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="badge {{ estilo[0] }} {{ estilo[1] }}">
+                                <i class="fas {{ estilo[2] }} me-1"></i>{{ post.status_nome ?: 'Sem status' }}
+                            </span>
+                            {% if post.destaque %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis">
+                                <i class="fas fa-star me-1"></i>Destaque
+                            </span>
+                            {% endif %}
+                            {% if post.permitir_comentarios %}
+                            <span class="badge bg-success-subtle text-success-emphasis">
+                                <i class="fas fa-comment-dots me-1"></i>Comentários permitidos
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                <i class="fas fa-comment-slash me-1"></i>Comentários desabilitados
+                            </span>
+                            {% endif %}
+                            <small class="text-muted">Post #{{ post.post_id }}</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    {% if post.status_slug == 'publicado' %}
+                    <a href="{{ url('/post/'~post.slug) }}" target="_blank" rel="noopener"
+                        class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-up-right-from-square me-1"></i>Ver no site
+                    </a>
+                    {% endif %}
+                    <a href="{{ url('/admin/posts') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Voltar
+                    </a>
+                    {% if temPermissao('posts_editar') %}
+                    <a href="{{ url('/admin/post/editar/'~post.post_id) }}" class="btn btn-primary">
+                        <i class="fas fa-pen me-1"></i>Editar
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            {{ flash() }}
+
+            {% if post.deletado_em %}
+            <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+                <i class="fas fa-trash-can mt-1"></i>
+                <div class="small">
+                    Este post está na lixeira (excluído em
+                    <strong>{{ formatarDataPtBr(post.deletado_em) }}</strong>) e não aparece no site.
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- =================== INDICADORES =================== -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="detalhe-indicador">
+                        <span class="detalhe-indicador-icone detalhe-indicador-icone--visualizacoes">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                        <div>
+                            <div class="detalhe-indicador-valor">{{ post.visualizacoes }}</div>
+                            <div class="detalhe-indicador-rotulo">Visualizações</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="detalhe-indicador">
+                        <span class="detalhe-indicador-icone detalhe-indicador-icone--comentarios">
+                            <i class="fas fa-comment-dots"></i>
+                        </span>
+                        <div>
+                            <div class="detalhe-indicador-valor">
+                                {{ post.permitir_comentarios ? 'Liberados' : 'Bloqueados' }}
+                            </div>
+                            <div class="detalhe-indicador-rotulo">Comentários</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="detalhe-indicador">
+                        <span class="detalhe-indicador-icone detalhe-indicador-icone--publicacao">
+                            <i class="fas fa-calendar-check"></i>
+                        </span>
+                        <div>
+                            <div class="detalhe-indicador-valor" style="font-size: .95rem;">
+                                {{ post.publicado_em ? formatarDataPtBr(post.publicado_em) : 'Não publicado' }}
+                            </div>
+                            <div class="detalhe-indicador-rotulo">Publicação</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="detalhe-indicador">
+                        <span class="detalhe-indicador-icone detalhe-indicador-icone--tags">
+                            <i class="fas fa-tags"></i>
+                        </span>
+                        <div>
+                            <div class="detalhe-indicador-valor">{{ tags|length }}</div>
+                            <div class="detalhe-indicador-rotulo">Tags</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- =================== CONTEÚDO DO POST =================== -->
+                <div class="col-12 col-lg-8">
+                    <div class="card h-100">
+                        <div class="card-header bg-transparent fw-semibold">
+                            <i class="fas fa-file-lines me-2 text-secondary"></i>Conteúdo do post
+                        </div>
+                        <div class="card-body">
+
+                            <figure class="figure mb-4">
+                                {% if post.imagem_destacada %}
+                                <img src="{{ url(post.imagem_destacada) }}" class="figure-img img-fluid rounded"
+                                    alt="Capa do post {{ post.titulo }}">
+                                {% else %}
+                                <div class="d-flex align-items-center justify-content-center rounded bg-light text-secondary"
+                                    style="height: 240px;">
+                                    <i class="fas fa-image fa-3x"></i>
+                                </div>
+                                <figcaption class="figure-caption">
+                                    {% if post.imagem_destacada %}
+                                    Imagem de capa atual
+                                    {% else %}
+                                    Este post não possui imagem de capa
+                                    {% endif %}
+                                </figcaption>
+                                {% endif %}
+                            </figure>
+
+                            {% if post.resumo %}
+                            <h6 class="fw-semibold text-secondary text-uppercase small">Resumo</h6>
+                            <p class="lead mb-4">{{ post.resumo|striptags }}</p>
+                            {% endif %}
+
+                            <h6 class="fw-semibold text-secondary text-uppercase small">Texto completo</h6>
+                            <div class="detalhe-texto">
+                                {{ post.conteudo|raw }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =================== FICHA TÉCNICA =================== -->
+                <div class="col-12 col-lg-4">
+                    <div class="card mb-4">
+                        <div class="card-header bg-transparent fw-semibold">
+                            <i class="fas fa-circle-info me-2 text-secondary"></i>Informações do post
+                        </div>
+                        <div class="card-body">
+                            <dl class="row ficha mb-0 g-2">
+
+                                <dt class="col-5">Identificação</dt>
+                                <dd class="col-7">#{{ post.post_id }}</dd>
+
+                                <dt class="col-5">Slug</dt>
+                                <dd class="col-7">
+                                    <code>{{ post.slug }}</code>
+                                </dd>
+
+                                <dt class="col-5">URL pública</dt>
+                                <dd class="col-7"><code>/post/{{ post.post_id }}</code></dd>
+
+                                <dt class="col-5">Status</dt>
+                                <dd class="col-7">
+                                    <span class="badge {{ estilo[0] }} {{ estilo[1] }}">
+                                        {{ post.status_nome ?: 'Sem status' }}
+                                    </span>
+                                    {% if post.status_descricao %}
+                                    <small class="d-block text-muted mt-1">{{ post.status_descricao }}</small>
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-5">Categoria</dt>
+                                <dd class="col-7">
+                                    {% if post.categoria_nome %}
+                                    <span class="badge text-bg-light border">
+                                        <i class="fas fa-table-cells-large me-1"></i>{{ post.categoria_nome }}
+                                    </span>
+                                    {% else %}
+                                    <span class="text-muted">Sem categoria</span>
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-5">Destaque</dt>
+                                <dd class="col-7">
+                                    {% if post.destaque %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">Sim</span>
+                                    {% else %}
+                                    <span class="text-muted">Não</span>
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-5">Comentários</dt>
+                                <dd class="col-7">
+                                    {{ post.permitir_comentarios ? 'Permitidos' : 'Desabilitados' }}
+                                </dd>
+
+                                <dt class="col-5">Visualizações</dt>
+                                <dd class="col-7">{{ post.visualizacoes }}</dd>
+
+                                <dt class="col-5">Publicado em</dt>
+                                <dd class="col-7">
+                                    {{ post.publicado_em ? formatarDataPtBr(post.publicado_em) : '—' }}
+                                </dd>
+
+                                <dt class="col-5">Arquivar em</dt>
+                                <dd class="col-7">
+                                    {{ post.arquivar_em ? formatarDataPtBr(post.arquivar_em) : '—' }}
+                                </dd>
+
+                                <dt class="col-5">Criado em</dt>
+                                <dd class="col-7">{{ formatarDataPtBr(post.cadastrado_em) }}</dd>
+
+                                <dt class="col-5">Atualizado em</dt>
+                                <dd class="col-7">{{ formatarDataPtBr(post.atualizado_em) }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-transparent fw-semibold">
+                            <i class="fas fa-user me-2 text-secondary"></i>Autor
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ post.autor_avatar ? url(post.autor_avatar) : url('uploads/avatares/no-avatar.png') }}"
+                                    class="ficha-avatar" alt="Avatar de {{ post.autor_nome }}">
+                                <div style="min-width: 0;">
+                                    <div class="fw-semibold text-truncate">{{ post.autor_nome ?: 'Desconhecido' }}</div>
+                                    {% if post.autor_email %}
+                                    <div class="small text-muted text-truncate">{{ post.autor_email }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header bg-transparent fw-semibold">
+                            <i class="fas fa-tags me-2 text-secondary"></i>Tags do post
+                        </div>
+                        <div class="card-body">
+                            {% if tags|length > 0 %}
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for tag in tags %}
+                                <span class="badge text-bg-primary">
+                                    <i class="fas fa-tag me-1"></i>{{ tag.nome }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="text-muted small mb-0">Nenhuma tag vinculada a este post.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-transparent">
+            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 py-2">
+                <a href="{{ url('/admin/posts') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar à lista
+                </a>
+                {% if temPermissao('posts_editar') %}
+                <a href="{{ url('/admin/post/editar/'~post.post_id) }}" class="btn btn-primary px-4">
+                    <i class="fas fa-pen me-1"></i>Editar post
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

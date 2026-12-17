@@ -1,0 +1,535 @@
+/* =========================================================
+   LOGIN
+   Bootstrap 5.3
+   Tema Light / Dark
+   ========================================================= */
+
+/* =========================================================
+   VARIÁVEIS
+   ========================================================= */
+
+:root {
+  --login-primary: #0d6efd;
+  --login-primary-hover: #0b5ed7;
+  --login-background: #f4f7fb;
+  --login-surface: #ffffff;
+  --login-text: #172033;
+  --login-muted: #6c757d;
+  --login-border: rgba(0, 0, 0, 0.08);
+  --login-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.08);
+  --login-radius: 1.25rem;
+  --login-transition: 0.25s ease;
+}
+
+/* =========================================================
+   DARK MODE
+   Bootstrap 5.3
+   ========================================================= */
+
+[data-bs-theme="dark"] {
+  --login-primary: #3d8bfd;
+  --login-primary-hover: #6ea8fe;
+  --login-background: #0b1220;
+  --login-surface: #151d2d;
+  --login-text: #f1f5f9;
+  --login-muted: #adb5bd;
+  --login-border: rgba(255, 255, 255, 0.08);
+  --login-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
+}
+
+/* =========================================================
+   BODY
+   ========================================================= */
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  background-color: var(--login-background);
+  color: var(--login-text);
+  transition:
+    background-color var(--login-transition),
+    color var(--login-transition);
+}
+
+/* =========================================================
+   PÁGINA
+   ========================================================= */
+
+.login-page {
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(13, 110, 253, 0.08),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 90% 90%,
+      rgba(111, 66, 193, 0.08),
+      transparent 35%
+    ),
+    var(--login-background);
+
+  color: var(--login-text);
+
+  transition:
+    background var(--login-transition),
+    color var(--login-transition);
+}
+
+/* =========================================================
+   PAINEL VISUAL
+   ========================================================= */
+
+.login-visual {
+  min-height: 100vh;
+  overflow: hidden;
+  background-color: #071a36;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.login-visual-inner {
+  min-height: 100vh;
+
+  overflow: hidden;
+
+  position: relative;
+}
+
+/* =========================================================
+   IMAGEM
+   ========================================================= */
+
+.login-visual-image {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  object-position: center;
+
+  transition:
+    transform 0.6s ease,
+    filter 0.4s ease;
+}
+
+/* =========================================================
+   OVERLAY DA IMAGEM
+   ========================================================= */
+
+.login-visual-overlay {
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+    135deg,
+    rgba(3, 20, 45, 0.78),
+    rgba(13, 110, 253, 0.18) 55%,
+    rgba(3, 20, 45, 0.65)
+  );
+
+  z-index: 1;
+}
+
+/* =========================================================
+   CONTEÚDO DO PAINEL
+   ========================================================= */
+
+.login-visual-content {
+  z-index: 2;
+
+  color: #ffffff;
+
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* =========================================================
+   LOGO
+   ========================================================= */
+
+.brand-logo {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 0.875rem;
+
+  background: rgba(255, 255, 255, 0.15);
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  backdrop-filter: blur(10px);
+
+  -webkit-backdrop-filter: blur(10px);
+
+  font-size: 1.25rem;
+}
+
+/* =========================================================
+   FORMULÁRIO
+   ========================================================= */
+
+.login-formulario {
+  background: var(--login-background);
+
+  color: var(--login-text);
+
+  transition:
+    background var(--login-transition),
+    color var(--login-transition);
+}
+
+/* =========================================================
+   CARD
+   ========================================================= */
+
+.auth-card {
+  max-width: 460px;
+
+  border-radius: var(--login-radius) !important;
+
+  background: var(--login-surface) !important;
+
+  border: 1px solid var(--login-border) !important;
+
+  box-shadow: var(--login-shadow) !important;
+
+  color: var(--login-text);
+
+  transition:
+    background var(--login-transition),
+    border-color var(--login-transition),
+    box-shadow var(--login-transition),
+    color var(--login-transition);
+}
+
+/* =========================================================
+   ÍCONE DO LOGIN
+   ========================================================= */
+
+.brand-icon {
+  width: 64px;
+  height: 64px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  font-size: 1.45rem;
+
+  box-shadow: 0 8px 24px rgba(13, 110, 253, 0.12);
+
+  transition: transform var(--login-transition);
+}
+
+.brand-icon:hover {
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   LABELS
+   ========================================================= */
+
+.login-formulario .form-label {
+  color: var(--login-text);
+}
+
+/* =========================================================
+   INPUT GROUP
+   ========================================================= */
+
+.login-formulario .input-group-text,
+.login-formulario .form-control {
+  background-color: var(--login-surface);
+
+  border-color: var(--login-border);
+
+  color: var(--login-text);
+
+  transition:
+    border-color var(--login-transition),
+    box-shadow var(--login-transition),
+    background-color var(--login-transition),
+    color var(--login-transition);
+}
+
+.login-formulario .input-group-text {
+  color: var(--login-muted);
+
+  min-width: 48px;
+
+  justify-content: center;
+}
+
+/* =========================================================
+   PLACEHOLDER
+   ========================================================= */
+
+.login-formulario .form-control::placeholder {
+  color: var(--login-muted);
+
+  opacity: 0.7;
+}
+
+/* =========================================================
+   INPUT FOCUS
+   ========================================================= */
+
+.login-formulario .form-control:focus {
+  background-color: var(--login-surface);
+
+  color: var(--login-text);
+
+  border-color: var(--login-primary);
+
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.12);
+}
+
+/* =========================================================
+   BOTÃO MOSTRAR SENHA
+   ========================================================= */
+
+.password-toggle {
+  min-width: 52px;
+
+  border-color: var(--login-border);
+}
+
+.password-toggle:hover {
+  color: var(--login-primary);
+
+  border-color: var(--login-primary);
+}
+
+/* =========================================================
+   BOTÃO LOGIN
+   ========================================================= */
+
+.login-button {
+  border: 0;
+
+  border-radius: 0.75rem;
+
+  background: linear-gradient(135deg, var(--login-primary), #0dcaf0);
+
+  box-shadow: 0 8px 20px rgba(13, 110, 253, 0.18);
+
+  transition:
+    transform var(--login-transition),
+    box-shadow var(--login-transition),
+    background var(--login-transition);
+}
+
+.login-button:hover {
+  background: linear-gradient(135deg, var(--login-primary-hover), #0dcaf0);
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 12px 28px rgba(13, 110, 253, 0.25);
+}
+
+.login-button:active {
+  transform: translateY(0);
+}
+
+/* =========================================================
+   DIVISOR
+   ========================================================= */
+
+.login-divider {
+  display: flex;
+
+  align-items: center;
+
+  gap: 1rem;
+
+  color: var(--login-muted);
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+
+  flex: 1;
+
+  height: 1px;
+
+  background: var(--login-border);
+}
+
+.login-divider span {
+  font-size: 0.8rem;
+
+  font-weight: 500;
+}
+
+/* =========================================================
+   BOTÃO DE TEMA
+   ========================================================= */
+
+.theme-toggle {
+  position: fixed;
+
+  top: 1.25rem;
+  right: 1.25rem;
+
+  z-index: 1050;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(15deg) scale(1.05);
+
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* =========================================================
+   LINKS
+   ========================================================= */
+
+.login-formulario a {
+  transition: color var(--login-transition);
+}
+
+/* =========================================================
+   CHECKBOX
+   ========================================================= */
+
+.login-formulario .form-check-input:focus {
+  border-color: var(--login-primary);
+
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.12);
+}
+
+.login-formulario .form-check-input:checked {
+  background-color: var(--login-primary);
+
+  border-color: var(--login-primary);
+}
+
+/* =========================================================
+   DARK MODE - AJUSTE DO PAINEL
+   ========================================================= */
+
+[data-bs-theme="dark"] .login-visual-image {
+  filter: brightness(0.72) saturate(0.9);
+}
+
+[data-bs-theme="dark"] .login-visual-overlay {
+  background: linear-gradient(
+    135deg,
+    rgba(2, 8, 23, 0.9),
+    rgba(13, 42, 80, 0.45) 55%,
+    rgba(2, 8, 23, 0.88)
+  );
+}
+
+/* =========================================================
+   DARK MODE - CARD
+   ========================================================= */
+
+[data-bs-theme="dark"] .auth-card {
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.35) !important;
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 1199.98px) {
+  .login-hero-copy h1 {
+    font-size: 2.75rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .login-formulario {
+    min-height: 100vh;
+  }
+
+  .auth-card {
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .theme-toggle {
+    top: 0.75rem;
+    right: 0.75rem;
+
+    width: 40px;
+    height: 40px;
+  }
+
+  .login-formulario {
+    padding-top: 1rem;
+  }
+
+  .auth-card {
+    border-radius: 1rem !important;
+
+    box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.08) !important;
+  }
+
+   .brand-icon {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+.card-registro {
+  max-width: 460px !important;
+  border-radius: var(--login-radius) !important;
+  background: var(--login-surface) !important;
+  border: 1px solid var(--login-border) !important;
+  box-shadow: var(--login-shadow) !important;
+  color: var(--login-text);
+  transition:
+    background var(--login-transition),
+    border-color var(--login-transition),
+    box-shadow var(--login-transition),
+    color var(--login-transition);
+}
+.text-xs{
+  font-size: 0.75rem;
+}
+
+.text-xxs{
+  font-size: 0.625rem;
+}
+
+.text-xxxs{
+  font-size: 0.5rem;
+}

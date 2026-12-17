@@ -1,0 +1,1616 @@
+/* ============================================================================
+   SGE — Sistema de Gestão Escolar | admin.css
+   ----------------------------------------------------------------------------
+   Arquitetura de estilos modular, baseada em CSS Variables para suportar
+   temas (Light/Dark Mode) de forma centralizada. Mobile-first e acessível.
+   Estrutura:
+     1. Design Tokens (CSS Variables) — Light e Dark
+     2. Reset / Base
+     3. Layout (grid principal: sidebar + topbar + content)
+     4. Sidebar (retrátil, menus e dropdowns)
+     5. Topbar (fixa: busca, notificações, mensagens, usuário)
+     6. Componentes (cards, KPIs, tabelas, badges, gráficos)
+     7. Footer adaptativo
+     8. Animações e utilitários
+     9. Responsividade (breakpoints)
+   ========================================================================== */
+
+/* ============================================================================
+   1. DESIGN TOKENS — CSS VARIABLES
+   Tema claro (padrão). O tema escuro sobrescreve via [data-theme="dark"].
+   ========================================================================== */
+:root {
+  /* Paleta de marca */
+  --sge-primary: #4f46e5; /* Indigo principal */
+  --sge-primary-rgb: 79, 70, 229;
+  --sge-primary-hover: #4338ca;
+  --sge-secondary: #64748b;
+  --sge-success: #10b981;
+  --sge-info: #0ea5e9;
+  --sge-warning: #f59e0b;
+  --sge-danger: #ef4444;
+
+  /* Superfícies e fundos */
+  --sge-body-bg: #f4f6fb;
+  --sge-surface: #ffffff;
+  --sge-surface-2: #f8fafc;
+  --sge-sidebar-bg: #ffffff;
+  --sge-topbar-bg: rgba(255, 255, 255, 0.85);
+
+  /* Texto */
+  --sge-text: #1e293b;
+  --sge-text-muted: #64748b;
+  --sge-text-soft: #94a3b8;
+  --sge-heading: #0f172a;
+
+  /* Bordas e linhas */
+  --sge-border: #e7eaf3;
+  --sge-border-soft: #eef1f8;
+
+  /* Sombras */
+  --sge-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --sge-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --sge-shadow-lg: 0 10px 40px rgba(15, 23, 42, 0.1);
+
+  /* Métricas de layout */
+  --sge-sidebar-width: 270px;
+  --sge-sidebar-collapsed: 84px;
+  --sge-topbar-height: 70px;
+  --sge-radius: 14px;
+  --sge-radius-sm: 10px;
+  --sge-transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Hover / estados sutis */
+  --sge-hover-bg: #f1f5f9;
+}
+
+/* Tema escuro — sobrescreve os tokens */
+[data-theme="dark"] {
+  --sge-body-bg: #0b1120;
+  --sge-surface: #131a2b;
+  --sge-surface-2: #1a2236;
+  --sge-sidebar-bg: #131a2b;
+  --sge-topbar-bg: rgba(19, 26, 43, 0.85);
+
+  --sge-text: #e2e8f0;
+  --sge-text-muted: #94a3b8;
+  --sge-text-soft: #64748b;
+  --sge-heading: #f1f5f9;
+
+  --sge-border: #25304a;
+  --sge-border-soft: #1f2a40;
+
+  --sge-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --sge-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --sge-shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5);
+
+  --sge-hover-bg: #1e293b;
+}
+
+/* ============================================================================
+   2. RESET / BASE
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family:
+    "Inter",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background-color: var(--sge-body-bg);
+  color: var(--sge-text);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  /* Transição suave ao alternar de tema */
+  transition:
+    background-color var(--sge-transition),
+    color var(--sge-transition);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--sge-heading);
+  font-weight: 600;
+}
+
+a {
+  text-decoration: none;
+  color: var(--sge-primary);
+}
+
+/* Foco visível para acessibilidade (WCAG 2.1 — 2.4.7) */
+a:focus-visible,
+button:focus-visible,
+.sge-nav-link:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid rgba(var(--sge-primary-rgb), 0.45);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Scrollbar customizada */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--sge-border);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sge-text-soft);
+}
+
+/* ============================================================================
+   3. LAYOUT PRINCIPAL
+   Grid composto por sidebar (fixa à esquerda) + área de conteúdo.
+   ========================================================================== */
+.sge-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Área principal: deslocada pela largura da sidebar em desktop */
+.sge-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sge-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  transition: margin-left var(--sge-transition);
+}
+
+/* Quando a sidebar está recolhida, a margem diminui */
+body.sge-sidebar-collapsed .sge-main {
+  margin-left: var(--sge-sidebar-collapsed);
+}
+
+/* Conteúdo com respiro */
+.sge-content {
+  flex: 1;
+  padding: 1.75rem;
+  margin-top: var(--sge-topbar-height);
+}
+
+/* ============================================================================
+   4. SIDEBAR — retrátil, com menus simples e dropdowns
+   ========================================================================== */
+.sge-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sge-sidebar-width);
+  background: var(--sge-sidebar-bg);
+  border-right: 1px solid var(--sge-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 1050;
+  transition:
+    width var(--sge-transition),
+    transform var(--sge-transition);
+}
+
+body.sge-sidebar-collapsed .sge-sidebar {
+  width: var(--sge-sidebar-collapsed);
+}
+
+/* Cabeçalho / marca da sidebar */
+.sge-brand {
+  height: var(--sge-topbar-height);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.4rem;
+  border-bottom: 1px solid var(--sge-border-soft);
+  flex-shrink: 0;
+}
+
+.sge-brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--sge-primary), #7c3aed);
+  color: #fff;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(var(--sge-primary-rgb), 0.4);
+}
+
+.sge-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.sge-brand-text strong {
+  font-size: 1.15rem;
+  color: var(--sge-heading);
+  letter-spacing: -0.5px;
+}
+.sge-brand-text small {
+  font-size: 0.7rem;
+  color: var(--sge-text-muted);
+}
+
+/* Esconde textos quando recolhida (somente desktop) */
+body.sge-sidebar-collapsed .sge-brand-text,
+body.sge-sidebar-collapsed .sge-nav-text,
+body.sge-sidebar-collapsed .sge-nav-caret,
+body.sge-sidebar-collapsed .sge-nav-heading,
+body.sge-sidebar-collapsed .sge-nav-badge {
+  display: none;
+}
+
+body.sge-sidebar-collapsed .sge-brand {
+  justify-content: center;
+  padding: 0;
+}
+
+/* Navegação rolável */
+.sge-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 0.85rem 2rem;
+}
+
+/* Título de seção do menu */
+.sge-nav-heading {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--sge-text-soft);
+  font-weight: 700;
+  padding: 1.1rem 0.85rem 0.4rem;
+}
+
+.sge-nav-item {
+  list-style: none;
+}
+.sge-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Link de navegação */
+.sge-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.68rem 0.85rem;
+  /* margin: 0.15rem 0; */
+  margin-top: 0.15rem;
+  margin-right: 0;
+  margin-bottom: 0.15rem;
+  margin-left: 0;
+
+  border-radius: var(--sge-radius-sm);
+  color: var(--sge-text-muted);
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  transition:
+    background var(--sge-transition),
+    color var(--sge-transition);
+  white-space: nowrap;
+}
+
+.sge-nav-link:hover {
+  background: var(--sge-hover-bg);
+  color: var(--sge-text);
+}
+
+.sge-nav-link i {
+  font-size: 1.15rem;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sge-nav-text {
+  flex: 1;
+}
+
+/* Estado ativo */
+.sge-nav-link.active {
+  background: linear-gradient(135deg, var(--sge-primary), #6d5cf0);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(var(--sge-primary-rgb), 0.35);
+}
+.sge-nav-link.active i {
+  color: #fff;
+}
+
+/* Badge no item de menu */
+.sge-nav-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 20px;
+  background: var(--sge-danger);
+  color: #fff;
+}
+
+/* Caret do dropdown */
+.sge-nav-caret {
+  margin-left: auto;
+  font-size: 0.85rem;
+  transition: transform var(--sge-transition);
+}
+.sge-nav-item.open > .sge-nav-link .sge-nav-caret {
+  transform: rotate(90deg);
+}
+
+/* Submenu (dropdown) — animado via max-height */
+.sge-submenu {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height var(--sge-transition);
+  padding-left: 1.1rem;
+}
+.sge-nav-item.open > .sge-submenu {
+  max-height: 500px;
+}
+
+.sge-submenu .sge-nav-link {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.86rem;
+  gap: 0.65rem;
+}
+
+/* Ícones dos itens de submenu */
+.sge-submenu .sge-nav-link i {
+  font-size: 0.98rem;
+  width: 18px;
+  text-align: center;
+  color: var(--sge-text-soft);
+  transition: color var(--sge-transition);
+  flex-shrink: 0;
+}
+
+.sge-submenu .sge-nav-link:hover i {
+  color: var(--sge-text-muted);
+}
+.sge-submenu .sge-nav-link.active i {
+  color: var(--sge-primary);
+}
+
+.sge-submenu .sge-nav-link.active {
+  background: rgba(var(--sge-primary-rgb), 0.07);
+  color: var(--sge-primary);
+  box-shadow: none;
+}
+
+/* Tooltip ao passar o mouse na sidebar recolhida */
+body.sge-sidebar-collapsed .sge-nav-link {
+  justify-content: center;
+}
+body.sge-sidebar-collapsed .sge-submenu {
+  display: none;
+}
+
+.menu-dropdown-sidebar ul a {
+  margin-left: 2.1rem;
+}
+
+/* ============================================================================
+   5. TOPBAR — fixa, com busca, notificações, mensagens e usuário
+   ========================================================================== */
+.sge-topbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: var(--sge-sidebar-width);
+  height: var(--sge-topbar-height);
+  background: var(--sge-topbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--sge-border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.5rem;
+  z-index: 1040;
+  transition: left var(--sge-transition);
+}
+
+body.sge-sidebar-collapsed .sge-topbar {
+  left: var(--sge-sidebar-collapsed);
+}
+
+/* Botão hamburguer (toggle sidebar) */
+.sge-icon-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--sge-text-muted);
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  position: relative;
+  transition:
+    background var(--sge-transition),
+    color var(--sge-transition);
+}
+.sge-icon-btn:hover {
+  background: var(--sge-hover-bg);
+  color: var(--sge-text);
+}
+
+/* Campo de busca */
+.sge-search {
+  flex: 1;
+  max-width: 420px;
+  position: relative;
+}
+.sge-search i {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sge-text-soft);
+}
+.sge-search input {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--sge-border);
+  background: var(--sge-surface-2);
+  border-radius: 12px;
+  padding: 0 1rem 0 2.7rem;
+  color: var(--sge-text);
+  font-size: 0.88rem;
+  transition:
+    border-color var(--sge-transition),
+    box-shadow var(--sge-transition);
+}
+.sge-search input::placeholder {
+  color: var(--sge-text-soft);
+}
+.sge-search input:focus {
+  outline: none;
+  border-color: var(--sge-primary);
+  box-shadow: 0 0 0 3px rgba(var(--sge-primary-rgb), 0.15);
+}
+
+/* Grupo de ações à direita */
+.sge-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+/* Indicador (badge) nos ícones */
+.sge-icon-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  border-radius: 20px;
+  background: var(--sge-danger);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--sge-surface);
+}
+
+/* Menu suspenso (Bootstrap dropdown) — visual customizado */
+.dropdown-menu {
+  border: 1px solid var(--sge-border);
+  border-radius: var(--sge-radius);
+  box-shadow: var(--sge-shadow-lg);
+  background: var(--sge-surface);
+  color: var(--sge-text);
+  padding: 0.5rem;
+}
+.dropdown-item {
+  color: var(--sge-text);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+}
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background: var(--sge-hover-bg);
+  color: var(--sge-text);
+}
+.dropdown-divider {
+  border-color: var(--sge-border-soft);
+}
+.dropdown-header {
+  color: var(--sge-text-muted);
+}
+
+/* Cabeçalho dos dropdowns de notificação/mensagem */
+.sge-dropdown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  color: var(--sge-heading);
+}
+
+/* Item de notificação/mensagem */
+.sge-notif {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  transition: background var(--sge-transition);
+}
+.sge-notif:hover {
+  background: var(--sge-hover-bg);
+}
+.sge-notif-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.sge-notif-body {
+  min-width: 0;
+}
+.sge-notif-body p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--sge-text);
+  font-weight: 500;
+}
+.sge-notif-body small {
+  color: var(--sge-text-soft);
+  font-size: 0.74rem;
+}
+a.sge-notif {
+  color: inherit;
+  text-decoration: none;
+}
+.sge-notif-nao-lida .sge-notif-body p {
+  font-weight: 700;
+}
+.sge-notif-lista-vazia {
+  justify-content: center;
+  padding: 1.25rem 0.75rem;
+}
+
+/* Avatar do usuário */
+.sge-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--sge-border);
+}
+.sge-user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  transition: background var(--sge-transition);
+}
+.sge-user-trigger:hover {
+  background: var(--sge-hover-bg);
+}
+.sge-user-meta {
+  text-align: left;
+  line-height: 1.1;
+}
+.sge-user-meta strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--sge-heading);
+}
+.sge-user-meta small {
+  font-size: 0.72rem;
+  color: var(--sge-text-muted);
+}
+
+/* ============================================================================
+   6. COMPONENTES — cards, KPIs, tabelas, badges
+   ========================================================================== */
+.sge-card {
+  background: var(--sge-surface);
+  border: 1px solid var(--sge-border);
+  border-radius: var(--sge-radius);
+  box-shadow: var(--sge-shadow-sm);
+  transition:
+    transform var(--sge-transition),
+    box-shadow var(--sge-transition),
+    border-color var(--sge-transition);
+}
+.sge-card:hover {
+  box-shadow: var(--sge-shadow);
+}
+
+.sge-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--sge-border-soft);
+}
+.sge-card-head h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+.sge-card-body {
+  padding: 1.25rem;
+}
+
+/* Cartão de KPI */
+.sge-kpi {
+  position: relative;
+  overflow: hidden;
+  padding: 1.4rem;
+}
+.sge-kpi:hover {
+  transform: translateY(-4px);
+}
+.sge-kpi-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+.sge-kpi-value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--sge-heading);
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.sge-kpi-label {
+  color: var(--sge-text-muted);
+  font-size: 0.85rem;
+  margin-top: 0.35rem;
+}
+.sge-kpi-trend {
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-top: 0.6rem;
+}
+.sge-trend-up {
+  color: var(--sge-success);
+}
+.sge-trend-down {
+  color: var(--sge-danger);
+}
+
+/* Variações de cor para ícones (utilitários soft) */
+.sge-soft-primary {
+  background: rgba(var(--sge-primary-rgb), 0.12);
+  color: var(--sge-primary);
+}
+.sge-soft-success {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--sge-success);
+}
+.sge-soft-info {
+  background: rgba(14, 165, 233, 0.14);
+  color: var(--sge-info);
+}
+.sge-soft-warning {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--sge-warning);
+}
+.sge-soft-danger {
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--sge-danger);
+}
+.sge-soft-secondary {
+  background: rgba(100, 116, 139, 0.14);
+  color: var(--sge-text-muted);
+}
+
+/* Tabela */
+.sge-table {
+  width: 100%;
+  margin: 0;
+  color: var(--sge-text);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.sge-table thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sge-text-soft);
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--sge-border);
+  white-space: nowrap;
+}
+.sge-table tbody td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--sge-border-soft);
+  vertical-align: middle;
+  font-size: 0.87rem;
+}
+.sge-table tbody tr {
+  transition: background var(--sge-transition);
+}
+.sge-table tbody tr:hover {
+  background: var(--sge-surface-2);
+}
+.sge-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Badge de status */
+.sge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  border-radius: 20px;
+}
+.sge-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Mini avatar em tabelas */
+.sge-mini-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+/* Barra de progresso custom */
+.sge-progress {
+  height: 7px;
+  border-radius: 20px;
+  background: var(--sge-border-soft);
+  overflow: hidden;
+}
+.sge-progress-bar {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--sge-primary), #7c3aed);
+  width: 0;
+  transition: width 1s ease;
+}
+
+/* Container de gráfico com altura controlada */
+.sge-chart-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* ============================================================================
+   7. FOOTER ADAPTATIVO
+   ========================================================================== */
+.sge-footer {
+  border-top: 1px solid var(--sge-border);
+  background: var(--sge-surface);
+  padding: 1.1rem 1.75rem;
+  color: var(--sge-text-muted);
+  font-size: 0.83rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.sge-footer a {
+  color: var(--sge-text-muted);
+}
+.sge-footer a:hover {
+  color: var(--sge-primary);
+}
+
+/* ============================================================================
+   8. ANIMAÇÕES & EFEITOS PREMIUM — SGE FX PACK
+   ========================================================================== */
+
+/* --- Keyframes --- */
+@keyframes sge-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes sge-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes sge-shimmer {
+  0% {
+    transform: translateX(-150%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+@keyframes sge-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes sge-pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--sge-primary-rgb), 0.18);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(var(--sge-primary-rgb), 0);
+  }
+}
+@keyframes sge-ripple-anim {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+@keyframes sge-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes sge-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes sge-progress-shine {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+/* Animações de entrada */
+.sge-animate {
+  animation: sge-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sge-delay-1 {
+  animation-delay: 0.05s;
+}
+.sge-delay-2 {
+  animation-delay: 0.12s;
+}
+.sge-delay-3 {
+  animation-delay: 0.19s;
+}
+.sge-delay-4 {
+  animation-delay: 0.26s;
+}
+.sge-delay-5 {
+  animation-delay: 0.33s;
+}
+.sge-delay-6 {
+  animation-delay: 0.4s;
+}
+
+/* Reveal on scroll */
+.sge-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sge-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Cards com efeito de brilho (sheen) e lift --- */
+.sge-card {
+  position: relative;
+  overflow: hidden;
+}
+.sge-card::after {
+  /* sheen sutil que passa no hover */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 45%,
+    transparent 70%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.7s ease;
+  pointer-events: none;
+}
+.sge-card:hover::after {
+  left: 140%;
+}
+[data-theme="dark"] .sge-card::after {
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.055) 45%,
+    transparent 70%
+  );
+}
+
+/* --- KPI: tilt + ícone flutuante --- */
+.sge-kpi {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.sge-kpi:hover .sge-kpi-icon {
+  animation: sge-float 1.8s ease-in-out infinite;
+}
+.sge-kpi:hover .sge-kpi-value {
+  color: var(--sge-primary);
+  transition: color 0.25s;
+}
+.sge-kpi .sge-kpi-icon {
+  transition: transform 0.35s ease;
+}
+
+/* --- Sidebar links: indicador deslizante --- */
+.sge-nav-link {
+  position: relative;
+  overflow: hidden;
+}
+.sge-nav-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  background: var(--sge-primary);
+  border-radius: 0 3px 3px 0;
+  transform: translateY(-50%);
+  transition: height 0.22s ease;
+}
+.sge-nav-link:hover::before,
+.sge-nav-link.active::before {
+  height: 62%;
+}
+
+.sge-nav-link i {
+  transition: transform 0.22s ease;
+}
+.sge-nav-link:hover i {
+  transform: translateX(2px);
+}
+.sge-nav-item.open > .sge-nav-link i.bi-chevron-right {
+  transform: rotate(90deg);
+}
+
+/* Submenu items deslizam ao abrir */
+.sge-nav-item.open .sge-submenu .sge-nav-link {
+  animation: sge-fade-up 0.28s ease both;
+}
+.sge-nav-item.open .sge-submenu li:nth-child(1) .sge-nav-link {
+  animation-delay: 0.03s;
+}
+.sge-nav-item.open .sge-submenu li:nth-child(2) .sge-nav-link {
+  animation-delay: 0.07s;
+}
+.sge-nav-item.open .sge-submenu li:nth-child(3) .sge-nav-link {
+  animation-delay: 0.11s;
+}
+
+/* --- Topbar glass + ações --- */
+.sge-topbar {
+  box-shadow:
+    0 1px 0 rgba(15, 23, 42, 0.04),
+    0 8px 24px rgba(15, 23, 42, 0.035);
+}
+[data-theme="dark"] .sge-topbar {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Botões com ripple */
+.sge-ripple,
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+.sge-ripple-ink {
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  animation: sge-ripple-anim 0.55s ease-out;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+/* Ícones da topbar: micro-bounce */
+.sge-icon-btn i {
+  transition: transform 0.2s ease;
+  display: inline-block;
+}
+.sge-icon-btn:hover i {
+  transform: translateY(-1px) scale(1.06);
+}
+.sge-icon-btn:active i {
+  transform: scale(0.93);
+}
+
+/* Badges pulsando suavemente */
+.sge-icon-badge {
+  animation: sge-pulse-glow 2.6s ease-in-out infinite;
+}
+
+/* Busca: glow no focus */
+.sge-search input:focus {
+  transform: translateY(-1px);
+}
+
+/* --- Tabela: linhas com stagger --- */
+.sge-table tbody tr {
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+.sge-table tbody tr:hover {
+  transform: translateX(3px);
+  background: var(--sge-surface-2);
+}
+
+/* --- Progress bars com brilho correndo --- */
+.sge-progress-bar {
+  position: relative;
+  overflow: hidden;
+}
+.sge-progress-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  background-size: 200px 100%;
+  animation: sge-progress-shine 1.8s linear infinite;
+}
+
+/* --- Badge status: dot pulsante --- */
+.sge-badge::before {
+  animation: sge-pulse-glow 2s ease-in-out infinite;
+}
+
+/* --- Brand logo: leve float --- */
+.sge-brand-logo {
+  animation: sge-float 4.5s ease-in-out infinite;
+}
+
+/* --- Dropdowns: scale-in --- */
+.dropdown-menu.show {
+  animation: sge-scale-in 0.18s ease both;
+  transform-origin: top right;
+}
+
+/* --- Botões primários: glow --- */
+.btn-primary {
+  box-shadow: 0 8px 20px rgba(var(--sge-primary-rgb), 0.28);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(var(--sge-primary-rgb), 0.34);
+  filter: brightness(1.03);
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Botões outline leves */
+.btn-light {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.btn-light:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sge-shadow);
+}
+
+/* --- Mini avatares: hover scale --- */
+.sge-mini-avatar {
+  transition: transform 0.2s ease;
+}
+tr:hover .sge-mini-avatar {
+  transform: scale(1.06);
+}
+
+/* --- Toasts --- */
+.sge-toasts {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+.sge-toast {
+  pointer-events: auto;
+  background: var(--sge-surface);
+  color: var(--sge-text);
+  border: 1px solid var(--sge-border);
+  border-radius: 12px;
+  box-shadow: var(--sge-shadow-lg);
+  padding: 0.75rem 0.95rem;
+  min-width: 260px;
+  max-width: 350px;
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  animation: sge-slide-in-right 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sge-toast i {
+  font-size: 1.15rem;
+}
+
+/* --- Cursor glow sutil (desktop) --- */
+.sge-cursor-glow {
+  position: fixed;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--sge-primary-rgb), 0.065),
+    transparent 65%
+  );
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+body:hover .sge-cursor-glow {
+  opacity: 1;
+}
+@media (max-width: 991.98px) {
+  .sge-cursor-glow {
+    display: none;
+  }
+}
+
+/* --- Page transition overlay --- */
+.sge-page-transition {
+  position: fixed;
+  inset: 0;
+  background: var(--sge-body-bg);
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+.sge-page-transition.is-active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* --- Tema toggle: rotação --- */
+.sge-theme-toggle i {
+  transition:
+    transform 0.35s ease,
+    opacity 0.25s ease;
+}
+.sge-theme-toggle:hover i {
+  transform: rotate(18deg) scale(1.08);
+}
+
+/* Overlay para sidebar em mobile */
+.sge-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.5);
+  backdrop-filter: blur(2px);
+  z-index: 1045;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--sge-transition),
+    backdrop-filter var(--sge-transition);
+}
+.sge-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Classe utilitária somente para leitores de tela (acessibilidade) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Botão de tema (sol/lua) */
+.sge-theme-toggle i.bi-moon-stars-fill {
+  display: inline;
+}
+.sge-theme-toggle i.bi-sun-fill {
+  display: none;
+}
+[data-theme="dark"] .sge-theme-toggle i.bi-moon-stars-fill {
+  display: none;
+}
+[data-theme="dark"] .sge-theme-toggle i.bi-sun-fill {
+  display: inline;
+}
+
+/* --- Respeita usuários que preferem menos movimento (WCAG 2.3.3) --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .sge-card::after,
+  .sge-progress-bar::after,
+  .sge-cursor-glow {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   9. RESPONSIVIDADE (mobile-first)
+   Em telas pequenas a sidebar vira "off-canvas" (desliza por cima).
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  .sge-main {
+    margin-left: 0 !important;
+  }
+  .sge-topbar {
+    left: 0 !important;
+    padding: 0 1rem;
+  }
+
+  /* Sidebar fora da tela por padrão; entra com .show */
+  .sge-sidebar {
+    transform: translateX(-100%);
+    width: var(--sge-sidebar-width) !important;
+  }
+  .sge-sidebar.show {
+    transform: translateX(0);
+    box-shadow: var(--sge-shadow-lg);
+  }
+
+  /* No mobile nunca aplicamos o modo "collapsed" (sempre largura cheia) */
+  body.sge-sidebar-collapsed .sge-brand-text,
+  body.sge-sidebar-collapsed .sge-nav-text,
+  body.sge-sidebar-collapsed .sge-nav-caret,
+  body.sge-sidebar-collapsed .sge-nav-heading,
+  body.sge-sidebar-collapsed .sge-nav-badge {
+    display: revert;
+  }
+  body.sge-sidebar-collapsed .sge-nav-link {
+    justify-content: flex-start;
+  }
+  body.sge-sidebar-collapsed .sge-submenu {
+    display: block;
+  }
+  body.sge-sidebar-collapsed .sge-brand {
+    justify-content: flex-start;
+    padding: 0 1.4rem;
+  }
+
+  .sge-content {
+    padding: 1.1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .sge-search {
+    display: none;
+  } /* busca colapsa em botão no mobile */
+  .sge-user-meta {
+    display: none;
+  }
+  .sge-kpi-value {
+    font-size: 1.55rem;
+  }
+  .sge-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* ============================================================================
+   COMPATIBILIDADE — views existentes do painel (CRUD) 
+   Mantém o visual consistente (claro/escuro) para páginas que usam classes
+   Bootstrap padrão (.card, .table, .form-control, .badge, .modal, etc.).
+   ========================================================================== */
+
+/* Wrapper de conteúdo das views existentes (já dentro do .sge-content) */
+.content-wrapper {
+  padding: 0;
+}
+
+/* Tabelas padrão Bootstrap nas views existentes */
+[data-theme="dark"] .table {
+  --bs-table-bg: transparent;
+  color: var(--sge-text);
+}
+[data-theme="dark"] .table > :not(caption) > * > * {
+  background-color: var(--sge-surface);
+  color: var(--sge-text);
+  border-bottom-color: var(--sge-border-soft);
+}
+[data-theme="dark"] .table-hover > tbody > tr:hover > * {
+  background-color: var(--sge-hover-bg);
+}
+
+/* Cards padrão Bootstrap */
+[data-theme="dark"] .card {
+  background-color: var(--sge-surface);
+  border-color: var(--sge-border);
+}
+[data-theme="dark"] .card-header,
+[data-theme="dark"] .card-footer {
+  background-color: var(--sge-surface-2);
+  border-color: var(--sge-border-soft);
+}
+
+/* Formulários */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+  background-color: var(--sge-surface-2);
+  border-color: var(--sge-border);
+  color: var(--sge-text);
+}
+[data-theme="dark"] .form-control::placeholder {
+  color: var(--sge-text-soft);
+}
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
+  background-color: var(--sge-surface-2);
+  color: var(--sge-text);
+}
+
+/* Modais e dropdowns */
+[data-theme="dark"] .modal-content {
+  background-color: var(--sge-surface);
+  border-color: var(--sge-border);
+}
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+  border-color: var(--sge-border-soft);
+}
+[data-theme="dark"] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Badges texto */
+[data-theme="dark"] .badge.text-bg-light {
+  background-color: var(--sge-surface-2) !important;
+  color: var(--sge-text) !important;
+}
+
+/* Texto auxiliar */
+[data-theme="dark"] .text-muted {
+  color: var(--sge-text-muted) !important;
+}
+[data-theme="dark"] .text-secondary {
+  color: var(--sge-text-muted) !important;
+}
+
+/* Alertas do flash() */
+[data-theme="dark"] .alert:not([class*="alert-"]) {
+  background-color: var(--sge-surface-2);
+  border-color: var(--sge-border);
+  color: var(--sge-text);
+}
+
+/* Paginação / DataTables */
+[data-theme="dark"] .page-link {
+  background-color: var(--sge-surface);
+  border-color: var(--sge-border);
+  color: var(--sge-text);
+}
+[data-theme="dark"] .page-item.active .page-link {
+  background-color: var(--sge-primary);
+  border-color: var(--sge-primary);
+}
+
+/* Datatables Bootstrap 5 — fundo compatível com o tema */
+[data-theme="dark"] table.dataTable tbody tr {
+  background-color: var(--sge-surface);
+  color: var(--sge-text);
+}
+[data-theme="dark"] table.dataTable tbody tr:hover {
+  background-color: var(--sge-hover-bg);
+}
+[data-theme="dark"] table.dataTable thead th {
+  background-color: var(--sge-surface-2);
+}
+
+/* Fundo claro usado como placeholder de imagem nas listagens */
+[data-theme="dark"] .bg-light {
+  background-color: var(--sge-surface-2) !important;
+}
+[data-theme="dark"] .bg-light.text-dark {
+  color: var(--sge-text) !important;
+}
+
+/* Títulos de página das views existentes */
+[data-theme="dark"] .info-title-card {
+  color: var(--sge-heading);
+}
+
+/* Status badge das views de listagem */
+.badge-status {
+  display: inline-block;
+  padding: 0.28rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* Conteúdo de páginas exibido na prévia do painel */
+.pagina-conteudo {
+  line-height: 1.7;
+}
+
+.pagina-conteudo > *:last-child {
+  margin-bottom: 0;
+}
+
+.pagina-conteudo img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.375rem;
+}
+
+/* Campo de cor das configurações */
+.form-control-color {
+  max-width: 60px;
+  padding: 0.2rem;
+}
+
+/* Definie tamanho dos avatares do usuário no menu suspenso da topbar (notificações/mensagens) */
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--sge-border);
+}
+
+.avatar-md {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--sge-border);
+  flex-shrink: 0;
+}
+
+.avatar-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--sge-border);
+  flex-shrink: 0;
+}
+
+.avatar-xl {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--sge-border);
+  flex-shrink: 0;
+}
+
+.avatar-xxl {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--sge-border);
+  flex-shrink: 0;
+}
+
+
+.text-xs{
+  font-size: 0.75rem;
+}
+
+.text-xxs{
+  font-size: 0.625rem;
+}
+
+.text-xxxs{
+  font-size: 0.5rem;
+}

@@ -1,0 +1,77 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-lg-8 mx-auto">
+        <div class="card-header mt-3 bg-transparent border-0 d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-1">Detalhes da Notificação</h3>
+                <p class="text-muted small mb-0">Informações da notificação #{{ notificacao.id }}</p>
+            </div>
+            <span class="badge text-bg-{{ notificacao.tipo == 'danger' ? 'danger' : (notificacao.tipo == 'warning' ? 'warning' : (notificacao.tipo == 'success' ? 'success' : (notificacao.tipo == 'info' ? 'info' : 'primary'))) }}">
+                {{ notificacao.tipo|capitalize }}
+            </span>
+        </div>
+
+        <div class="card-body">
+            {{ flash() }}
+            <div class="mb-4">
+                <label class="form-label fw-semibold text-muted small mb-1">Título</label>
+                <p class="fs-5 fw-bold mb-0">{{ notificacao.titulo }}</p>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold text-muted small mb-1">Mensagem</label>
+                <div class="border rounded p-3 bg-light">{{ notificacao.mensagem }}</div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold text-muted small mb-1">Destinatário</label>
+                    <p class="mb-0">{{ notificacao.usuario_id ? 'Usuário #' ~ notificacao.usuario_id : 'Todos os administradores' }}</p>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold text-muted small mb-1">Status</label>
+                    <p class="mb-0">
+                        <span class="badge {{ notificacao.lido ? 'text-bg-secondary' : 'text-bg-warning' }}">
+                            {{ notificacao.lido ? 'Lida' : 'Não lida' }}
+                        </span>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold text-muted small mb-1">Criada em</label>
+                    <p class="mb-0">{{ formatarDataPtBr(notificacao.cadastrado_em) }}</p>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold text-muted small mb-1">Ícone</label>
+                    <p class="mb-0"><code>{{ notificacao.icone }}</code></p>
+                </div>
+                {% if notificacao.url %}
+                <div class="col-12">
+                    <label class="form-label fw-semibold text-muted small mb-1">URL de destino</label>
+                    <p class="mb-0">
+                        <a href="{{ notificacao.url starts with 'http' ? notificacao.url : url(notificacao.url) }}" target="_blank"
+                            rel="noopener" class="text-decoration-none">
+                            {{ notificacao.url }} <i class="fas fa-arrow-up-right-from-square ms-1"></i>
+                        </a>
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card-footer bg-transparent border-0">
+            <div class="d-flex justify-content-between pb-3">
+                <a href="{{ url('/admin/notificacoes') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar
+                </a>
+                {% if temPermissao('notificacoes_editar') %}
+                <a href="{{ url('/admin/notificacao/editar/'~notificacao.id) }}" class="btn btn-warning">
+                    <i class="fas fa-edit me-2"></i>Editar notificação
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

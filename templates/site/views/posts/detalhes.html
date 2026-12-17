@@ -1,0 +1,63 @@
+{% extends 'base.html' %} {% block conteudo %}
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-8">
+
+      <article class="card border-0 shadow-sm rounded-3 p-4 p-md-5 bg-white">
+
+        <nav aria-label="breadcrumb">
+          <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2 text-uppercase fw-semibold"
+            style="font-size: 0.75rem;">
+            {{ post.categoria_nome }}
+          </span>
+        </nav>
+
+        <h1 class="display-6 fw-bold mb-4 text-dark">
+          {{ post.titulo }}
+        </h1>
+
+        <div
+          class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-4 mb-4 border-bottom opacity-75">
+          <div class="d-flex align-items-center gap-3">
+            <img src="{{ post.autor_avatar ? url(post.autor_avatar) : url('uploads/avatares/no-avatar.png') }}"
+              alt="Foto de {{ post.autor_nome }}" class="rounded-circle" style="width: 48px; height: 48px; object-fit: cover;">
+            <div>
+              <h6 class="mb-0 fw-semibold text-dark">{{ post.autor_nome }}</h6>
+              <small class="text-muted fst-italic">Publicado em {{ post.publicado_em|date("d")}}, de {{
+                post.publicado_em|date("M")}} de {{ post.publicado_em|date("Y")}}</small>
+            </div>
+          </div>
+          <div class="d-flex gap-3 text-muted small">
+            <span class="d-flex align-items-center gap-1">
+              <i class="bi bi-clock me-1 text-info"></i>{{ calcularTempoLeitura(post.conteudo, 100) }} min
+            </span> |
+            <span class="d-flex align-items-center gap-1">
+              <i class="bi bi-eye me-1 text-info"></i>{{ post.visualizacoes }} visualizações
+            </span>
+          </div>
+        </div>
+
+        <div class="rounded-3 overflow-hidden mb-4 shadow-sm">
+          <img src="{{ post.imagem_destacada ? url(post.imagem_destacada) : url('uploads/posts/sem-imagem.png') }}"
+            class="img-fluid w-100" alt="Capa de {{ post.titulo }}" style="max-height: 450px; object-fit: cover;">
+        </div>
+
+        <div class="post-content fs-5 mt-4">
+          <p class="lead text-muted mb-4">
+            {{ post.conteudo|raw }}
+        </div>
+
+        <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-4">
+          <a href="{{ url('/posts') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Voltar para posts...
+          </a>
+        </div>
+
+
+      </article>
+
+    </div>
+    <div class="col-lg-4">{% include ('_fragmentos/aside.html') %}</div>
+  </div>
+</div>
+{% endblock %}

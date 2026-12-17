@@ -1,0 +1,194 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+
+<!-- Dados reais para os gráficos (ChartManager lê de window.BLOG_DASHBOARD) -->
+<script>
+    window.BLOG_DASHBOARD = {
+        postsPorMes: {
+            labels: {{ estatisticas.postsPorMes.labels|json_encode|raw }},
+            publicados: {{ estatisticas.postsPorMes.publicados|json_encode|raw }}
+        },
+        postsPorCategoria: {
+            labels: {{ estatisticas.postsPorCategoria.labels|json_encode|raw }},
+            valores: {{ estatisticas.postsPorCategoria.valores|json_encode|raw }}
+        },
+        postsPorStatus: {
+            labels: {{ estatisticas.postsPorStatus.labels|json_encode|raw }},
+            valores: {{ estatisticas.postsPorStatus.valores|json_encode|raw }}
+        }
+    };
+</script>
+
+<!-- Cabeçalho da página -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 sge-animate">
+    <div>
+        <h1 class="h4 mb-1">{{ saudacao() }}, {{ usuario().nome }}! 👋</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+            </ol>
+        </nav>
+    </div>
+
+    {% if temPermissao('posts_cadastrar') %}
+    <div class="d-flex gap-2">
+        
+        <a href="{{ url('/admin/post/cadastrar') }}" class="btn btn-primary d-flex align-items-center gap-2">
+            <i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline">Novo Post</span>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{{ flash() }}
+
+<!-- ===== KPIs ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="sge-card sge-kpi sge-animate sge-delay-1 h-100">
+            <div class="sge-kpi-icon sge-soft-primary"><i class="bi bi-journal-bookmark-fill"></i></div>
+            <div class="sge-kpi-value" data-count="{{ estatisticas.totalPosts }}">0</div>
+            <div class="sge-kpi-label">Total de Posts</div>
+            <div class="sge-kpi-trend sge-trend-up"><i class="bi bi-arrow-up-short"></i> {{ estatisticas.postsPublicados }} publicados</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="sge-card sge-kpi sge-animate sge-delay-2 h-100">
+            <div class="sge-kpi-icon sge-soft-success"><i class="bi bi-folder-fill"></i></div>
+            <div class="sge-kpi-value" data-count="{{ estatisticas.totalCategorias }}">0</div>
+            <div class="sge-kpi-label">Categorias</div>
+            <div class="sge-kpi-trend sge-trend-up"><i class="bi bi-arrow-up-short"></i> organizadas</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="sge-card sge-kpi sge-animate sge-delay-3 h-100">
+            <div class="sge-kpi-icon sge-soft-warning"><i class="bi bi-hash"></i></div>
+            <div class="sge-kpi-value" data-count="{{ estatisticas.totalTags }}">0</div>
+            <div class="sge-kpi-label">Tags</div>
+            <div class="sge-kpi-trend sge-trend-up"><i class="bi bi-arrow-up-short"></i> no catálogo</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="sge-card sge-kpi sge-animate sge-delay-4 h-100">
+            <div class="sge-kpi-icon sge-soft-info"><i class="bi bi-people-fill"></i></div>
+            <div class="sge-kpi-value" data-count="{{ estatisticas.totalUsuarios }}">0</div>
+            <div class="sge-kpi-label">Usuários</div>
+            <div class="sge-kpi-trend sge-trend-up"><i class="bi bi-eye"></i> {{ estatisticas.visualizacoes }} views</div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Gráficos: linha + doughnut ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-xl-8">
+        <div class="sge-card sge-animate h-100">
+            <div class="sge-card-head">
+                <h3>Publicações por Mês</h3>
+            </div>
+            <div class="sge-card-body">
+                <div class="sge-chart-wrap" style="height: 320px;">
+                    <canvas id="chartEnrollment"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-4">
+        <div class="sge-card sge-animate h-100">
+            <div class="sge-card-head"><h3>Posts por Status</h3></div>
+            <div class="sge-card-body">
+                <div class="sge-chart-wrap" style="height: 320px;">
+                    <canvas id="chartAttendance"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Gráfico de barras + Resumo ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-xl-7">
+        <div class="sge-card sge-animate h-100">
+            <div class="sge-card-head"><h3>Posts por Categoria</h3><span class="sge-badge sge-soft-primary">{{ estatisticas.postsPorCategoria.labels|length }} categorias</span></div>
+            <div class="sge-card-body">
+                <div class="sge-chart-wrap" style="height: 300px;">
+                    <canvas id="chartPerformance"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-5">
+        <div class="sge-card sge-animate h-100">
+            <div class="sge-card-head"><h3>Resumo do Blog</h3></div>
+            <div class="sge-card-body">
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-1"><span class="small fw-semibold">Posts Publicados</span><span class="small" style="color: var(--sge-text-muted);">{{ estatisticas.postsPublicados }} de {{ estatisticas.totalPosts }}</span></div>
+                    <div class="sge-progress"><div class="sge-progress-bar" data-value="{{ estatisticas.totalPosts ? (estatisticas.postsPublicados / estatisticas.totalPosts * 100) : 0 }}"></div></div>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-1"><span class="small fw-semibold">Categorias ativas</span><span class="small" style="color: var(--sge-text-muted);">{{ estatisticas.totalCategorias }}</span></div>
+                    <div class="sge-progress"><div class="sge-progress-bar" data-value="{{ estatisticas.totalCategorias ? 100 : 0 }}"></div></div>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-1"><span class="small fw-semibold">Tags cadastradas</span><span class="small" style="color: var(--sge-text-muted);">{{ estatisticas.totalTags }}</span></div>
+                    <div class="sge-progress"><div class="sge-progress-bar" data-value="{{ estatisticas.totalTags ? 100 : 0 }}"></div></div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between mb-1"><span class="small fw-semibold">Visualizações totais</span><span class="small" style="color: var(--sge-text-muted);">{{ estatisticas.visualizacoes }}</span></div>
+                    <div class="sge-progress"><div class="sge-progress-bar" data-value="{{ estatisticas.visualizacoes ? 100 : 0 }}"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Tabela responsiva: posts recentes ===== -->
+<div class="sge-card sge-animate mb-2">
+    <div class="sge-card-head">
+        <h3>Posts Recentes</h3>
+        <a href="{{ url('/admin/posts') }}" class="small fw-semibold">Ver todos <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="table-responsive">
+        <table class="sge-table">
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Categoria</th>
+                    <th>Autor</th>
+                    <th>Status</th>
+                    <th>Views</th>
+                    <th>Publicado em</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in postsRecentes %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="sge-mini-avatar" style="background:#4f46e5;">{{ post.titulo|slice(0, 2)|upper }}</div>
+                            <div><div class="fw-semibold">{{ resumirTexto(post.titulo, 28) }}</div></div>
+                        </div>
+                    </td>
+                    <td>{{ post.categoria_nome ?: 'Sem categoria' }}</td>
+                    <td>{{ post.usuario_nome ?: 'Desconhecido' }}</td>
+                    <td>
+                        {% if post.status_nome %}
+                        <span class="sge-badge sge-soft-success">{{ post.status_nome }}</span>
+                        {% else %}
+                        <span class="sge-badge sge-soft-warning">Sem status</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ post.visualizacoes }}</td>
+                    <td>{{ post.publicado_em ? formatarDataPtBr(post.publicado_em) : 'Nunca' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Nenhum post cadastrado ainda.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

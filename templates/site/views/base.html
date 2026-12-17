@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR" class="h-100" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {% if titulo %}
+  <title>{{ titulo }} - {{ SITE_NAME }}</title>
+  {% else %}
+  <title>Nenhum título definido - {{ SITE_NAME }}</title>
+  {% endif %}
+
+  <!-- bootstrap5 -->
+  <link rel="stylesheet" href="{{ url('templates/site/assets/libs/bootstrap5/css/bootstrap.min.css') }}" />
+
+  <!-- Bootstrap Icons 1.11.3 -->
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- css compartilhado entre backende frontend -->
+  <link rel="stylesheet" href="{{ url('templates/assets/css/compartilhado.css')}}" />
+  <!-- css do frontend -->
+  <link rel="stylesheet" href="{{ url('templates/site/assets/css/site.css')}}" />
+
+  {% block estilos %} {% endblock %}
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-white">
+  {% include '_fragmentos/topo.html' %}
+  <main class="flex-grow-1">
+    {{ flash() }}
+    {% block conteudo %} {% endblock %}
+  </main>
+  {% include '_fragmentos/rodape.html' %}
+
+  <!-- Botão Voltar ao Topo -->
+  <!-- <button type="button" class="zue-back-to-top" id="zueBackToTop" aria-label="Voltar ao topo">
+    <i class="bi bi-arrow-up-lg"></i>
+  </button> -->
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <!-- bootstrap5 -->
+  <script src="{{ url('templates/site/assets/libs/bootstrap5/js/bootstrap.bundle.min.js') }}"></script>
+
+  <!-- Toasts Bootstrap (mensagens via mensagemJS) -->
+  <script>
+    (function () {
+      var toasts = window.__toastsJS || [];
+      for (var i = 0; i < toasts.length; i++) {
+        var dados = toasts[i];
+        var container = document.querySelector('[data-bs-toast-container="' + dados.container + '"]');
+        if (!container) {
+          container = document.createElement('div');
+          container.className = dados.container;
+          container.setAttribute('data-bs-toast-container', dados.container);
+          document.body.appendChild(container);
+        }
+        var toast = document.createElement('div');
+        toast.className = 'toast border-0 ' + dados.cor + (dados.cheio ? ' w-100' : '');
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+        toast.innerHTML =
+          '<div class="toast-header ' + dados.cor + '">' +
+          '<i class="' + dados.icone + ' me-2"></i>' +
+          '<strong class="me-auto">' + dados.titulo + '</strong>' +
+          '<small>' + dados.subtitulo + '</small>' +
+          '<button type="button" class="btn-close ' + (dados.claro ? '' : 'btn-close-white') + '" data-bs-dismiss="toast" aria-label="Close"></button>' +
+          '</div>' +
+          '<div class="toast-body">' + dados.texto + '</div>';
+        container.appendChild(toast);
+        new bootstrap.Toast(toast, { delay: dados.delay }).show();
+      }
+    })();
+  </script>
+
+  <!-- font awesome -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+  <!-- js compartilhado entre backende frontend -->
+  <script src="{{ url('templates/assets/js/compartilhado.js')}}"></script>
+  <!-- js do frontend -->
+  <script src="{{ url('templates/site/assets/js/site.js')}}"></script>
+  {% block scripts %} {% endblock %}
+</body>
+
+</html>

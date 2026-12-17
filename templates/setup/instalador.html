@@ -1,0 +1,1344 @@
+{% autoescape 'html' %}
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Instalação &middot; {{ SITE_NAME }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primaria: #6366f1;
+            --primaria-hover: #4f46e5;
+            --texto-escuro: #0f172a;
+            --texto-suave: #64748b;
+            --borda: #e2e8f0;
+            --fundo-input: #f8fafc;
+            --raio: 24px;
+            --sombra: 0 10px 40px rgba(0, 0, 0, .08);
+        }
+
+        @keyframes flutuar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes pulso {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        @keyframes girar {
+            to { transform: rotate(360deg); }
+        }
+
+        body {
+            font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #090e1a 0%, #17112e 100%);
+            color: var(--texto-escuro);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---------- LAYOUT PRINCIPAL ---------- */
+        .setup-wrapper {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 24px;
+            padding: 40px 20px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* ---------- SIDEBAR ESCURA ---------- */
+        .setup-sidebar {
+            width: 340px;
+            flex-shrink: 0;
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--raio);
+            padding: 36px 32px;
+            color: #f1f5f9;
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 40px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 36px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .sidebar-desc {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .sidebar-steps {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar-step {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.95rem;
+            color: #94a3b8;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-step .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #334155;
+            display: grid;
+            place-items: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        /* Estados da Sidebar */
+        .sidebar-step.active {
+            color: var(--primaria);
+        }
+
+        .sidebar-step.active .step-num {
+            background: var(--primaria);
+            color: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .sidebar-step.completed {
+            color: #4ade80;
+        }
+
+        .sidebar-step.completed .step-num {
+            background: #22c55e;
+            color: white;
+        }
+
+        .sidebar-step.completed .step-num::before {
+            content: "\F26B";
+            /* check icon */
+            font-family: "bootstrap-icons";
+            font-size: 0.9rem;
+        }
+
+        .sidebar-step.completed .step-num span {
+            display: none;
+        }
+
+        .sidebar-footer {
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* ---------- CARD DO FORMULÁRIO ---------- */
+        .setup-card {
+            background: #fff;
+            border-radius: var(--raio);
+            box-shadow: var(--sombra);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            padding: 32px 40px 24px;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .card-header-custom h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .card-header-custom p {
+            color: var(--texto-suave);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .card-body-custom {
+            padding: 32px 40px;
+        }
+
+        /* ---------- TABS (MENU SUPERIOR) ---------- */
+        .custom-tabs {
+            border-bottom: 1px solid var(--borda);
+            margin-bottom: 32px;
+            display: flex;
+            gap: 24px;
+        }
+
+        .custom-tabs .nav-item {
+            flex: 0 0 auto;
+        }
+
+        .custom-tabs .nav-link {
+            border: none;
+            background: transparent;
+            color: var(--texto-suave);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0 0 16px 0;
+            border-bottom: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 0;
+        }
+
+        .custom-tabs .nav-link:hover {
+            color: var(--primaria);
+        }
+
+        .custom-tabs .nav-link.active {
+            color: var(--primaria);
+            border-bottom-color: var(--primaria);
+        }
+
+        .tab-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: var(--texto-suave);
+            display: grid;
+            place-items: center;
+            font-size: 0.75rem;
+        }
+
+        .custom-tabs .nav-link.active .tab-num {
+            background: var(--primaria);
+            color: #fff;
+        }
+
+        .custom-tabs .nav-link.completed-tab .tab-num {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        .custom-tabs .nav-link.completed-tab .tab-num span {
+            display: none;
+        }
+
+        .custom-tabs .nav-link.completed-tab .tab-num::before {
+            content: "\F26B";
+            font-family: "bootstrap-icons";
+            font-size: 0.8rem;
+        }
+
+        /* ---------- CAMPOS DO FORMULÁRIO ---------- */
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--primaria);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--texto-escuro);
+            margin-bottom: 8px;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: var(--fundo-input);
+            border: 1px solid var(--borda);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            color: var(--texto-escuro);
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #fff;
+            border-color: var(--primaria);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-text {
+            font-size: 0.8rem;
+            color: var(--texto-suave);
+            margin-top: 6px;
+        }
+
+        .check-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 0.85rem;
+            color: #92400e;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .check-box input {
+            margin-top: 2px;
+        }
+
+        /* ---------- FOOTER (BOTÕES) ---------- */
+        .card-footer-custom {
+            padding: 24px 40px 32px;
+            border-top: 1px solid var(--borda);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .btn-outline-custom {
+            border: 1px solid var(--borda);
+            background: #fff;
+            color: var(--texto-escuro);
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-outline-custom:hover {
+            background: #f8fafc;
+        }
+
+        .btn-primary-custom {
+            background: var(--primaria);
+            border: 1px solid var(--primaria);
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary-custom:hover {
+            background: var(--primaria-hover);
+            border-color: var(--primaria-hover);
+            color: #fff;
+        }
+
+        .btn-outline-purple {
+            border: 1px solid var(--primaria);
+            background: transparent;
+            color: var(--primaria);
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-outline-purple:hover {
+            background: var(--primaria);
+            color: #fff;
+        }
+
+        .footer-note {
+            font-size: 0.8rem;
+            color: var(--texto-suave);
+            max-width: 360px;
+            line-height: 1.5;
+            text-align: right;
+            margin: 0;
+        }
+
+        /* Ajustes Mobile */
+        @media (max-width: 992px) {
+            .setup-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .setup-sidebar {
+                width: 100%;
+                position: static;
+            }
+
+            .custom-tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 4px;
+                scrollbar-width: thin;
+            }
+
+            .card-header-custom,
+            .card-body-custom,
+            .card-footer-custom {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .footer-note {
+                text-align: left;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% if modo == 'formulario' %}
+    <div class="setup-wrapper">
+
+        <!-- SIDEBAR -->
+        <aside class="setup-sidebar">
+            <div class="brand">
+                <div class="brand-icon">MB</div>
+                <span>{{ dados.site_nome ?: 'meu-blog' }}</span>
+            </div>
+            <h2 class="sidebar-title">Vamos colocar o seu projeto no ar.</h2>
+            <p class="sidebar-desc">Em poucos passos, o assistente cria o ambiente completo: banco de dados, tabelas,
+                migrations, super administrador e configurações de e-mail.</p>
+
+            <ul class="sidebar-steps" id="sidebarSteps">
+                <li class="sidebar-step active" data-step="0">
+                    <div class="step-num"><span>1</span></div>
+                    Nome e ambiente do projeto
+                </li>
+                <li class="sidebar-step" data-step="1">
+                    <div class="step-num"><span>2</span></div>
+                    Conexão com o banco de dados
+                </li>
+                <li class="sidebar-step" data-step="2">
+                    <div class="step-num"><span>3</span></div>
+                    Conta do super administrador
+                </li>
+                <li class="sidebar-step" data-step="3">
+                    <div class="step-num"><span>4</span></div>
+                    Envio de e-mails
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                Os dados de conexão e senhas serão gravados apenas no arquivo <strong>.env</strong>, que não é
+                versionado. O assistente fica bloqueado depois da instalação.
+            </div>
+        </aside>
+
+        <!-- CARD DO FORMULÁRIO -->
+        <main class="setup-card" id="formInstalacaoApp" data-url-testar="{{ urlTestar }}">
+
+            <div class="card-header-custom">
+                <h1>Instalação do sistema</h1>
+                <p>Preencha as informações de cada etapa. Você poderá ajustar tudo depois pelo painel administrativo.
+                </p>
+            </div>
+
+            <div class="card-body-custom">
+                {% if erros.geral %}<div class="alert alert-danger">{{ erros.geral }}</div>{% endif %}
+                {% if erros.db %}<div class="alert alert-danger">{{ erros.db }}</div>{% endif %}
+                {% if contexto.banco_tem_dados %}
+                <div class="alert alert-warning">
+                    O banco informado já contém tabelas do sistema. A instalação vai substituir os dados existentes se
+                    você confirmar abaixo.
+                </div>
+                {% endif %}
+
+                <form method="post" action="{{ urlSalvar }}" id="formInstalacao" novalidate>
+                    <input type="hidden" name="token" value="{{ token }}">
+
+                    <!-- TABS -->
+                    <ul class="nav custom-tabs" id="setupTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-projeto-btn" data-bs-toggle="tab"
+                                data-bs-target="#tab-projeto" type="button" role="tab">
+                                <div class="tab-num"><span>1</span></div> Projeto e ambiente
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-banco-btn" data-bs-toggle="tab" data-bs-target="#tab-banco"
+                                type="button" role="tab">
+                                <div class="tab-num"><span>2</span></div> Banco de dados
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-admin-btn" data-bs-toggle="tab" data-bs-target="#tab-admin"
+                                type="button" role="tab">
+                                <div class="tab-num"><span>3</span></div> Super administrador
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-email-btn" data-bs-toggle="tab" data-bs-target="#tab-email"
+                                type="button" role="tab">
+                                <div class="tab-num"><span>4</span></div> E-mail
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="setupTabsContent">
+
+                        <!-- TAB 1: PROJETO -->
+                        <div class="tab-pane fade show active" id="tab-projeto" role="tabpanel">
+                            <h2 class="section-title">Projeto e ambiente</h2>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label for="site_nome" class="form-label">Nome do projeto/site</label>
+                                    <input type="text"
+                                        class="form-control {% if erros.site_nome %}is-invalid{% endif %}"
+                                        id="site_nome" name="site_nome" value="{{ dados.site_nome }}" maxlength="150"
+                                        required>
+                                    {% if erros.site_nome %}<div class="invalid-feedback">{{ erros.site_nome }}</div>{%
+                                    endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="app_env" class="form-label">Ambiente</label>
+                                    <select class="form-select {% if erros.app_env %}is-invalid{% endif %}" id="app_env"
+                                        name="app_env">
+                                        <option value="development" {% if dados.app_env=='development' %}selected{%
+                                            endif %}>Desenvolvimento</option>
+                                        <option value="testing" {% if dados.app_env=='testing' %}selected{% endif %}>
+                                            Teste</option>
+                                        <option value="production" {% if dados.app_env=='production' %}selected{% endif
+                                            %}>Produção</option>
+                                    </select>
+                                    <div class="form-text">Em produção, erros detalhados são ocultados e o HTTPS é
+                                        exigido.</div>
+                                    {% if erros.app_env %}<div class="invalid-feedback">{{ erros.app_env }}</div>{%
+                                    endif %}
+                                </div>
+                                <div class="col-12">
+                                    <label for="site_descricao" class="form-label">Descrição do site</label>
+                                    <textarea class="form-control {% if erros.site_descricao %}is-invalid{% endif %}"
+                                        id="site_descricao" name="site_descricao" maxlength="255"
+                                        rows="3">{{ dados.site_descricao }}</textarea>
+                                    {% if erros.site_descricao %}<div class="invalid-feedback">{{ erros.site_descricao
+                                        }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="url_producao" class="form-label">URL de produção</label>
+                                    <input type="url"
+                                        class="form-control {% if erros.url_producao %}is-invalid{% endif %}"
+                                        id="url_producao" name="url_producao" value="{{ dados.url_producao }}"
+                                        placeholder="https://www.seusite.com.br" required>
+                                    {% if erros.url_producao %}<div class="invalid-feedback">{{ erros.url_producao }}
+                                    </div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="url_desenvolvimento" class="form-label">URL de desenvolvimento</label>
+                                    <input type="url"
+                                        class="form-control {% if erros.url_desenvolvimento %}is-invalid{% endif %}"
+                                        id="url_desenvolvimento" name="url_desenvolvimento"
+                                        value="{{ dados.url_desenvolvimento }}" placeholder="http://localhost:3000"
+                                        required>
+                                    {% if erros.url_desenvolvimento %}<div class="invalid-feedback">{{
+                                        erros.url_desenvolvimento }}</div>{% endif %}
+                                </div>
+                                <div class="col-12">
+                                    <label for="base_path" class="form-label">Caminho base</label>
+                                    <input type="text"
+                                        class="form-control {% if erros.base_path %}is-invalid{% endif %}"
+                                        id="base_path" name="base_path" value="{{ dados.base_path }}"
+                                        placeholder="/meu-blog ou vazio">
+                                    <div class="form-text">Use <strong>/meu-blog</strong> quando o sistema estiver em
+                                        uma subpasta. Na raiz do domínio, deixe vazio.</div>
+                                    {% if erros.base_path %}<div class="invalid-feedback">{{ erros.base_path }}</div>{%
+                                    endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: BANCO -->
+                        <div class="tab-pane fade" id="tab-banco" role="tabpanel">
+                            <h2 class="section-title">Banco de dados</h2>
+                            <div class="row g-4">
+                                <div class="col-md-8">
+                                    <label for="db_host" class="form-label">Host</label>
+                                    <input type="text" class="form-control {% if erros.db_host %}is-invalid{% endif %}"
+                                        id="db_host" name="db_host" value="{{ dados.db_host }}" placeholder="127.0.0.1"
+                                        required>
+                                    {% if erros.db_host %}<div class="invalid-feedback">{{ erros.db_host }}</div>{%
+                                    endif %}
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="db_port" class="form-label">Porta</label>
+                                    <input type="number"
+                                        class="form-control {% if erros.db_port %}is-invalid{% endif %}" id="db_port"
+                                        name="db_port" value="{{ dados.db_port }}" placeholder="3306" min="1"
+                                        max="65535" required>
+                                    {% if erros.db_port %}<div class="invalid-feedback">{{ erros.db_port }}</div>{%
+                                    endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="db_name" class="form-label">Nome do banco</label>
+                                    <input type="text" class="form-control {% if erros.db_name %}is-invalid{% endif %}"
+                                        id="db_name" name="db_name" value="{{ dados.db_name }}" placeholder="app_db"
+                                        maxlength="64" required>
+                                    <div class="form-text">O banco será criado se ainda não existir.</div>
+                                    {% if erros.db_name %}<div class="invalid-feedback">{{ erros.db_name }}</div>{%
+                                    endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="db_user" class="form-label">Usuário</label>
+                                    <input type="text" class="form-control {% if erros.db_user %}is-invalid{% endif %}"
+                                        id="db_user" name="db_user" value="{{ dados.db_user }}" placeholder="root"
+                                        required>
+                                    {% if erros.db_user %}<div class="invalid-feedback">{{ erros.db_user }}</div>{%
+                                    endif %}
+                                </div>
+                                <div class="col-12">
+                                    <label for="db_pass" class="form-label">Senha</label>
+                                    <input type="password" class="form-control" id="db_pass" name="db_pass"
+                                        value="{{ dados.db_pass }}" autocomplete="new-password">
+                                    <div class="form-text">Deixe em branco se o usuário não tiver senha.</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-3 mt-4">
+                                <button type="button" class="btn btn-outline-purple" id="btnTestarBanco">Testar
+                                    conexão</button>
+                                <span class="form-text m-0">O teste usa os dados acima, antes de salvar.</span>
+                            </div>
+                            <div class="teste-resultado mt-3 d-none" id="testeBanco"></div>
+
+                            <label class="check-box mt-4">
+                                <input type="checkbox" class="form-check-input mt-1" name="confirmar_limpeza" value="1"
+                                    {% if dados.confirmar_limpeza %}checked{% endif %}>
+                                <span>Entendo que, se o banco já possuir tabelas deste sistema, os dados serão
+                                    substituídos pelos dados iniciais da instalação.</span>
+                            </label>
+                            {% if erros.confirmar_limpeza %}
+                            <div class="text-danger mt-2 small fw-bold">{{ erros.confirmar_limpeza }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- TAB 3: ADMIN -->
+                        <div class="tab-pane fade" id="tab-admin" role="tabpanel">
+                            <h2 class="section-title">Super administrador</h2>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label for="admin_nome" class="form-label">Nome</label>
+                                    <input type="text"
+                                        class="form-control {% if erros.admin_nome %}is-invalid{% endif %}"
+                                        id="admin_nome" name="admin_nome" value="{{ dados.admin_nome }}" maxlength="150"
+                                        required>
+                                    {% if erros.admin_nome %}<div class="invalid-feedback">{{ erros.admin_nome }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="admin_email" class="form-label">E-mail de acesso</label>
+                                    <input type="email"
+                                        class="form-control {% if erros.admin_email %}is-invalid{% endif %}"
+                                        id="admin_email" name="admin_email" value="{{ dados.admin_email }}"
+                                        maxlength="150" required>
+                                    {% if erros.admin_email %}<div class="invalid-feedback">{{ erros.admin_email }}
+                                    </div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="admin_senha" class="form-label">Senha</label>
+                                    <input type="password"
+                                        class="form-control {% if erros.admin_senha %}is-invalid{% endif %}"
+                                        id="admin_senha" name="admin_senha" autocomplete="new-password" required>
+                                    <div class="form-text">Mínimo de 8 caracteres.</div>
+                                    {% if erros.admin_senha %}<div class="invalid-feedback">{{ erros.admin_senha }}
+                                    </div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="admin_senha_confirma" class="form-label">Confirmar senha</label>
+                                    <input type="password"
+                                        class="form-control {% if erros.admin_senha_confirma %}is-invalid{% endif %}"
+                                        id="admin_senha_confirma" name="admin_senha_confirma"
+                                        autocomplete="new-password" required>
+                                    {% if erros.admin_senha_confirma %}<div class="invalid-feedback">{{
+                                        erros.admin_senha_confirma }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 4: EMAIL -->
+                        <div class="tab-pane fade" id="tab-email" role="tabpanel">
+                            <h2 class="section-title">E-mail</h2>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label for="email_remetente" class="form-label">E-mail remetente</label>
+                                    <input type="email"
+                                        class="form-control {% if erros.email_remetente %}is-invalid{% endif %}"
+                                        id="email_remetente" name="email_remetente" value="{{ dados.email_remetente }}"
+                                        placeholder="no-reply@seusite.com.br" required>
+                                    {% if erros.email_remetente %}<div class="invalid-feedback">{{ erros.email_remetente
+                                        }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="email_remetente_nome" class="form-label">Nome do remetente</label>
+                                    <input type="text"
+                                        class="form-control {% if erros.email_remetente_nome %}is-invalid{% endif %}"
+                                        id="email_remetente_nome" name="email_remetente_nome"
+                                        value="{{ dados.email_remetente_nome }}" placeholder="meu-blog" maxlength="150"
+                                        required>
+                                    {% if erros.email_remetente_nome %}<div class="invalid-feedback">{{
+                                        erros.email_remetente_nome }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="email_contato" class="form-label">E-mail de contato</label>
+                                    <input type="email"
+                                        class="form-control {% if erros.email_contato %}is-invalid{% endif %}"
+                                        id="email_contato" name="email_contato" value="{{ dados.email_contato }}"
+                                        placeholder="contato@seusite.com.br" required>
+                                    <div class="form-text">Recebe mensagens do formulário de contato.</div>
+                                    {% if erros.email_contato %}<div class="invalid-feedback">{{ erros.email_contato }}
+                                    </div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="mail_transport" class="form-label">Transporte</label>
+                                    <select class="form-select {% if erros.mail_transport %}is-invalid{% endif %}"
+                                        id="mail_transport" name="mail_transport">
+                                        <option value="smtp" {% if dados.mail_transport=='smtp' %}selected{% endif %}>
+                                            SMTP</option>
+                                        <option value="mail" {% if dados.mail_transport=='mail' %}selected{% endif %}>
+                                            Função mail() do PHP</option>
+                                    </select>
+                                    {% if erros.mail_transport %}<div class="invalid-feedback">{{ erros.mail_transport
+                                        }}</div>{% endif %}
+                                </div>
+                            </div>
+
+                            <div id="camposSmtp" class="mt-4">
+                                <div class="row g-4">
+                                    <div class="col-md-8">
+                                        <label for="mail_host" class="form-label">Servidor SMTP</label>
+                                        <input type="text"
+                                            class="form-control {% if erros.mail_host %}is-invalid{% endif %}"
+                                            id="mail_host" name="mail_host" value="{{ dados.mail_host }}"
+                                            placeholder="smtp.seusite.com.br">
+                                        {% if erros.mail_host %}<div class="invalid-feedback">{{ erros.mail_host }}
+                                        </div>{% endif %}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="mail_port" class="form-label">Porta SMTP</label>
+                                        <input type="number"
+                                            class="form-control {% if erros.mail_port %}is-invalid{% endif %}"
+                                            id="mail_port" name="mail_port" value="{{ dados.mail_port }}"
+                                            placeholder="587" min="1" max="65535">
+                                        {% if erros.mail_port %}<div class="invalid-feedback">{{ erros.mail_port }}
+                                        </div>{% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="mail_encryption" class="form-label">Criptografia</label>
+                                        <select class="form-select {% if erros.mail_encryption %}is-invalid{% endif %}"
+                                            id="mail_encryption" name="mail_encryption">
+                                            <option value="tls" {% if dados.mail_encryption=='tls' %}selected{% endif
+                                                %}>TLS (recomendado)</option>
+                                            <option value="ssl" {% if dados.mail_encryption=='ssl' %}selected{% endif
+                                                %}>SSL</option>
+                                            <option value="none" {% if dados.mail_encryption=='none' %}selected{% endif
+                                                %}>Sem criptografia</option>
+                                        </select>
+                                        {% if erros.mail_encryption %}<div class="invalid-feedback">{{
+                                            erros.mail_encryption }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="mail_username" class="form-label">Usuário SMTP</label>
+                                        <input type="text" class="form-control" id="mail_username" name="mail_username"
+                                            value="{{ dados.mail_username }}" autocomplete="off">
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="mail_password" class="form-label">Senha SMTP</label>
+                                        <input type="password" class="form-control" id="mail_password"
+                                            name="mail_password" value="{{ dados.mail_password }}"
+                                            autocomplete="new-password">
+                                    </div>
+                                </div>
+                                <div class="form-check mt-3">
+                                    <input type="checkbox" class="form-check-input" id="mail_auth" name="mail_auth"
+                                        value="1" {% if dados.mail_auth %}checked{% endif %}>
+                                    <label class="form-check-label text-secondary small" for="mail_auth">O servidor
+                                        exige autenticação com usuário e senha.</label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- /tab-content -->
+                </form>
+            </div>
+
+            <!-- FOOTER DE BOTÕES -->
+            <div class="card-footer-custom">
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-custom" id="btnAnterior"
+                        style="visibility: hidden;">Voltar</button>
+                    <button type="button" class="btn btn-outline-purple" id="btnProximo">Próxima etapa</button>
+                    <button type="submit" form="formInstalacao" class="btn btn-primary-custom d-none"
+                        id="btnEnviar">Continuar para a instalação</button>
+                </div>
+                <p class="footer-note">
+                    Ao continuar, o arquivo <strong>.env</strong> será criado/atualizado e o assistente executará a
+                    criação do banco e a carga inicial. Essa tela deixa de funcionar depois da conclusão.
+                </p>
+            </div>
+        </main>
+    </div>
+
+    {% elseif modo == 'instalacao' %}
+    <!-- ============================================================
+     MODO 2: PROGRESSO DA INSTALAÇÃO (Mantido igual à versão anterior)
+============================================================ -->
+    <div class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+        <div class="setup-card w-100" style="max-width: 720px;" id="instaladorApp" data-url-banco="{{ urlBanco }}"
+            data-url-migracoes="{{ urlMigracoes }}" data-url-semente="{{ urlSemente }}"
+            data-url-concluir="{{ urlConcluir }}" data-url-login="{{ urlAdminLogin }}" data-url-site="{{ urlSite }}"
+            data-admin-email="{{ adminEmail }}" data-site-nome="{{ siteNome }}">
+
+            <div class="p-4 p-md-5 text-center">
+                <div class="progresso-icone mx-auto mb-3"
+                    style="width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;color:#fff;background:linear-gradient(135deg,#6366f1,#a855f7);box-shadow:0 16px 36px rgba(99,102,241,.38);animation:flutuar 2.2s ease-in-out infinite;">
+                    MB</div>
+                <h1 class="h4 mb-1">Instalando {{ siteNome }}</h1>
+                <p class="text-secondary small mb-4">
+                    Não feche esta aba. Estamos criando o banco, aplicando a estrutura e preparando o super
+                    administrador.
+                </p>
+
+                <div class="text-start bg-light border rounded p-3 mb-4" id="opcoesInstalacao">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="optDadosTeste">
+                        <label class="form-check-label small" for="optDadosTeste">
+                            Popular dados de teste em todas as tabelas
+                            <span class="text-secondary d-block">Posts, categorias, tags, comentários, carousels, menus e mais.</span>
+                        </label>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="optCriarImagens">
+                        <label class="form-check-label small" for="optCriarImagens">
+                            Gerar imagens de demonstração
+                            <span class="text-secondary d-block">Cria capas dos posts, imagens dos carousels e avatares dos usuários.</span>
+                        </label>
+                    </div>
+                    <button type="button" class="btn btn-primary-custom w-100" id="btnIniciarInstalacao">
+                        Iniciar instalação
+                    </button>
+                </div>
+
+                <div class="progress mb-4" style="height: 9px; border-radius: 99px; background: #eef2ff;">
+                    <div class="progress-bar" id="barraProgresso"
+                        style="width:0%; border-radius: 99px; background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899); box-shadow: 0 0 18px rgba(99, 102, 241, .55); transition: width .5s cubic-bezier(.22, 1, .36, 1);">
+                    </div>
+                </div>
+
+                <ol class="list-unstyled d-grid gap-2 text-start mb-4" id="listaEtapas">
+                    <li class="etapa-item d-flex align-items-center gap-3 p-3" data-step="0"
+                        style="border:1px solid #e2e8f0; border-radius:13px; background:#f8fafc; color:#475569; transition:all .25s ease;">
+                        <span class="etapa-icone"
+                            style="width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;background:#e2e8f0;color:#94a3b8;">1</span><span
+                            class="small">Criando banco e tabelas</span>
+                    </li>
+                    <li class="etapa-item d-flex align-items-center gap-3 p-3" data-step="1"
+                        style="border:1px solid #e2e8f0; border-radius:13px; background:#f8fafc; color:#475569; transition:all .25s ease;">
+                        <span class="etapa-icone"
+                            style="width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;background:#e2e8f0;color:#94a3b8;">2</span><span
+                            class="small">Aplicando migrations</span>
+                    </li>
+                    <li class="etapa-item d-flex align-items-center gap-3 p-3" data-step="2"
+                        style="border:1px solid #e2e8f0; border-radius:13px; background:#f8fafc; color:#475569; transition:all .25s ease;">
+                        <span class="etapa-icone"
+                            style="width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;background:#e2e8f0;color:#94a3b8;">3</span><span
+                            class="small">Criando super administrador e dados essenciais</span>
+                    </li>
+                    <li class="etapa-item d-flex align-items-center gap-3 p-3" data-step="3"
+                        style="border:1px solid #e2e8f0; border-radius:13px; background:#f8fafc; color:#475569; transition:all .25s ease;">
+                        <span class="etapa-icone"
+                            style="width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;background:#e2e8f0;color:#94a3b8;">4</span><span
+                            class="small">Finalizando a instalação</span>
+                    </li>
+                </ol>
+
+                <div class="d-none" id="resultado">
+                    <div class="mx-auto mb-3" id="resultadoIcone"
+                        style="width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:2rem;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 18px 38px rgba(22,163,74,.32);animation:pulso 1.4s ease infinite;">
+                        ✓</div>
+                    <h2 class="h5 mb-1" id="resultadoTitulo">Tudo pronto!</h2>
+                    <p class="text-secondary small mb-3" id="resultadoTexto">
+                        A instalação foi concluída. Acesse o painel com a conta de super administrador.
+                    </p>
+                    <div class="d-inline-block px-3 py-2 bg-light border rounded small mb-3" id="resultadoEmail"></div>
+                    <div class="d-flex flex-wrap gap-2 justify-content-center" id="resultadoAcoes"></div>
+                </div>
+
+                <p class="text-secondary small mt-4 mb-0" id="rodapeProgresso">
+                    Ambiente: {{ appEnv }} &middot; {{ adminEmail }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- ============================================================
+     MODO 3: ERRO
+============================================================ -->
+    <div class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+        <div class="setup-card w-100" style="max-width: 720px;">
+            <div class="p-4 p-md-5 text-center">
+                <div class="mx-auto mb-3"
+                    style="width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:2rem;color:#fff;background:linear-gradient(135deg,#f87171,#dc2626);box-shadow:0 18px 38px rgba(220,38,38,.28);">
+                    !</div>
+                <h1 class="h4 mb-1">Não foi possível continuar</h1>
+                <p class="text-secondary small mb-3">{{ mensagem }}</p>
+                {% if detalhe %}
+                <div class="alert alert-danger text-start small" style="white-space:pre-wrap;word-break:break-word;">
+                    {{ detalhe }}
+                </div>
+                {% endif %}
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <a class="btn btn-primary-custom" href="{{ urlSetup }}">Voltar ao assistente</a>
+                    {% if urlAdminLogin %}
+                    <a class="btn btn-outline-custom" href="{{ urlAdminLogin }}">Ir para o login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Scripts do Bootstrap e Confetes -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /* ============================================================
+               1) NAVEGAÇÃO DAS TABS E SIDEBAR
+            ============================================================ */
+            const formApp = document.getElementById("formInstalacaoApp");
+            if (formApp) {
+                const form = document.getElementById("formInstalacao");
+                const tabs = ["tab-projeto", "tab-banco", "tab-admin", "tab-email"];
+                const btnNext = document.getElementById("btnProximo");
+                const btnPrev = document.getElementById("btnAnterior");
+                const btnSubmit = document.getElementById("btnEnviar");
+                const tabBtns = tabs.map(id => document.getElementById(id + "-btn"));
+                const sidebarSteps = document.querySelectorAll(".sidebar-step");
+
+                let currentTab = 0;
+
+                function showTab(idx) {
+                    currentTab = Math.max(0, Math.min(idx, tabs.length - 1));
+
+                    // Mostra somente a aba de destino (o Bootstrap oculta as demais)
+                    const destino = tabBtns[currentTab];
+                    if (destino) {
+                        bootstrap.Tab.getOrCreateInstance(destino).show();
+                    }
+
+                    // Atualiza os indicadores das Tabs
+                    tabBtns.forEach((btn, i) => {
+                        btn.classList.toggle("completed-tab", i < currentTab);
+                        btn.classList.toggle("active", i === currentTab);
+                        btn.setAttribute("aria-selected", i === currentTab ? "true" : "false");
+                    });
+
+                    // Atualiza a Sidebar
+                    sidebarSteps.forEach((step, i) => {
+                        step.classList.remove("active", "completed");
+                        if (i === currentTab) step.classList.add("active");
+                        if (i < currentTab) step.classList.add("completed");
+                    });
+
+                    // Atualiza Botões
+                    btnPrev.style.visibility = currentTab === 0 ? "hidden" : "visible";
+                    btnNext.classList.toggle("d-none", currentTab === tabs.length - 1);
+                    btnSubmit.classList.toggle("d-none", currentTab !== tabs.length - 1);
+                }
+
+                function focarPrimeiroErro(idx) {
+                    const pane = document.getElementById(tabs[idx]);
+                    const alvo = pane ? pane.querySelector(".is-invalid") : null;
+                    if (alvo) { alvo.focus(); }
+                }
+
+                function validarAte(alvo) {
+                    for (let i = 0; i < alvo; i++) {
+                        if (!validarAba(i)) {
+                            showTab(i);
+                            requestAnimationFrame(() => focarPrimeiroErro(i));
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+
+                btnNext.addEventListener("click", () => {
+                    if (validarAba(currentTab)) { showTab(currentTab + 1); }
+                });
+
+                btnPrev.addEventListener("click", () => showTab(currentTab - 1));
+
+                // Controla a navegação das abas superiores (evita o Bootstrap trocar de aba sem validar)
+                tabBtns.forEach((btn, i) => {
+                    btn.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (i > currentTab && !validarAte(i)) { return; }
+                        showTab(i);
+                    });
+                });
+
+                function validarAba(idx) {
+                    const pane = document.getElementById(tabs[idx]);
+                    let ok = true;
+                    pane.querySelectorAll("input, select, textarea").forEach(el => {
+                        if (!el.checkValidity()) {
+                            el.classList.add("is-invalid");
+                            ok = false;
+                        } else {
+                            el.classList.remove("is-invalid");
+                        }
+                    });
+
+                    if (tabs[idx] === "tab-admin") {
+                        const s = form.elements["admin_senha"];
+                        const c = form.elements["admin_senha_confirma"];
+                        if (s && c) {
+                            if (s.value.length < 8) { s.classList.add("is-invalid"); ok = false; }
+                            if (s.value !== c.value) {
+                                c.classList.add("is-invalid");
+                                ok = false;
+                            }
+                        }
+                    }
+
+                    if (tabs[idx] === "tab-email") {
+                        const t = form.elements["mail_transport"];
+                        if (t && t.value === "smtp") {
+                            ["mail_host", "mail_port"].forEach((nome) => {
+                                const el = form.elements[nome];
+                                if (el && el.value.trim() === "") {
+                                    el.classList.add("is-invalid");
+                                    ok = false;
+                                }
+                            });
+                        }
+                    }
+
+                    if (!ok) {
+                        const primeiro = pane.querySelector(".is-invalid");
+                        if (primeiro) { primeiro.focus(); }
+                    }
+                    return ok;
+                }
+
+                /* ----- Teste de Conexão ----- */
+                const transport = document.getElementById("mail_transport");
+                const camposSmtp = document.getElementById("camposSmtp");
+                const btnTestar = document.getElementById("btnTestarBanco");
+                const testeBanco = document.getElementById("testeBanco");
+
+                function atualizarTransporte() {
+                    if (transport && camposSmtp) {
+                        camposSmtp.hidden = transport.value !== "smtp";
+                    }
+                }
+                if (transport) { transport.addEventListener("change", atualizarTransporte); atualizarTransporte(); }
+
+                function mostrarTeste(classe, mensagem) {
+                    if (!testeBanco) { return; }
+                    testeBanco.className = "teste-resultado mt-3 alert " + classe;
+                    testeBanco.textContent = mensagem;
+                }
+
+                if (btnTestar) {
+                    btnTestar.addEventListener("click", async () => {
+                        const fd = new FormData();
+                        ["db_host", "db_port", "db_name", "db_user", "db_pass"].forEach(c =>
+                            fd.append(c, form.elements[c] ? form.elements[c].value : "")
+                        );
+                        btnTestar.disabled = true;
+                        mostrarTeste("alert-info", "Testando a conexão...");
+                        try {
+                            const r = await fetch(formApp.dataset.urlTestar, {
+                                method: "POST", body: fd, headers: { "Accept": "application/json" }
+                            });
+                            const json = await r.json();
+                            if (json.ok) {
+                                const extra = json.banco_existe
+                                    ? " O banco já existe" + (json.tem_dados ? " e possui tabelas do sistema." : ".")
+                                    : " O banco será criado.";
+                                mostrarTeste("alert-success", (json.mensagem || "Conexão OK.") + extra);
+                            } else {
+                                mostrarTeste("alert-danger", json.mensagem || "Não foi possível conectar.");
+                            }
+                        } catch {
+                            mostrarTeste("alert-danger", "Falha de comunicação com o servidor.");
+                        } finally {
+                            btnTestar.disabled = false;
+                        }
+                    });
+                }
+
+                form.addEventListener("submit", (e) => {
+                    for (let i = 0; i < tabs.length; i++) {
+                        if (!validarAba(i)) {
+                            e.preventDefault();
+                            showTab(i);
+                            requestAnimationFrame(() => focarPrimeiroErro(i));
+                            return;
+                        }
+                    }
+                });
+
+                // Se o backend retornar erro, abre a primeira aba que contém o problema
+                {% set abaComErro = 0 %}
+                {% if erros.db_host or erros.db_port or erros.db_name or erros.db_user or erros.db or erros.confirmar_limpeza %}
+                    {% set abaComErro = 1 %}
+                {% elseif erros.admin_nome or erros.admin_email or erros.admin_senha or erros.admin_senha_confirma %}
+                    {% set abaComErro = 2 %}
+                {% elseif erros.email_remetente or erros.email_remetente_nome or erros.email_contato or erros.mail_transport or erros.mail_host or erros.mail_port or erros.mail_encryption %}
+                    {% set abaComErro = 3 %}
+                {% endif %}
+                {% if abaComErro > 0 %}
+                showTab({{ abaComErro }});
+                {% endif %}
+            }
+
+            /* ============================================================
+               2) ANIMAÇÃO DA INSTALAÇÃO E CONFETES
+            ============================================================ */
+            const app = document.getElementById("instaladorApp");
+            if (!app) { return; }
+
+            const barra = document.getElementById("barraProgresso");
+            const resultado = document.getElementById("resultado");
+            const rodape = document.getElementById("rodapeProgresso");
+            let started = false;
+
+            const dormir = (ms) => new Promise(r => setTimeout(r, ms));
+            const etapa = (i) => document.querySelector('.etapa-item[data-step="' + i + '"]');
+
+            function marcar(i, estado) {
+                const el = etapa(i);
+                if (!el) return;
+                el.classList.remove("andamento", "concluida", "falhou");
+                el.classList.add(estado);
+
+                if (estado === "andamento") {
+                    el.style.background = "#eef2ff"; el.style.color = "#312e81"; el.style.borderColor = "#c7d2fe";
+                    el.querySelector('.etapa-icone').innerHTML = '<div style="width:14px;height:14px;border-radius:50%;border:2px solid #c7d2fe;border-top-color:#6366f1;animation:girar .8s linear infinite;"></div>';
+                    el.querySelector('.etapa-icone').style.background = "#fff";
+                } else if (estado === "concluida") {
+                    el.style.background = "#dcfce7"; el.style.color = "#14532d"; el.style.borderColor = "#bbf7d0";
+                    el.querySelector('.etapa-icone').innerHTML = '✓';
+                    el.querySelector('.etapa-icone').style.background = "#16a34a";
+                    el.querySelector('.etapa-icone').style.color = "#fff";
+                } else if (estado === "falhou") {
+                    el.style.background = "#fee2e2"; el.style.color = "#7f1d1d"; el.style.borderColor = "#fecaca";
+                    el.querySelector('.etapa-icone').innerHTML = '!';
+                    el.querySelector('.etapa-icone').style.background = "#dc2626";
+                    el.querySelector('.etapa-icone').style.color = "#fff";
+                }
+            }
+
+            function progresso(n) {
+                if (barra) barra.style.width = Math.round((n / 4) * 100) + "%";
+            }
+
+            function confete() {
+                if (typeof confetti !== "function") return;
+                const disparar = (origem) => confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: origem,
+                    colors: ["#6366f1", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#3b82f6"]
+                });
+                disparar({ x: 0.2, y: 0.6 });
+                setTimeout(() => disparar({ x: 0.8, y: 0.6 }), 200);
+                setTimeout(() => disparar({ x: 0.5, y: 0.4 }), 400);
+            }
+
+            function mostrarErro(msg) {
+                if (!resultado) return;
+                resultado.classList.remove("d-none");
+                document.getElementById("resultadoIcone").innerHTML = "!";
+                document.getElementById("resultadoIcone").style.background = "linear-gradient(135deg,#f87171,#dc2626)";
+                document.getElementById("resultadoIcone").style.animation = "none";
+                document.getElementById("resultadoTitulo").textContent = "A instalação parou";
+                document.getElementById("resultadoTexto").textContent = msg;
+                document.getElementById("resultadoEmail").style.display = "none";
+
+                const acoes = document.getElementById("resultadoAcoes");
+                acoes.innerHTML = "";
+                const tentar = document.createElement("button");
+                tentar.type = "button";
+                tentar.className = "btn btn-primary-custom";
+                tentar.textContent = "Tentar novamente";
+                tentar.onclick = () => window.location.reload();
+                acoes.appendChild(tentar);
+
+                const revisar = document.createElement("a");
+                revisar.className = "btn btn-outline-custom";
+                revisar.href = window.location.pathname;
+                revisar.textContent = "Revisar dados";
+                acoes.appendChild(revisar);
+
+                if (rodape) rodape.textContent = "Corrija o problema e tente novamente.";
+            }
+
+            function finalizar(json) {
+                progresso(4);
+                if (!resultado) return;
+                resultado.classList.remove("d-none");
+                document.getElementById("resultadoIcone").innerHTML = "✓";
+                document.getElementById("resultadoTitulo").textContent = "Tudo pronto!";
+                document.getElementById("resultadoTexto").textContent =
+                    "A instalação foi concluída com sucesso. Use a conta abaixo para acessar o painel.";
+
+                const email = document.getElementById("resultadoEmail");
+                email.textContent = app.dataset.adminEmail || "Super administrador criado";
+                email.style.display = "inline-block";
+
+                const acoes = document.getElementById("resultadoAcoes");
+                acoes.innerHTML = "";
+                const painel = document.createElement("a");
+                painel.className = "btn btn-primary-custom";
+                painel.href = json.redirect || app.dataset.urlLogin;
+                painel.textContent = "Ir para o painel";
+                acoes.appendChild(painel);
+
+                const site = document.createElement("a");
+                site.className = "btn btn-outline-custom";
+                site.href = json.site || app.dataset.urlSite;
+                site.textContent = "Ver o site";
+                acoes.appendChild(site);
+
+                if (rodape) rodape.textContent = "Instalação concluída. O assistente foi bloqueado.";
+                confete();
+            }
+
+            function urlSementeComOpcoes() {
+                let url = app.dataset.urlSemente;
+                const params = [];
+
+                const optDadosTeste = document.getElementById("optDadosTeste");
+                const optCriarImagens = document.getElementById("optCriarImagens");
+
+                if (optDadosTeste && optDadosTeste.checked) params.push("dados_teste=1");
+                if (optCriarImagens && optCriarImagens.checked) params.push("criar_imagens=1");
+
+                if (params.length > 0) {
+                    url += (url.indexOf("?") === -1 ? "?" : "&") + params.join("&");
+                }
+
+                return url;
+            }
+
+            async function executar() {
+                if (started) return;
+                started = true;
+
+                const urls = [
+                    app.dataset.urlBanco,
+                    app.dataset.urlMigracoes,
+                    urlSementeComOpcoes(),
+                    app.dataset.urlConcluir
+                ];
+                progresso(0);
+
+                for (let i = 0; i < urls.length; i++) {
+                    marcar(i, "andamento");
+                    try {
+                        const r = await fetch(urls[i], {
+                            method: "POST",
+                            headers: { "Accept": "application/json" }
+                        });
+                        let json;
+                        try { json = await r.json(); }
+                        catch { throw new Error("Resposta inválida do servidor. Verifique storage/logs/."); }
+
+                        if (!r.ok || !json.ok) throw new Error(json.mensagem || "Falha na etapa.");
+
+                        marcar(i, "concluida");
+                        progresso(i + 1);
+                        await dormir(320);
+
+                        if (i === urls.length - 1) finalizar(json);
+                    } catch (err) {
+                        marcar(i, "falhou");
+                        mostrarErro(err.message || "Falha inesperada.");
+                        started = false;
+                        return;
+                    }
+                }
+            }
+
+            const btnIniciar = document.getElementById("btnIniciarInstalacao");
+            const opcoes = document.getElementById("opcoesInstalacao");
+
+            if (btnIniciar) {
+                btnIniciar.addEventListener("click", function () {
+                    btnIniciar.disabled = true;
+                    btnIniciar.textContent = "Instalando...";
+                    if (opcoes) opcoes.style.display = "none";
+                    executar();
+                });
+            }
+        })();
+    </script>
+
+</body>
+
+</html>
+{% endautoescape %}

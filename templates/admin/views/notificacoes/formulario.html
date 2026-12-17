@@ -1,0 +1,107 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-lg-8 mx-auto">
+        <div class="card-header mt-3 bg-transparent border-0">
+            <h3 class="card-title">
+                {{ notificacao is defined ? 'Editar Notificação' : 'Nova Notificação' }}
+            </h3>
+            <p class="text-muted small mb-0">
+                {{ notificacao is defined ? 'Atualize os dados da notificação' : 'Preencha os dados para cadastrar uma nova notificação' }}
+            </p>
+        </div>
+
+        <form method="post"
+            action="{{ notificacao is defined ? url('/admin/notificacao/atualizar/'~notificacao.id) : url('/admin/notificacao/armazenar') }}">{{
+            csrf_field() }}
+            <div class="card-body">
+                <div class="col-12 mb-3">
+                    <label for="titulo" class="form-label fw-semibold">Título</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent"><i class="fas fa-heading text-muted"></i></span>
+                        <input type="text" name="titulo" id="titulo" class="{{ classeErro('titulo') }}"
+                            placeholder="Ex.: Nova atualização disponível"
+                            value="{{ old('titulo', notificacao.titulo ?? '') }}" autofocus />
+                        {{ erro('titulo') }}
+                    </div>
+                </div>
+
+                <div class="col-12 mb-3">
+                    <label for="mensagem" class="form-label fw-semibold">Mensagem</label>
+                    <textarea name="mensagem" id="mensagem" class="{{ classeErro('mensagem') }}"
+                        placeholder="Descreva o conteúdo da notificação" rows="4">{{ old('mensagem', notificacao.mensagem ?? '') }}</textarea>
+                    {{ erro('mensagem') }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="tipo" class="form-label fw-semibold">Tipo</label>
+                        <select name="tipo" id="tipo" class="{{ classeErro('tipo') }}">
+                            {% set tipoAtual = old('tipo', notificacao.tipo ?? 'info') %}
+                            {% for tipo in tipos %}
+                            <option value="{{ tipo }}" {{ tipoAtual == tipo ? 'selected' : '' }}>{{ tipo|capitalize }}</option>
+                            {% endfor %}
+                        </select>
+                        {{ erro('tipo') }}
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="usuario_id" class="form-label fw-semibold">Destinatário</label>
+                        <select name="usuario_id" id="usuario_id" class="{{ classeErro('usuario_id') }}">
+                            <option value="">Todos os administradores</option>
+                            {% set destinatarioAtual = old('usuario_id', notificacao.usuario_id ?? '') %}
+                            {% for usuarioOpcao in usuarios %}
+                            <option value="{{ usuarioOpcao.id }}" {{ destinatarioAtual == usuarioOpcao.id ? 'selected' : '' }}>
+                                {{ usuarioOpcao.nome }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {{ erro('usuario_id') }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        <label for="url" class="form-label fw-semibold">URL de destino</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-link text-muted"></i></span>
+                            <input type="text" name="url" id="url" class="{{ classeErro('url') }}"
+                                placeholder="/admin/contatos ou https://exemplo.com"
+                                value="{{ old('url', notificacao.url ?? '') }}" />
+                            {{ erro('url') }}
+                        </div>
+                        <div class="form-text">Deixe em branco para não vincular a notificação a nenhum destino</div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="icone" class="form-label fw-semibold">Ícone</label>
+                        <input type="text" name="icone" id="icone" class="{{ classeErro('icone') }}"
+                            placeholder="bi bi-bell-fill"
+                            value="{{ old('icone', notificacao.icone ?? '') }}" />
+                        {{ erro('icone') }}
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="lido" id="lido" value="1"
+                        {{ old('lido', notificacao.lido ?? 0) ? 'checked' : '' }} />
+                    <label class="form-check-label" for="lido">Notificação já lida</label>
+                    {{ erro('lido') }}
+                </div>
+            </div>
+
+            <div class="card-footer bg-transparent border-0">
+                <div class="d-flex justify-content-between pb-3">
+                    <a href="{{ url('/admin/notificacoes') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar para notificações
+                    </a>
+                    <button class="btn btn-{{ notificacao is defined ? 'warning' : 'success' }}" type="submit">
+                        <i class="fas fa-save me-2"></i>Salvar notificação
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-12">
+
+        <div class="card-header border-0 bg-transparent">
+            <div class="row align-items-center g-3 pt-3">
+                <div class="col-12 col-lg-8">
+                    <h3 class="card-title mb-1">
+                        <i class="fas fa-key text-primary me-2"></i>
+                        Permissões do nível: <b>{{ nivel.nome }}</b>
+                    </h3>
+                    <p class="text-muted mb-0">
+                        Conceda ou retire permissões marcando os interruptores abaixo.
+                    </p>
+                </div>
+                <div class="col-12 col-lg-4 text-lg-end">
+                    <span class="badge bg-primary-subtle text-primary-emphasis fs-6 px-3 py-2"
+                        id="contador-selecionadas">
+                        <i class="fas fa-check-circle me-1"></i>0 selecionadas
+                    </span>
+                </div>
+            </div>
+            {{ flash() | raw }}
+        </div>
+
+        <form action="{{ url('/admin/niveis-acesso/atualizar-permissoes/' ~ nivel.id) }}" method="post"
+            id="form-permissoes">{{ csrf_field() }}
+
+            <div class="card-body pt-0">
+
+                {% if permissoes_grupos is empty %}
+                <div class="alert alert-info d-flex align-items-center gap-2">
+                    <i class="fas fa-circle-info"></i>
+                    Nenhuma permissão cadastrada no sistema.
+                </div>
+                {% else %}
+
+                <!-- Barra de busca e ações rápidas -->
+                <div class="row g-2 align-items-center mb-4 pb-3 border-bottom">
+                    <div class="col-12 col-lg-9">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i
+                                    class="fas fa-search text-muted"></i></span>
+                            <input type="text" id="busca-permissao" class="form-control"
+                                placeholder="Buscar permissão...">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+
+                        <div class="d-flex p-2">
+                            <div class="p-2 flex-fill">
+                                <button type="button" class="btn btn-outline-secondary btn-sm w-100"
+                                    id="btn-marcar-todas">
+                                    <i class="fas fa-check-double me-1"></i>Marcar todas
+                                </button>
+                            </div>
+                            <div class="p-2 flex-fill">
+                                <button type="button" class="btn btn-outline-secondary btn-sm w-100"
+                                    id="btn-desmarcar-todas">
+                                    <i class="fas fa-xmark me-1"></i>Desmarcar todas
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="row g-4" id="lista-modulos">
+                    {% for modulo, permissoes in permissoes_grupos %}
+
+                    <div class="col-12 col-md-6 bloco-modulo" data-modulo="{{ modulo|lower }}">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0 text-uppercase fw-semibold">
+                                    <i class="fas fa-folder text-muted me-1"></i>{{ modulo }}
+                                </h5>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input toggle-modulo" type="checkbox"
+                                        id="modulo_{{ loop.index }}" title="Marcar/desmarcar todas deste módulo">
+                                </div>
+                            </div>
+
+
+
+                            <div class="card-body">
+                                <div class="row">
+                                    {% for permissao in permissoes %}
+                                    <div class="col-12 col-md-6 item-permissao ps-5"
+                                        data-nome="{{ permissao.nome|lower }} {{ permissao.slug|lower }}">
+
+                                        <div class="form-check form-switch p-2 rounded permissao-linha">
+                                            <input class="form-check-input checkbox-permissao" type="checkbox"
+                                                id="perm_{{ permissao.id }}" name="permissoes[]"
+                                                value="{{ permissao.id }}" {% if permissao.ativa %}checked{% endif %}>
+                                            <label class="form-check-label w-100" for="perm_{{ permissao.id }}"
+                                                data-bs-toggle="tooltip" title="{{ permissao.descricao }}">
+                                                <span class="fw-semibold d-block">{{ permissao.nome }}</span>
+                                                <small class="text-muted">{{ permissao.slug }}</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="alert alert-warning d-none mt-3" id="aviso-sem-resultado">
+                    <i class="fas fa-magnifying-glass me-1"></i>Nenhuma permissão encontrada para a busca informada.
+                </div>
+
+                {% endif %}
+            </div>
+
+            {% if permissoes_grupos is not empty %}
+            <div class="card-footer border-0 bg-transparent py-3">
+                <div class="d-flex align-items-center justify-content-between g-2">
+                    <a href="{{ url('/admin/niveis-acesso') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Níveis de acesso
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-arrows-rotate me-2"></i>Salvar e sincronizar permissões
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+        </form>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block estilos %}
+<style>
+    .permissao-linha:hover {
+        background-color: var(--bs-light);
+    }
+
+    .bloco-modulo.d-none,
+    .item-permissao.d-none {
+        display: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const checkboxesPermissao = document.querySelectorAll('.checkbox-permissao');
+    const contador = document.getElementById('contador-selecionadas');
+    const camposBusca = document.getElementById('busca-permissao');
+    const blocosModulo = document.querySelectorAll('.bloco-modulo');
+    const avisoSemResultado = document.getElementById('aviso-sem-resultado');
+
+    function atualizarContador() {
+        const total = document.querySelectorAll('.checkbox-permissao:checked').length;
+        contador.innerHTML = '<i class="fas fa-check-circle me-1"></i>' + total + ' selecionada' + (total !== 1 ? 's' : '');
+    }
+
+    function sincronizarToggleModulo(blocoModulo) {
+        const checkboxesDoModulo = blocoModulo.querySelectorAll('.checkbox-permissao');
+        const marcados = blocoModulo.querySelectorAll('.checkbox-permissao:checked').length;
+        const toggle = blocoModulo.querySelector('.toggle-modulo');
+
+        toggle.checked = marcados === checkboxesDoModulo.length && checkboxesDoModulo.length > 0;
+        toggle.indeterminate = marcados > 0 && marcados < checkboxesDoModulo.length;
+    }
+
+    function sincronizarTodosOsModulos() {
+        blocosModulo.forEach(sincronizarToggleModulo);
+        atualizarContador();
+    }
+
+    document.querySelectorAll('.toggle-modulo').forEach(function (toggle) {
+        toggle.addEventListener('change', function () {
+            const blocoModulo = this.closest('.bloco-modulo');
+            blocoModulo.querySelectorAll('.checkbox-permissao').forEach(function (checkbox) {
+                checkbox.checked = toggle.checked;
+            });
+            atualizarContador();
+        });
+    });
+
+    checkboxesPermissao.forEach(function (checkbox) {
+        checkbox.addEventListener('change', function () {
+            sincronizarToggleModulo(this.closest('.bloco-modulo'));
+            atualizarContador();
+        });
+    });
+
+    document.getElementById('btn-marcar-todas').addEventListener('click', function () {
+        document.querySelectorAll('.item-permissao:not(.d-none) .checkbox-permissao').forEach(cb => cb.checked = true);
+        sincronizarTodosOsModulos();
+    });
+
+    document.getElementById('btn-desmarcar-todas').addEventListener('click', function () {
+        document.querySelectorAll('.item-permissao:not(.d-none) .checkbox-permissao').forEach(cb => cb.checked = false);
+        sincronizarTodosOsModulos();
+    });
+
+    camposBusca.addEventListener('input', function () {
+        const termo = this.value.trim().toLowerCase();
+        let algumResultado = false;
+
+        blocosModulo.forEach(function (blocoModulo) {
+            let moduloTemResultado = false;
+
+            blocoModulo.querySelectorAll('.item-permissao').forEach(function (item) {
+                const corresponde = item.dataset.nome.includes(termo);
+                item.classList.toggle('d-none', !corresponde);
+                if (corresponde) {
+                    moduloTemResultado = true;
+                    algumResultado = true;
+                }
+            });
+
+            blocoModulo.classList.toggle('d-none', !moduloTemResultado);
+        });
+
+        avisoSemResultado.classList.toggle('d-none', algumResultado || termo === '');
+    });
+
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+        new bootstrap.Tooltip(el);
+    });
+
+    sincronizarTodosOsModulos();
+</script>
+{% endblock %}

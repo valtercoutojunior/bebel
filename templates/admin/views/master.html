@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {% if titulo %}
+  <title>{{ titulo }} - {{ SITE_NAME }}</title>
+  {% else %}
+  <title>Nenhum título definido - {{ SITE_NAME }}</title>
+  {% endif %}
+
+  <!-- Font Awesome 6 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <!-- Google Fonts - Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- bootstrap5 -->
+  <link rel="stylesheet" href="{{ url('templates/admin/assets/libs/bootstrap5/css/bootstrap.min.css') }}" />
+
+  {% block estilos %}{% endblock %}
+
+  <!-- css compartilhado entre backende frontend -->
+  <link rel="stylesheet" href="{{ url('templates/assets/css/compartilhado.css')}}" />
+  <!-- css do frontend -->
+  <link rel="stylesheet" href="{{ url('templates/admin/assets/css/admin.css')}}" />
+  
+</head>
+
+<body class="fundo15">
+  {% block corpo %} {% endblock %}
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.map"></script>
+  <!-- bootstrap5 -->
+  <script src="{{ url('templates/admin/assets/libs/bootstrap5/js/bootstrap.bundle.min.js') }}"></script>
+  <!-- font awesome -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+
+
+  {% block scripts %}{% endblock %}
+
+  <!-- js compartilhado entre backende frontend -->
+  <script src="{{ url('templates/assets/js/compartilhado.js')}}"></script>
+  <!-- js do frontend -->
+  <script src="{{ url('templates/admin/assets/js/admin.js')}}"></script>
+  <script>
+    const tooltipTriggerList = document.querySelectorAll(
+      '[data-bs-toggle="tooltip"]',
+    );
+    const tooltipList = [...tooltipTriggerList].map(
+      (tooltipTriggerEl) => new bootstrap.Tooltip(tooltipTriggerEl),
+    );
+  </script>
+</body>
+
+
+
+
+
+
+
+
+</html>

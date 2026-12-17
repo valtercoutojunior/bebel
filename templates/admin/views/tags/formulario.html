@@ -1,0 +1,113 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="card col-lg-6 mx-auto">
+
+        <div class="card-header mt-3 bg-transparent border-0">
+            <h3 class="card-title">
+                {{ tag is defined ? 'Editar Tag' : 'Nova Tag' }}
+            </h3>
+            <p class="text-muted small mb-0">
+                {{ tag is defined ? 'Atualize os dados da tag' : 'Preencha os dados
+                para cadastrar uma nova tag' }}
+            </p>
+        </div>
+
+        <form method="post"
+            action="{{ tag is defined ? url('/admin/tag/atualizar/'~tag.id) : url('/admin/tag/armazenar') }}">{{
+            csrf_field() }}
+            <div class="card-body">
+
+                <div class="col-md-12 mb-4">
+                    <label for="nome" class="form-label fw-semibold">Nome</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent"><i class="fas fa-tag text-muted"></i></span>
+                        <input type="text" name="nome" id="nome" class="{{ classeErro('nome') }}"
+                            placeholder="Ex: Gerenciar usuários" value="{{ old('nome', tag.nome ?? '') }}" autofocus>
+                        {{ erro('nome') }}
+                    </div>
+                    <div class="form-text">Nome legível, exibido na listagem de tags</div>
+                </div>
+
+                <div class="col-12 mb-4">
+                    <label for="slug" class="form-label fw-semibold">
+                        Slug
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal ms-1">
+                            gerado automaticamente</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent">
+                            <i class="fas fa-link text-muted"></i>
+                        </span>
+                        <input type="text" name="slug" id="slug" class="{{ classeErro('slug') }}"
+                            placeholder="tecnologia, programação..." value="{{ old('slug', tag.slug ?? '') }}" readonly>
+                        {{ erro('slug') }}
+                    </div>
+                    <div class="form-text">
+                        Identificador único usado no código. Pode ajustar manualmente se precisar
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label for="descricao" class="form-label fw-semibold mb-2">Descrição</label>
+                        <small class="text-muted" id="contador-descricao">0 / 255</small>
+                    </div>
+                    <textarea name="descricao" id="descricao" class="{{ classeErro('descricao') }}"
+                        placeholder="Descreva o que essa permissão libera no sistema (opcional)"
+                        style="resize: none; height: 100px;">{{ old('descricao', tag.descricao ?? '') }}</textarea>
+                    {{ erro('descricao') }}
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0">
+                <div class="d-flex justify-content-between pb-3">
+                    <a href="{{ url('/admin/tags') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar para tags
+                    </a>
+
+                    <button class="btn btn-{{ tag is defined ? 'warning' : 'success' }}" type="submit">
+                        <i class="fas fa-save me-2"></i>Salvar tag
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    function gerarSlug(texto) {
+        return texto
+            .toString()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-');
+    }
+
+    document.getElementById('nome').addEventListener('input', function () {
+        document.getElementById('slug').value = gerarSlug(this.value);
+    });
+
+
+    // Contador de caracteres da descrição
+    const campoDescricao = document.getElementById('descricao');
+    const contador = document.getElementById('contador-descricao');
+
+    function atualizarContador() {
+        contador.textContent = campoDescricao.value.length + ' / 255';
+    }
+
+    campoDescricao.addEventListener('input', atualizarContador);
+    atualizarContador();
+</script>
+{% endblock %}

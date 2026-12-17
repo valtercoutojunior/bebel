@@ -1,0 +1,67 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0"><i class="fas fa-trash-can me-2 text-muted"></i>Lixeira de Páginas</h3>
+                <p class="text-muted small mb-0">Páginas excluídas — restaure ou remova definitivamente</p>
+            </div>
+            <a href="{{ url('/admin/paginas') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+        <div class="card-body">
+
+            {{ flash() | raw }}
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th class="d-none d-lg-table-cell">Slug</th>
+                            <th class="d-none d-lg-table-cell">Excluído em</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pagina in paginas %}
+                        <tr class="align-middle">
+                            <td>
+                                <i class="fas fa-file-lines text-muted me-2"></i>{{ pagina.titulo }}
+                            </td>
+                            <td class="d-none d-lg-table-cell"><code>{{ pagina.slug }}</code></td>
+                            <td class="d-none d-lg-table-cell">{{ formatarDataPtBr(pagina.deletado_em) }}</td>
+                            <td class="text-end">
+                                <form method="post" action="{{ url('/admin/pagina/restaurar/' ~ pagina.id) }}"
+                                    class="d-inline">{{ csrf_field() }}
+                                    <button type="submit" class="btn btn-outline-success">
+                                        <i class="fas fa-rotate-left me-1"></i>Restaurar
+                                    </button>
+                                </form>
+                                <form method="post"
+                                    action="{{ url('/admin/pagina/excluir-permanente/' ~ pagina.id) }}" class="d-inline"
+                                    onsubmit="return confirm('Excluir DEFINITIVAMENTE esta página? Essa ação não pode ser desfeita.')">{{ csrf_field() }}
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="fas fa-trash-can me-1"></i>Excluir definitivo
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">
+                                <i class="fas fa-check-circle fa-2x mb-2 d-block"></i>
+                                A lixeira está vazia.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px;">
+                    <i class="fas fa-file-lines fa-lg text-secondary"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">{{ pagina.titulo }}</h3>
+                    <p class="text-muted small mb-0">
+                        <code>{{ pagina.slug }}</code> &middot;
+                        {{ templates[pagina.template] ?? pagina.template }}
+                    </p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                {% if pagina.status == 'publicado' %}
+                <a href="{{ url('/pagina/' ~ pagina.slug) }}" target="_blank" class="btn btn-outline-secondary">
+                    <i class="fas fa-eye me-1"></i>Ver no site
+                </a>
+                {% endif %}
+                <a href="{{ url('/admin/paginas') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar
+                </a>
+                {% if temPermissao('paginas_editar') %}
+                <a href="{{ url('/admin/pagina/editar/' ~ pagina.id) }}" class="btn btn-primary">
+                    <i class="fas fa-edit me-1"></i>Editar
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            {{ flash() | raw }}
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-transparent fw-semibold">
+                            <i class="fas fa-circle-info me-2 text-secondary"></i>Informações
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-5">Status</dt>
+                                <dd class="col-7">
+                                    {% if pagina.status == 'publicado' %}
+                                    <span class="badge bg-success-subtle text-success-emphasis">Publicado</span>
+                                    {% else %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">Rascunho</span>
+                                    {% endif %}
+                                </dd>
+
+                                <dt class="col-5">Ordem</dt>
+                                <dd class="col-7">{{ pagina.ordem }}</dd>
+
+                                <dt class="col-5">Layout</dt>
+                                <dd class="col-7">{{ templates[pagina.template] ?? pagina.template }}</dd>
+
+                                <dt class="col-5">URL pública</dt>
+                                <dd class="col-7"><code>/pagina/{{ pagina.slug }}</code></dd>
+
+                                <dt class="col-5">Criado em</dt>
+                                <dd class="col-7">{{ formatarDataPtBr(pagina.cadastrado_em) }}</dd>
+
+                                <dt class="col-5">Atualizado em</dt>
+                                <dd class="col-7">{{ formatarDataPtBr(pagina.atualizado_em) }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card h-100">
+                        <div class="card-header bg-transparent fw-semibold">
+                            <i class="fas fa-align-left me-2 text-secondary"></i>Conteúdo
+                        </div>
+                        <div class="card-body">
+                            {% if pagina.resumo %}
+                            <p class="lead text-muted">{{ pagina.resumo }}</p>
+                            {% endif %}
+
+                            <div class="pagina-conteudo">
+                                {{ pagina.conteudo | raw }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %} {% block conteudo %}
+<section class="bg-light border-bottom py-5">
+  <div class="container">
+    <div class="text-center">
+      <h1 class="h2 mb-1">{{ categoria.nome }}</h1>
+      {% if categoria.descricao %}
+      <p class="lead text-muted mb-0">{{ categoria.descricao }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="fw-bold mb-0">
+          <i class="{{ categoria.icone ?: 'fas fa-folder' }} text-primary me-2"></i>
+          Posts da categoria
+        </h2>
+        <span class="badge bg-primary-subtle text-primary-emphasis">
+          {{ posts|length }} {{ posts|length == 1 ? 'post' : 'posts' }}
+        </span>
+      </div>
+      <hr class="mb-4">
+
+      <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for post in posts %}
+        <div class="col">
+          {% include '_fragmentos/card_post.html' with {post: post} %}
+        </div>
+        {% else %}
+        <div class="col-12">
+          <div class="alert alert-info mb-0">
+            <i class="fas fa-circle-info me-2"></i>
+            Ainda não há posts publicados em
+            <strong>{{ categoria.nome }}</strong>.
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      {% include '_fragmentos/aside.html' %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'layout.html' %}
+
+{% macro campo(configuracao) %}
+{% set chave = configuracao.chave %}
+{% set tipo = configuracao.tipo ?? 'text' %}
+{% set valor = configuracao.valor ?? '' %}
+{% set nome = 'config[' ~ chave ~ ']' %}
+{% set id = 'config-' ~ chave %}
+{% set rotulo = configuracao.descricao ?: chave %}
+
+<div class="col-12">
+    <label for="{{ id }}" class="form-label fw-semibold d-flex align-items-center gap-2">
+        <code class="bg-light text-dark px-2 py-1 rounded">{{ chave }}</code>
+    </label>
+
+    {% if tipo == 'textarea' %}
+    <textarea name="{{ nome }}" id="{{ id }}" class="form-control" rows="3"
+        placeholder="{{ rotulo }}">{{ old(nome, valor) }}</textarea>
+
+    {% elseif tipo == 'boolean' %}
+    {% set atual = old(nome, valor) %}
+    <select name="{{ nome }}" id="{{ id }}" class="form-select">
+        <option value="1" {% if atual == '1' or atual == 'true' or atual == 'sim' %}selected{% endif %}>Sim
+        </option>
+        <option value="0" {% if atual != '1' and atual != 'true' and atual != 'sim' %}selected{% endif %}>Não
+        </option>
+    </select>
+
+    {% elseif tipo == 'number' %}
+    <input type="number" name="{{ nome }}" id="{{ id }}" class="form-control" value="{{ old(nome, valor) }}"
+        placeholder="{{ rotulo }}">
+
+    {% elseif tipo == 'email' %}
+    <input type="email" name="{{ nome }}" id="{{ id }}" class="form-control" value="{{ old(nome, valor) }}"
+        placeholder="contato@exemplo.com">
+
+    {% elseif tipo == 'url' %}
+    <input type="url" name="{{ nome }}" id="{{ id }}" class="form-control" value="{{ old(nome, valor) }}"
+        placeholder="https://exemplo.com">
+
+    {% elseif tipo == 'color' %}
+    <div class="input-group">
+        <input type="color" class="form-control form-control-color" value="{{ old(nome, valor) ?: '#000000' }}"
+            id="{{ id }}-color" aria-label="Seletor de cor">
+        <input type="text" name="{{ nome }}" id="{{ id }}" class="form-control" value="{{ old(nome, valor) }}"
+            placeholder="#000000">
+    </div>
+
+    {% elseif tipo == 'email_contato' %}
+    <div class="input-group">
+        <span class="input-group-text bg-transparent"><i class="fas fa-envelope text-muted"></i></span>
+        <input type="text" name="{{ nome }}" id="{{ id }}" class="form-control" value="{{ old(nome, valor) }}"
+            placeholder="mailto:contato@exemplo.com">
+    </div>
+    <div class="form-text">Use o formato <code>mailto:email@exemplo.com</code>.</div>
+
+    {% else %}
+    <input type="text" name="{{ nome }}" id="{{ id }}" class="form-control" value="{{ old(nome, valor) }}"
+        placeholder="{{ rotulo }}">
+    {% endif %}
+
+    {% if tipo != 'textarea' and tipo != 'email_contato' %}
+    <div class="form-text">{{ rotulo }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px;">
+                    <i class="fas fa-sliders fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">Configurações de {{ rotuloGrupo }}</h3>
+                    <p class="text-muted small mb-0">
+                        <code>{{ grupo }}</code> &middot; {{ configuracoes|length }}
+                        {{ configuracoes|length == 1 ? 'chave' : 'chaves' }}
+                    </p>
+                </div>
+            </div>
+            <a href="{{ url('/admin/configuracoes') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+
+        <form method="post" novalidate action="{{ url('/admin/configuracoes/' ~ grupo ~ '/atualizar') }}">{{ csrf_field() }}
+            <div class="card-body">
+
+                {{ flash() | raw }}
+
+                <div class="row g-3">
+                    {% for configuracao in configuracoes %}
+                    {{ _self.campo(configuracao) }}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card-footer bg-transparent border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ url('/admin/configuracoes') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button class="btn btn-primary px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Salvar configurações
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

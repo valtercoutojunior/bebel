@@ -1,0 +1,319 @@
+{% extends 'layout.html' %}
+
+{% block estilos %}
+<style>
+    .image-preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+
+    .image-preview-card {
+        position: relative;
+        border: 1px solid #dee2e6;
+        border-radius: 1rem;
+        overflow: hidden;
+        background: #ffffff;
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .image-preview-card.featured {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+
+    .image-preview-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .image-preview-label {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        background: rgba(13, 110, 253, 0.95);
+        color: #ffffff;
+        font-size: 0.78rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .image-remove-btn {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: 3;
+        width: 2rem;
+        height: 2rem;
+        border: 0;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.16);
+    }
+
+    .image-preview-caption {
+        padding: 0.85rem 0.85rem 0.95rem;
+        font-size: 0.88rem;
+        color: #495057;
+        flex: 1;
+    }
+
+    .preview-imagem {
+        width: 100% !important;
+        height: 300px !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        border-radius: 8px;
+        border: 2px dashed #dee2e6;
+        padding: 4px;
+        background: #f8f9fa;
+    }
+
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        padding: 1.25rem;
+        text-align: center;
+        background: #f8f9fa;
+        cursor: pointer;
+        transition: border-color 0.2s;
+    }
+
+    .upload-area:hover {
+        border-color: var(--bs-primary);
+    }
+
+    .ordem-hint {
+        font-size: 0.78rem;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="card col-12">
+        <div class="card-header mt-3 bg-transparent border-0">
+            <h3 class="card-title">
+                {{ carousel.titulo ?? 'Detalhes do Carousel' }}
+            </h3>
+            <p class="text-muted mb-0">
+                Veja aqui todos os detalhes do carousel selecionado
+            </p>
+        </div>
+        <div class="card-body">
+
+            {% if carousel.imagem %}
+            <div class="mb-4 text-center bg-light p-3 rounded border">
+                <label class="form-label d-block text-start text-muted fw-bold">Imagem de Capa</label>
+                <img id="previewAtual" src="{{ url(carousel.imagem) }}"
+                    class="img-fluid rounded shadow-sm preview-imagem" alt="carousel.titulo">
+            </div>
+            {% endif %}
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Título</label>
+                    <input type="text" class="form-control" value="{{ carousel.titulo ?? 'Não informado' }}" disabled>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Subtítulo</label>
+                    <input type="text" class="form-control" value="{{ carousel.subtitulo ?? 'Não informado' }}"
+                        disabled>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Descrição</label>
+                <textarea class="form-control" rows="3" style="resize: none;"
+                    disabled>{{ carousel.descricao ?? 'Não informado' }}</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label fw-bold">Link / URL de Destino</label>
+                    <input type="text" class="form-control" value="{{ carousel.url ?? 'Não informado' }}" disabled>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Ordem</label>
+                    <input type="text" class="form-control" value="{{ carousel.ordem }}" disabled>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Status</label>
+                    <div>
+                        {% if carousel.status == 'ativo' %}
+                        <span class="badge bg-success fs-6">Ativo</span>
+                        {% else %}
+                        <span class="badge bg-danger fs-6">Inativo</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Início da Publicação</label>
+                    <input type="text" class="form-control"
+                        value="{{ carousel.inicio_publicacao ? formatarDataPtBr(carousel.inicio_publicacao) : 'Imediato' }}"
+                        disabled>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Fim da Publicação</label>
+                    <input type="text" class="form-control"
+                        value="{{ carousel.fim_publicacao ? formatarDataPtBr(carousel.fim_publicacao) : 'Sem expiração' }}"
+                        disabled>
+                </div>
+            </div>
+
+            <h6 class="fw-bold mt-4 mb-3"><i class="fas fa-palette me-2"></i>Personalização do Carrossel</h6>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Mostrar Título</label>
+                    <div>
+                        {% if carousel.mostrar_titulo %}
+                        <span class="badge bg-success fs-6">Sim</span>
+                        {% else %}
+                        <span class="badge bg-danger fs-6">Não</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Mostrar Subtítulo</label>
+                    <div>
+                        {% if carousel.mostrar_subtitulo %}
+                        <span class="badge bg-success fs-6">Sim</span>
+                        {% else %}
+                        <span class="badge bg-danger fs-6">Não</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Mostrar Botão</label>
+                    <div>
+                        {% if carousel.mostrar_botao %}
+                        <span class="badge bg-success fs-6">Sim</span>
+                        {% else %}
+                        <span class="badge bg-danger fs-6">Não</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Título — Cor</label>
+                    <input type="text" class="form-control" value="{{ carousel.titulo_cor ?? 'Não informado' }}"
+                        disabled>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Título — Posição</label>
+                    <input type="text" class="form-control" value="{{ carousel.titulo_posicao ?? 'Não informado' }}"
+                        disabled>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Botão — Texto</label>
+                    <input type="text" class="form-control" value="{{ carousel.botao ?? 'Não informado' }}" disabled>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Subtítulo — Cor</label>
+                    <input type="text" class="form-control" value="{{ carousel.subtitulo_cor ?? 'Não informado' }}"
+                        disabled>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Subtítulo — Posição</label>
+                    <input type="text" class="form-control" value="{{ carousel.subtitulo_posicao ?? 'Não informado' }}"
+                        disabled>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Botão — Cor</label>
+                    <input type="text" class="form-control" value="{{ carousel.botao_cor ?? 'Não informado' }}"
+                        disabled>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Botão — Posição</label>
+                    <input type="text" class="form-control" value="{{ carousel.botao_posicao ?? 'Não informado' }}"
+                        disabled>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Cadastrado em</label>
+                    <input type="text" class="form-control" value="{{ formatarDataPtBr(carousel.cadastrado_em) }}"
+                        disabled>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Atualizado em</label>
+                    <input type="text" class="form-control" value="{{ formatarDataPtBr(carousel.atualizado_em) }}"
+                        disabled>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card-footer bg-transparent border-0">
+            <div class="d-flex justify-content-between pb-3">
+                <a href="{{ url('/admin/carousels') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar para Carousels
+                </a>
+
+                <a href="{{ url('/admin/carousel/editar/'~carousel.id) }}" class="btn btn-warning">
+                    <i class="fas fa-edit me-1"></i>Editar Carousel
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function previewImagem(input) {
+        const preview = document.getElementById('previewAtual');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.classList.remove('d-none');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

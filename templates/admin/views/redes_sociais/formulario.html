@@ -1,0 +1,187 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-lg-11 col-xl-10 col-xxl-8 mx-auto shadow-sm">
+        <div class="card-header pt-4 pb-3 bg-transparent border-0">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px;">
+                    <i class="fas fa-share-nodes fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">{{ rede is defined ? 'Editar Rede Social' : 'Nova Rede Social' }}</h3>
+                    <p class="text-muted small mb-0">
+                        {{ rede is defined
+                        ? 'Atualize o link de "' ~ rede.nome ~ '"'
+                        : 'Escolha uma rede conhecida ou preencha manualmente' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" novalidate
+            action="{{ rede is defined ? url('/admin/rede-social/atualizar/' ~ rede.id) : url('/admin/rede-social/armazenar') }}">{{ csrf_field() }}
+            <div class="card-body pt-2">
+
+                {{ flash() | raw }}
+
+                {% if rede is not defined %}
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Redes conhecidas</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for chave, dados in conhecidas %}
+                        <button type="button" class="btn btn-outline-secondary btn-sm btn-conhecida"
+                            data-slug="{{ chave }}" data-nome="{{ dados.nome }}" data-icone="{{ dados.icone }}"
+                            data-url="{{ dados.url }}">
+                            <i class="{{ dados.icone }} me-1"></i>{{ dados.nome }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <div class="form-text">Clique em uma rede para preencher o formulário automaticamente.</div>
+                </div>
+                <hr>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-md-8 mb-4">
+                        <label for="nome" class="form-label fw-semibold">Nome</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-font text-muted"></i></span>
+                            <input type="text" name="nome" id="nome" class="{{ classeErro('nome') }}"
+                                placeholder="Ex: GitHub" value="{{ old('nome', rede.nome ?? '') }}" autofocus
+                                required>
+                            {{ erro('nome') }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="status" class="form-label fw-semibold">Status</label>
+                        {% set statusAtual = old('status', rede.status ?? 'ativo') %}
+                        <select name="status" id="status" class="{{ classeErro('status', 'form-select') }}">
+                            <option value="ativo" {% if statusAtual == 'ativo' %}selected{% endif %}>Ativa</option>
+                            <option value="inativo" {% if statusAtual == 'inativo' %}selected{% endif %}>Inativa</option>
+                        </select>
+                        {{ erro('status') }}
+                        <div class="form-text">Apenas redes ativas são exibidas no site.</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8 mb-4">
+                        <label for="url" class="form-label fw-semibold">URL</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-link text-muted"></i></span>
+                            <input type="text" name="url" id="url" class="{{ classeErro('url') }}"
+                                placeholder="https://github.com/seu-usuario"
+                                value="{{ old('url', rede.url ?? '') }}" required>
+                            {{ erro('url') }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="ordem" class="form-label fw-semibold">Ordem</label>
+                        <input type="number" name="ordem" id="ordem" class="{{ classeErro('ordem') }}" min="0"
+                            placeholder="{{ proximaOrdem ?? 1 }}"
+                            value="{{ old('ordem', rede.ordem ?? proximaOrdem ?? 1) }}">
+                        {{ erro('ordem') }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="icone" class="form-label fw-semibold">Ícone</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent">
+                                <i class="{{ old('icone', rede.icone ?? '') ?: 'fas fa-link' }}"
+                                    id="icone-preview-icon"></i>
+                            </span>
+                            <input type="text" name="icone" id="icone" class="{{ classeErro('icone') }}"
+                                placeholder="Ex: fab fa-github" value="{{ old('icone', rede.icone ?? '') }}">
+                            {{ erro('icone') }}
+                        </div>
+                        <div class="form-text">Classe do Font Awesome.</div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="slug" class="form-label fw-semibold">
+                            Slug
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal ms-1">gerado
+                                automaticamente</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-hashtag text-muted"></i></span>
+                            <input type="text" name="slug" id="slug" class="{{ classeErro('slug') }}" placeholder="github"
+                                value="{{ old('slug', rede.slug ?? '') }}">
+                            {{ erro('slug') }}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0 pb-4">
+                <div class="d-flex justify-content-between py-2">
+                    <a href="{{ url('/admin/redes-sociais') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button class="btn btn-primary px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Salvar rede social
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function definirValor(campo, valor) {
+        document.getElementById(campo).value = valor;
+    }
+
+    document.querySelectorAll('.btn-conhecida').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            definirValor('nome', this.dataset.nome);
+            definirValor('slug', this.dataset.slug);
+            definirValor('icone', this.dataset.icone);
+            definirValor('url', this.dataset.url);
+            document.getElementById('icone-preview-icon').className = this.dataset.icone;
+
+            document.querySelectorAll('.btn-conhecida').forEach(function (outro) {
+                outro.classList.remove('active');
+            });
+            this.classList.add('active');
+        });
+    });
+
+    document.getElementById('nome').addEventListener('input', function () {
+        const slug = document.getElementById('slug');
+        if (slug.dataset.auto !== 'false') {
+            slug.value = gerarSlug(this.value);
+        }
+    });
+
+    document.getElementById('slug').addEventListener('input', function () {
+        this.dataset.auto = 'false';
+    });
+
+    function gerarSlug(texto) {
+        return texto
+            .toString()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-');
+    }
+
+    const campoIcone = document.getElementById('icone');
+    campoIcone.addEventListener('input', function () {
+        document.getElementById('icone-preview-icon').className = this.value.trim() || 'fas fa-link';
+    });
+</script>
+{% endblock %}

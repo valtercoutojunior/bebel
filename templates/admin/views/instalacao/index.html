@@ -1,0 +1,302 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                style="width: 56px; height: 56px;">
+                <i class="bi bi-gear-wide-connected fs-3"></i>
+            </div>
+            <div>
+                <h1 class="h3 mb-1">{{ titulo }}</h1>
+                <p class="text-muted mb-0">{{ subtitulo }}</p>
+            </div>
+        </div>
+        <span class="badge text-bg-success fs-6 px-3 py-2">
+            <i class="bi bi-shield-check me-1"></i>Instalado
+        </span>
+    </div>
+
+    {{ flash() | raw }}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-transparent">
+                    <h2 class="h5 mb-1">Configurações do projeto</h2>
+                    <p class="text-muted small mb-0">Estas alterações são gravadas no arquivo <code>.env</code> e aplicadas na próxima requisição.</p>
+                </div>
+
+                <form method="post" action="{{ url('/admin/instalacao/atualizar') }}" novalidate>
+                    {{ csrf_field() }}
+
+                    <div class="card-body">
+                        <h3 class="h6 text-uppercase text-primary fw-bold mb-3">Projeto e ambiente</h3>
+
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label for="site_nome" class="form-label fw-semibold">Nome do projeto/site</label>
+                                <input type="text" class="form-control" id="site_nome" name="site_nome"
+                                    value="{{ dados.site_nome }}" maxlength="150" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="app_env" class="form-label fw-semibold">Ambiente</label>
+                                <select class="form-select" id="app_env" name="app_env">
+                                    <option value="development" {% if dados.app_env == 'development' %}selected{% endif %}>Desenvolvimento</option>
+                                    <option value="testing" {% if dados.app_env == 'testing' %}selected{% endif %}>Teste</option>
+                                    <option value="production" {% if dados.app_env == 'production' %}selected{% endif %}>Produção</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="site_descricao" class="form-label fw-semibold">Descrição do site</label>
+                                <textarea class="form-control" id="site_descricao" name="site_descricao" rows="2" maxlength="255">{{ dados.site_descricao }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="url_producao" class="form-label fw-semibold">URL de produção</label>
+                                <input type="url" class="form-control" id="url_producao" name="url_producao"
+                                    value="{{ dados.url_producao }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="url_desenvolvimento" class="form-label fw-semibold">URL de desenvolvimento</label>
+                                <input type="url" class="form-control" id="url_desenvolvimento" name="url_desenvolvimento"
+                                    value="{{ dados.url_desenvolvimento }}" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="base_path" class="form-label fw-semibold">Caminho base</label>
+                                <input type="text" class="form-control" id="base_path" name="base_path"
+                                    value="{{ dados.base_path }}" placeholder="/meu-blog ou vazio">
+                                <div class="form-text">Use <code>/meu-blog</code> quando o sistema estiver em uma subpasta. Na raiz do domínio, deixe vazio.</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h3 class="h6 text-uppercase text-primary fw-bold mb-3">Conta do super administrador</h3>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="admin_nome" class="form-label fw-semibold">Nome</label>
+                                <input type="text" class="form-control" id="admin_nome" name="admin_nome"
+                                    value="{{ dados.admin_nome }}" maxlength="150" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="admin_email" class="form-label fw-semibold">E-mail de acesso</label>
+                                <input type="email" class="form-control" id="admin_email" name="admin_email"
+                                    value="{{ dados.admin_email }}" maxlength="150" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="admin_senha" class="form-label fw-semibold">Nova senha <span class="text-muted fw-normal">(opcional)</span></label>
+                                <input type="password" class="form-control" id="admin_senha" name="admin_senha"
+                                    autocomplete="new-password">
+                                <div class="form-text">Deixe em branco para manter a senha atual. Mínimo de 8 caracteres.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="admin_senha_confirma" class="form-label fw-semibold">Confirmar nova senha</label>
+                                <input type="password" class="form-control" id="admin_senha_confirma" name="admin_senha_confirma"
+                                    autocomplete="new-password">
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h3 class="h6 text-uppercase text-primary fw-bold mb-3">E-mail</h3>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="email_remetente" class="form-label fw-semibold">E-mail remetente</label>
+                                <input type="email" class="form-control" id="email_remetente" name="email_remetente"
+                                    value="{{ dados.email_remetente }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email_remetente_nome" class="form-label fw-semibold">Nome do remetente</label>
+                                <input type="text" class="form-control" id="email_remetente_nome" name="email_remetente_nome"
+                                    value="{{ dados.email_remetente_nome }}" maxlength="150" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email_contato" class="form-label fw-semibold">E-mail de contato</label>
+                                <input type="email" class="form-control" id="email_contato" name="email_contato"
+                                    value="{{ dados.email_contato }}" required>
+                                <div class="form-text">Recebe mensagens do formulário de contato.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="mail_transport" class="form-label fw-semibold">Transporte</label>
+                                <select class="form-select" id="mail_transport" name="mail_transport">
+                                    <option value="smtp" {% if dados.mail_transport == 'smtp' %}selected{% endif %}>SMTP</option>
+                                    <option value="mail" {% if dados.mail_transport == 'mail' %}selected{% endif %}>Função mail() do PHP</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="camposSmtp" class="row g-3 mt-1">
+                            <div class="col-md-6">
+                                <label for="mail_host" class="form-label fw-semibold">Servidor SMTP</label>
+                                <input type="text" class="form-control" id="mail_host" name="mail_host"
+                                    value="{{ dados.mail_host }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="mail_port" class="form-label fw-semibold">Porta</label>
+                                <input type="number" class="form-control" id="mail_port" name="mail_port"
+                                    value="{{ dados.mail_port }}" min="1" max="65535">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="mail_encryption" class="form-label fw-semibold">Criptografia</label>
+                                <select class="form-select" id="mail_encryption" name="mail_encryption">
+                                    <option value="tls" {% if dados.mail_encryption == 'tls' %}selected{% endif %}>TLS</option>
+                                    <option value="ssl" {% if dados.mail_encryption == 'ssl' %}selected{% endif %}>SSL</option>
+                                    <option value="none" {% if dados.mail_encryption == 'none' %}selected{% endif %}>Sem criptografia</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="mail_username" class="form-label fw-semibold">Usuário SMTP</label>
+                                <input type="text" class="form-control" id="mail_username" name="mail_username"
+                                    value="{{ dados.mail_username }}" autocomplete="off">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="mail_password" class="form-label fw-semibold">Senha SMTP <span class="text-muted fw-normal">(opcional)</span></label>
+                                <input type="password" class="form-control" id="mail_password" name="mail_password"
+                                    autocomplete="new-password" placeholder="Deixe em branco para manter">
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="mail_auth" name="mail_auth" value="1"
+                                        {% if dados.mail_auth %}checked{% endif %}>
+                                    <label class="form-check-label" for="mail_auth">O servidor exige autenticação com usuário e senha</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h3 class="h6 text-uppercase text-primary fw-bold mb-3">Banco de dados</h3>
+
+                        <div class="alert alert-info d-flex gap-2 align-items-start">
+                            <i class="bi bi-info-circle-fill mt-1"></i>
+                            <div class="small">
+                                Host, nome do banco e usuário são somente leitura. Para apontar o sistema para outro banco,
+                                edite o <code>.env</code> ou refaça a instalação em um ambiente controlado.
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="db_host" class="form-label fw-semibold">Host</label>
+                                <input type="text" class="form-control" id="db_host" value="{{ dados.db_host }}" readonly>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="db_port" class="form-label fw-semibold">Porta</label>
+                                <input type="text" class="form-control" id="db_port" value="{{ dados.db_port }}" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="db_name" class="form-label fw-semibold">Banco</label>
+                                <input type="text" class="form-control" id="db_name" value="{{ dados.db_name }}" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="db_user" class="form-label fw-semibold">Usuário</label>
+                                <input type="text" class="form-control" id="db_user" value="{{ dados.db_user }}" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="db_pass" class="form-label fw-semibold">Senha <span class="text-muted fw-normal">(opcional)</span></label>
+                                <input type="password" class="form-control" id="db_pass" name="db_pass"
+                                    autocomplete="new-password" placeholder="Deixe em branco para manter">
+                                <div class="form-text">Ao informar uma nova senha, a conexão é testada antes de salvar.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-transparent d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="text-muted small">As senhas em branco permanecem inalteradas.</span>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-1"></i>Salvar configurações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-transparent">
+                    <h2 class="h5 mb-0">Status da instalação</h2>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0 d-grid gap-3">
+                        <li>
+                            <div class="text-muted small text-uppercase fw-semibold">Instalado em</div>
+                            <div class="fw-semibold">{{ instaladoEm ?: '—' }}</div>
+                        </li>
+                        <li>
+                            <div class="text-muted small text-uppercase fw-semibold">Versão</div>
+                            <div class="fw-semibold">{{ lock.versao|default('—') }}</div>
+                        </li>
+                        <li>
+                            <div class="text-muted small text-uppercase fw-semibold">Ambiente</div>
+                            <div class="fw-semibold">{{ dados.app_env|capitalize }}</div>
+                        </li>
+                        <li>
+                            <div class="text-muted small text-uppercase fw-semibold">Banco de dados</div>
+                            <div class="fw-semibold text-break">{{ dados.db_name }} <span class="text-muted fw-normal">em</span> {{ dados.db_host }}:{{ dados.db_port }}</div>
+                        </li>
+                        <li>
+                            <div class="text-muted small text-uppercase fw-semibold">Super administrador</div>
+                            <div class="fw-semibold text-break">{{ lock.superadmin_email|default(dados.admin_email) }}</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-warning-subtle">
+                <div class="card-header bg-transparent">
+                    <h2 class="h5 mb-0">Manutenção</h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">
+                        Aplica os arquivos <code>.sql</code> pendentes em <code>migrations/arquivos</code>.
+                        O baseline já foi executado na instalação.
+                    </p>
+                    <form method="post" action="{{ url('/admin/instalacao/migracoes') }}" id="formMigracoes">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn btn-outline-warning w-100">
+                            <i class="bi bi-database-gear me-1"></i>Aplicar migrations pendentes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    "use strict";
+
+    var transport = document.getElementById("mail_transport");
+    var camposSmtp = document.getElementById("camposSmtp");
+
+    function atualizarTransporte() {
+        if (!transport || !camposSmtp) {
+            return;
+        }
+
+        camposSmtp.style.display = transport.value === "smtp" ? "" : "none";
+    }
+
+    if (transport) {
+        transport.addEventListener("change", atualizarTransporte);
+        atualizarTransporte();
+    }
+
+    var formMigracoes = document.getElementById("formMigracoes");
+
+    if (formMigracoes) {
+        formMigracoes.addEventListener("submit", function (evento) {
+            if (!window.confirm("Aplicar agora as migrations pendentes no banco de dados?")) {
+                evento.preventDefault();
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

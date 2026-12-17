@@ -1,0 +1,152 @@
+<script>
+(function () {
+    function mascararTelefone(valor) {
+        var digitos = valor.replace(/\D/g, '').slice(0, 11);
+        if (digitos.length <= 2) {
+            return digitos;
+        }
+
+        var ddd = digitos.slice(0, 2);
+        var restante = digitos.slice(2);
+
+        if (digitos.length <= 10) {
+            return '(' + ddd + ') ' +
+                (restante.length > 4 ? restante.slice(0, 4) + '-' + restante.slice(4) : restante);
+        }
+
+        return '(' + ddd + ') ' +
+            (restante.length > 5 ? restante.slice(0, 5) + '-' + restante.slice(5) : restante);
+    }
+
+    function mascararCpf(valor) {
+        var digitos = valor.replace(/\D/g, '').slice(0, 11);
+        var formatado = digitos;
+
+        if (digitos.length > 3) {
+            formatado = digitos.slice(0, 3) + '.' + digitos.slice(3);
+        }
+        if (digitos.length > 6) {
+            formatado = formatado.slice(0, 7) + '.' + formatado.slice(7);
+        }
+        if (digitos.length > 9) {
+            formatado = formatado.slice(0, 11) + '-' + formatado.slice(11);
+        }
+
+        return formatado;
+    }
+
+    function mascararCep(valor) {
+        var digitos = valor.replace(/\D/g, '').slice(0, 8);
+        if (digitos.length <= 5) {
+            return digitos;
+        }
+        return digitos.slice(0, 5) + '-' + digitos.slice(5);
+    }
+
+    function preencherSeVazio(id, valor) {
+        var campo = document.getElementById(id);
+        if (campo && !campo.value) {
+            campo.value = valor || '';
+        }
+    }
+
+    function consultarCep(input) {
+        var cep = input.value.replace(/\D/g, '');
+
+        if (cep.length !== 8) {
+            return;
+        }
+
+        fetch('https://viacep.com.br/ws/' + cep + '/json/')
+            .then(function (resposta) { return resposta.json(); })
+            .then(function (dados) {
+                if (dados.erro) {
+                    return;
+                }
+
+                preencherSeVazio('endereco', dados.logradouro);
+                preencherSeVazio('bairro', dados.bairro);
+                preencherSeVazio('cidade', dados.localidade);
+                preencherSeVazio('uf', dados.uf);
+
+                var numero = document.getElementById('numero');
+                if (numero) {
+                    numero.focus();
+                }
+            })
+            .catch(function () {});
+    }
+
+    function inicializar(scope) {
+        scope = scope || document;
+
+        var avatarInput = scope.querySelector('#avatarUsuario');
+        var preview = scope.querySelector('#preview-avatar-usuario');
+        var remover = scope.querySelector('#remover_avatar');
+
+        if (avatarInput && preview && !avatarInput.dataset.vinculado) {
+            avatarInput.dataset.vinculado = '1';
+
+            avatarInput.addEventListener('change', function (event) {
+                var arquivo = event.target.files && event.target.files[0];
+                if (!arquivo) {
+                    return;
+                }
+
+                var leitor = new FileReader();
+                leitor.onload = function (e) {
+                    preview.src = e.target.result;
+                };
+                leitor.readAsDataURL(arquivo);
+
+                if (remover) {
+                    remover.checked = false;
+                }
+            });
+        }
+
+        if (remover && preview && !remover.dataset.vinculado) {
+            remover.dataset.vinculado = '1';
+
+            remover.addEventListener('change', function () {
+                if (remover.checked) {
+                    preview.src = preview.getAttribute('data-avatar-padrao') || preview.src;
+                }
+            });
+        }
+
+        var telefone = scope.querySelector('#telefone');
+        if (telefone && !telefone.dataset.vinculado) {
+            telefone.dataset.vinculado = '1';
+            telefone.addEventListener('input', function () {
+                this.value = mascararTelefone(this.value);
+            });
+        }
+
+        var cpf = scope.querySelector('#cpf');
+        if (cpf && !cpf.dataset.vinculado) {
+            cpf.dataset.vinculado = '1';
+            cpf.addEventListener('input', function () {
+                this.value = mascararCpf(this.value);
+            });
+        }
+
+        var cep = scope.querySelector('#cep');
+        if (cep && !cep.dataset.vinculado) {
+            cep.dataset.vinculado = '1';
+            cep.addEventListener('input', function () {
+                this.value = mascararCep(this.value);
+            });
+            cep.addEventListener('blur', function () {
+                consultarCep(this);
+            });
+        }
+    }
+
+    window.inicializarFormularioUsuario = inicializar;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        inicializar(document);
+    });
+})();
+</script>

@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% set cfg = config|default({}) %}
+{% set emailContato = cfg['contato_email'] ?? cfg['rodape_email'] ?? '' %}
+{% set telefoneContato = cfg['contato_telefone'] ?? cfg['rodape_telefone'] ?? '' %}
+{% set enderecoContato = cfg['contato_endereco'] ?? cfg['rodape_endereco'] ?? '' %}
+{% set whatsapp = cfg['contato_whatsapp'] ?? '' %}
+
+{% block conteudo %}
+<section class="bg-light border-bottom py-5">
+  <div class="container">
+    <div class="text-center">
+      <h1 class="h2 mb-1">{{ pagina ? pagina.titulo : (cfg['contato_titulo']|default('Contato')) }}</h1>
+      <p class="lead text-muted mb-0">
+        {{ cfg['contato_subtitulo']|default('Preencha o formulário e retornaremos assim que possível.') }}
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <div class="card shadow-sm border-0 p-4">
+          <h2 class="h5 mb-4"><i class="fas fa-paper-plane me-2 text-primary"></i>Envie sua mensagem</h2>
+
+          <form method="post" action="{{ url('/contato') }}" novalidate>
+            {{ csrf_field() }}
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="nome" class="form-label">Nome <span class="text-danger">*</span></label>
+                <input type="text" name="nome" id="nome" class="{{ classeErro('nome') }}"
+                  value="{{ old('nome') }}" placeholder="Seu nome completo" maxlength="150" required />
+                {{ erro('nome') }}
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="email" class="form-label">E-mail <span class="text-danger">*</span></label>
+                <input type="email" name="email" id="email" class="{{ classeErro('email') }}"
+                  value="{{ old('email') }}" placeholder="voce@exemplo.com.br" maxlength="150" required />
+                {{ erro('email') }}
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="telefone" class="form-label">Telefone</label>
+                <input type="text" name="telefone" id="telefone" class="{{ classeErro('telefone') }}"
+                  value="{{ old('telefone') }}" placeholder="(11) 99999-9999" maxlength="30" />
+                {{ erro('telefone') }}
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="assunto" class="form-label">Assunto <span class="text-danger">*</span></label>
+                <input type="text" name="assunto" id="assunto" class="{{ classeErro('assunto') }}"
+                  value="{{ old('assunto') }}" placeholder="Sobre o que deseja falar?" maxlength="255" required />
+                {{ erro('assunto') }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="mensagem" class="form-label">Mensagem <span class="text-danger">*</span></label>
+              <textarea name="mensagem" id="mensagem" rows="6" class="{{ classeErro('mensagem') }}"
+                placeholder="Escreva sua mensagem..." style="resize: none;" minlength="10" maxlength="5000"
+                required>{{ old('mensagem') }}</textarea>
+              {{ erro('mensagem') }}
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-paper-plane me-1"></i>Enviar mensagem
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-primary text-white">
+            <h2 class="h6 mb-0"><i class="fas fa-address-book me-2"></i>Dados de contato</h2>
+          </div>
+          <div class="card-body">
+            <ul class="list-unstyled mb-0">
+              {% if enderecoContato %}
+              <li class="d-flex mb-3">
+                <i class="fas fa-location-dot text-primary me-3 mt-1"></i>
+                <span>{{ enderecoContato }}</span>
+              </li>
+              {% endif %}
+
+              {% if telefoneContato %}
+              <li class="d-flex mb-3">
+                <i class="fas fa-phone text-primary me-3 mt-1"></i>
+                <span>{{ telefoneContato }}</span>
+              </li>
+              {% endif %}
+
+              {% if whatsapp %}
+              <li class="d-flex mb-3">
+                <i class="fab fa-whatsapp text-primary me-3 mt-1"></i>
+                <a href="https://wa.me/55{{ whatsapp }}" target="_blank" rel="noopener">{{ whatsapp }}</a>
+              </li>
+              {% endif %}
+
+              {% if emailContato %}
+              <li class="d-flex mb-3">
+                <i class="fas fa-envelope text-primary me-3 mt-1"></i>
+                <a href="mailto:{{ emailContato }}">{{ emailContato }}</a>
+              </li>
+              {% endif %}
+
+              {% if cfg['contato_horario'] %}
+              <li class="d-flex">
+                <i class="fas fa-clock text-primary me-3 mt-1"></i>
+                <span>{{ cfg['contato_horario'] }}</span>
+              </li>
+              {% endif %}
+            </ul>
+
+            {% if not enderecoContato and not telefoneContato and not emailContato and not whatsapp %}
+            <p class="text-muted mb-0">
+              <i class="fas fa-info-circle me-2"></i>
+              Cadastre os dados de contato em
+              <strong>Configurações &rsaquo; Contato</strong> no painel administrativo.
+            </p>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if redesSociais|default([])|length > 0 %}
+        <div class="card shadow-sm">
+          <div class="card-header bg-dark text-white">
+            <h2 class="h6 mb-0"><i class="fas fa-share-nodes me-2"></i>Redes sociais</h2>
+          </div>
+          <div class="card-body">
+            <div class="d-flex flex-wrap gap-3">
+              {% for rede in redesSociais %}
+              <a href="{{ rede.url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm"
+                title="{{ rede.nome }}">
+                <i class="{{ rede.icone ?: 'fas fa-link' }} me-1"></i>{{ rede.nome }}
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if pagina and pagina.conteudo %}
+        <div class="card shadow-sm">
+          <div class="card-header bg-light">
+            <h2 class="h6 mb-0"><i class="fas fa-circle-info me-2"></i>Informações adicionais</h2>
+          </div>
+          <div class="card-body pagina-conteudo">
+            {{ pagina.conteudo|raw }}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

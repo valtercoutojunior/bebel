@@ -1,0 +1,146 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-lg-11 col-xl-10 col-xxl-8 mx-auto shadow-sm">
+        <div class="card-header pt-4 pb-3 bg-transparent border-0">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px;">
+                    <i class="fas fa-list-ul fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">{{ item is defined ? 'Editar Item' : 'Novo Item' }}</h3>
+                    <p class="text-muted small mb-0">
+                        {{ item is defined
+                        ? 'Atualize o item do menu "' ~ menu.nome ~ '"'
+                        : 'Adicione um item ao menu "' ~ menu.nome ~ '"' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" novalidate
+            action="{{ item is defined
+            ? url('/admin/menu/item/atualizar/' ~ item.id)
+            : url('/admin/menu/item/armazenar/' ~ menu.id) }}">{{ csrf_field() }}
+            <div class="card-body pt-2">
+
+                {{ flash() | raw }}
+
+                <div class="row">
+                    <div class="col-md-8 mb-4">
+                        <label for="titulo" class="form-label fw-semibold">Título</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-font text-muted"></i></span>
+                            <input type="text" name="titulo" id="titulo" class="{{ classeErro('titulo') }}"
+                                placeholder="Ex: Início" value="{{ old('titulo', item.titulo ?? '') }}" autofocus
+                                required>
+                            {{ erro('titulo') }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="ordem" class="form-label fw-semibold">Ordem</label>
+                        <input type="number" name="ordem" id="ordem" class="{{ classeErro('ordem') }}" min="0"
+                            placeholder="{{ proximaOrdem ?? 1 }}" value="{{ old('ordem', item.ordem ?? proximaOrdem ?? 1) }}">
+                        {{ erro('ordem') }}
+                        <div class="form-text">Define a posição de exibição.</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="url" class="form-label fw-semibold">URL</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent"><i class="fas fa-link text-muted"></i></span>
+                        <input type="text" name="url" id="url" class="{{ classeErro('url') }}" list="urls-sugeridos"
+                            placeholder="/posts ou https://exemplo.com" value="{{ old('url', item.url ?? '') }}">
+                        {{ erro('url') }}
+                    </div>
+                    <div class="form-text">
+                        Links internos começam com <code>/</code>. Links externos usam a URL completa.
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <label for="parent_id" class="form-label fw-semibold">Item pai</label>
+                        <select name="parent_id" id="parent_id" class="{{ classeErro('parent_id', 'form-select') }}">
+                            <option value="">— Item principal —</option>
+                            {% set paiAtual = old('parent_id', item.parent_id ?? '') %}
+                            {% for candidato in candidatosPai %}
+                            <option value="{{ candidato.id }}" {% if paiAtual == candidato.id %}selected{% endif %}>
+                                {{ candidato.titulo }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {{ erro('parent_id') }}
+                        <div class="form-text">Crie submenus escolhendo um pai.</div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="target" class="form-label fw-semibold">Abrir em</label>
+                        {% set targetAtual = old('target', item.target ?? '_self') %}
+                        <select name="target" id="target" class="{{ classeErro('target', 'form-select') }}">
+                            <option value="_self" {% if targetAtual == '_self' %}selected{% endif %}>Mesma aba</option>
+                            <option value="_blank" {% if targetAtual == '_blank' %}selected{% endif %}>Nova aba</option>
+                        </select>
+                        {{ erro('target') }}
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="icone" class="form-label fw-semibold">Ícone</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent">
+                                <i class="{{ old('icone', item.icone ?? '') ?: 'fas fa-circle-dot' }}"
+                                    id="icone-preview-icon"></i>
+                            </span>
+                            <input type="text" name="icone" id="icone" class="{{ classeErro('icone') }}"
+                                placeholder="Ex: fas fa-house" value="{{ old('icone', item.icone ?? '') }}">
+                            {{ erro('icone') }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label for="classe_css" class="form-label fw-semibold">Classe CSS</label>
+                    <input type="text" name="classe_css" id="classe_css" class="{{ classeErro('classe_css') }}"
+                        placeholder="Ex: destaque" value="{{ old('classe_css', item.classe_css ?? '') }}">
+                    {{ erro('classe_css') }}
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0 pb-4">
+                <div class="d-flex justify-content-between py-2">
+                    <a href="{{ url('/admin/menu/detalhes/' ~ menu.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button class="btn btn-primary px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Salvar item
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<datalist id="urls-sugeridos">
+    <option value="/"></option>
+    <option value="/posts"></option>
+    <option value="/categorias"></option>
+    <option value="/sobre-nos"></option>
+    <option value="/contato"></option>
+</datalist>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const campoIcone = document.getElementById('icone');
+    const previewIcon = document.getElementById('icone-preview-icon');
+
+    campoIcone.addEventListener('input', function () {
+        previewIcon.className = this.value.trim() || 'fas fa-circle-dot';
+    });
+</script>
+{% endblock %}

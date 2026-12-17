@@ -1,0 +1,223 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-lg-11 col-xl-10 col-xxl-8 mx-auto shadow-sm">
+        <div class="card-header pt-4 pb-3 bg-transparent border-0">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px;">
+                    <i class="fas {{ permissao is defined ? 'fa-pen' : 'fa-key' }} fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">
+                        {{ permissao is defined ? 'Editar Permissão' : 'Nova Permissão' }}
+                    </h3>
+                    <p class="text-muted small mb-0">
+                        {{ permissao is defined
+                        ? 'Atualize os dados da permissão "' ~ permissao.nome ~ '"'
+                        : 'Preencha os dados para cadastrar uma nova permissão' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" novalidate
+            action="{{ permissao is defined ? url('/admin/permissao/atualizar/'~permissao.id) : url('/admin/permissao/armazenar') }}">{{ csrf_field() }}
+            <div class="card-body pt-2">
+
+                {{ flash()}}
+
+                <div class="col-md-12 mb-4">
+                    <label for="nome" class="form-label fw-semibold">Nome</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent"><i class="fas fa-tag text-muted"></i></span>
+                        <input type="text" name="nome" id="nome" class="{{ classeErro('nome') }}"
+                            placeholder="Ex: Gerenciar usuários" value="{{ old('nome', permissao.nome ?? '') }}"
+                            autofocus required>
+                        {{ erro('nome') }}
+                    </div>
+                    <div class="form-text">Nome legível, exibido na listagem de permissões.</div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="label_slug" class="form-label fw-semibold">Label</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-font text-muted"></i></span>
+                            <input type="text" name="label_slug" id="label_slug" class="{{ classeErro('label_slug') }}"
+                                placeholder="Ex: usuarios.gerenciar"
+                                value="{{ old('label_slug', permissao.label_slug ?? '') }}" required>
+                            {{ erro('label_slug') }}
+                        </div>
+                        <div class="form-text">Usado para gerar o slug automaticamente.</div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="slug" class="form-label fw-semibold">
+                            Slug
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal ms-1">gerado
+                                automaticamente</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-link text-muted"></i></span>
+                            <input type="text" name="slug" id="slug" class="{{ classeErro('slug') }}"
+                                placeholder="usuarios_gerenciar" value="{{ old('slug', permissao.slug ?? '') }}">
+                            {{ erro('slug') }}
+                        </div>
+                        <div class="form-text">Identificador único usado no código. Pode ajustar manualmente se
+                            precisar.</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <label for="modulo" class="form-label fw-semibold">Módulo</label>
+                        {% set moduloAtual = old('modulo', permissao.modulo ?? '') %}
+                        <div class="input-group has-validation">
+                            <span class="input-group-text bg-transparent"><i
+                                    class="fas fa-folder text-muted"></i></span>
+                            <select id="modulo" name="modulo" class="{{ classeErro('modulo', 'form-select') }}"
+                                required>
+                                <option value="" disabled {{ moduloAtual=='' ? 'selected' : '' }}>
+                                    {{ modulos is empty ? 'Nenhum módulo cadastrado ainda' : 'Selecione um módulo...' }}
+                                </option>
+                                {% for modulo in modulos %}
+                                <option value="{{ modulo }}" {% if moduloAtual==modulo %}selected{% endif %}>
+                                    {{ modulo|capitalize }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal"
+                                data-bs-target="#modalNovoModulo" title="Cadastrar novo módulo">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                            {{ erro('modulo') }}
+                        </div>
+                        {% if modulos is empty %}
+                        <div class="form-text text-warning">
+                            <i class="fas fa-circle-info me-1"></i>Nenhum módulo existe ainda — clique no
+                            <i class="fas fa-plus mx-1"></i> para criar o primeiro.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label for="descricao" class="form-label fw-semibold mb-0">Descrição</label>
+                        <small class="text-muted" id="contador-descricao">0 / 255</small>
+                    </div>
+                    <textarea name="descricao" id="descricao" class="{{ classeErro('descricao') }}" maxlength="255"
+                        placeholder="Descreva o que essa permissão libera no sistema (opcional)"
+                        style="resize: none; height: 100px;">{{ old('descricao', permissao.descricao ?? '') }}</textarea>
+                    {{ erro('descricao') }}
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0 pb-4">
+                <div class="d-flex justify-content-between py-2">
+                    <a href="{{ url('/admin/permissoes') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button class="btn btn-primary px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Salvar permissão
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Novo Módulo -->
+<div class="modal fade" id="modalNovoModulo" tabindex="-1" aria-labelledby="modalNovoModuloLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalNovoModuloLabel">
+                    <i class="fas fa-folder-plus me-2 text-primary"></i>Novo módulo
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label for="novo_modulo_nome" class="form-label">Nome do módulo</label>
+                <input type="text" class="form-control" id="novo_modulo_nome"
+                    placeholder="Ex: Financeiro, Usuários, Relatórios">
+                <div class="invalid-feedback" id="modulo-erro">Informe o nome do módulo.</div>
+                <div class="form-text">Ele ficará disponível para seleção assim que você salvar esta permissão.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnSalvarModulo">
+                    <i class="fas fa-plus me-1"></i>Adicionar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function gerarSlug(texto) {
+        return texto
+            .toString()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '_')
+            .replace(/-+/g, '_');
+    }
+
+    document.getElementById('label_slug').addEventListener('input', function () {
+        document.getElementById('slug').value = gerarSlug(this.value);
+    });
+
+    document.getElementById('btnSalvarModulo').addEventListener('click', function () {
+        const inputModulo = document.getElementById('novo_modulo_nome');
+        const moduloNome = inputModulo.value.trim();
+        const selectModulo = document.getElementById('modulo');
+
+        if (!moduloNome) {
+            inputModulo.classList.add('is-invalid');
+            return;
+        }
+
+        inputModulo.classList.remove('is-invalid');
+
+        const chaveComparacao = gerarSlug(moduloNome);
+        const existe = Array.from(selectModulo.options).some(
+            opt => gerarSlug(opt.value) === chaveComparacao
+        );
+
+        if (!existe) {
+            const novaOpcao = new Option(moduloNome, moduloNome, true, true);
+            selectModulo.add(novaOpcao);
+        } else {
+            const existente = Array.from(selectModulo.options).find(
+                opt => gerarSlug(opt.value) === chaveComparacao
+            );
+            selectModulo.value = existente.value;
+        }
+
+        inputModulo.value = '';
+        const modalElement = document.getElementById('modalNovoModulo');
+        const modalInstance = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+        modalInstance.hide();
+    });
+
+    // Contador de caracteres da descrição
+    const campoDescricao = document.getElementById('descricao');
+    const contador = document.getElementById('contador-descricao');
+
+    function atualizarContador() {
+        contador.textContent = campoDescricao.value.length + ' / 255';
+    }
+
+    campoDescricao.addEventListener('input', atualizarContador);
+    atualizarContador();
+</script>
+{% endblock %}

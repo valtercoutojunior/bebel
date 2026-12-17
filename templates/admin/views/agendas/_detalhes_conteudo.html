@@ -1,0 +1,86 @@
+{% set classificacao = agenda.classificacao ?: 'primary' %}
+{% set corTexto = classificacao in ['warning', 'light'] ? '#212529' : '#ffffff' %}
+
+<div class="d-flex flex-column flex-grow-1 h-100">
+  <div class="offcanvas-body flex-grow-1">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h4 class="h5 mb-0 text-primary">{{ agenda.titulo }}</h4>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-{{ classificacao }}" style="color: {{ corTexto }};">
+          {{ classificacoesOpcoes[classificacao]|default(classificacao) }}
+        </span>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">
+          {{ statusOpcoes[agenda.status]|default(agenda.status) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <span class="d-block small text-muted">Período</span>
+        <span class="fw-semibold">{{ agenda.formatarPeriodo() }}</span>
+      </div>
+      <div class="col-sm-6">
+        <span class="d-block small text-muted">Responsável</span>
+        <span class="fw-semibold">{{ agenda.usuario ? agenda.usuario.nome : '—' }}</span>
+      </div>
+      <div class="col-sm-6">
+        <span class="d-block small text-muted">Cliente</span>
+        <span class="fw-semibold">{{ agenda.cliente_nome ?: '—' }}</span>
+      </div>
+      <div class="col-sm-6">
+        <span class="d-block small text-muted">Telefone</span>
+        <span class="fw-semibold">{{ agenda.cliente_telefone ?: '—' }}</span>
+      </div>
+      <div class="col-12">
+        <span class="d-block small text-muted">E-mail</span>
+        <span class="fw-semibold">{{ agenda.cliente_email ?: '—' }}</span>
+      </div>
+      <div class="col-12">
+        <span class="d-block small text-muted">Local</span>
+        <span class="fw-semibold">{{ agenda.local ?: '—' }}</span>
+      </div>
+      <div class="col-12">
+        <span class="d-block small text-muted">Descrição</span>
+        <div class="border rounded p-3 bg-body-tertiary">{{ agenda.descricao ?: '—' }}</div>
+      </div>
+      <div class="col-12">
+        <span class="d-block small text-muted">Observações</span>
+        <div class="border rounded p-3 bg-body-tertiary">{{ agenda.observacoes ?: '—' }}</div>
+      </div>
+      <div class="col-sm-6">
+        <span class="d-block small text-muted">Cadastrado em</span>
+        <span class="fw-semibold">{{ formatarDataPtBr(agenda.cadastrado_em) }}</span>
+      </div>
+      <div class="col-sm-6">
+        <span class="d-block small text-muted">Atualizado em</span>
+        <span class="fw-semibold">{{ formatarDataPtBr(agenda.atualizado_em) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-top p-3 d-flex flex-wrap justify-content-between gap-2 bg-body">
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">
+      <i class="fas fa-xmark me-1"></i>Fechar
+    </button>
+    <div class="d-flex flex-wrap gap-2">
+      {% if temPermissao('agendas_editar') %}
+      <a href="{{ url('/admin/agenda/editar/' ~ agenda.id) }}"
+        class="btn btn-primary js-agenda-offcanvas"
+        data-url="{{ url('/admin/agenda/editar/' ~ agenda.id) }}"
+        data-titulo="Editar compromisso">
+        <i class="fas fa-pen me-1"></i>Editar
+      </a>
+      {% endif %}
+      {% if temPermissao('agendas_deletar') %}
+      <form method="post" action="{{ url('/admin/agenda/deletar/' ~ agenda.id) }}"
+        class="js-agenda-confirmar-exclusao">
+        {{ csrf_field() }}
+        <button type="submit" class="btn btn-outline-danger">
+          <i class="fas fa-trash me-1"></i>Excluir
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>

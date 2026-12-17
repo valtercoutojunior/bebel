@@ -1,0 +1,103 @@
+{% set cfg = config|default({}) %}
+{% set itensRodape = menuRodape|default([]) %}
+{% set categorias = categoriasLista|default([]) %}
+{% set redes = redesSociais|default([]) %}
+{% set mostrarCategorias = cfg['rodape_mostrar_categorias'] ?? true %}
+{% set mostrarContato = cfg['rodape_mostrar_contato'] ?? true %}
+{% set mostrarRedes = cfg['rodape_mostrar_redes'] ?? true %}
+{% set emailContato = cfg['contato_email'] ?? cfg['rodape_email'] ?? '' %}
+{% set telefoneContato = cfg['contato_telefone'] ?? cfg['rodape_telefone'] ?? '' %}
+{% set enderecoContato = cfg['contato_endereco'] ?? cfg['rodape_endereco'] ?? '' %}
+<footer class="bg-dark text-white pt-5 pb-3 mt-auto">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-4 mb-4">
+        <h5 class="mb-3 d-flex align-items-center gap-2">
+          <i class="fas fa-pen-nib"></i>{{ cfg['rodape_titulo']|default(SITE_NAME) }}
+        </h5>
+        {% if cfg['rodape_descricao'] %}
+        <p class="text-white-50 mb-3">{{ cfg['rodape_descricao'] }}</p>
+        {% endif %}
+
+        {% if mostrarRedes and redes|length > 0 %}
+        <div class="d-flex flex-wrap gap-3">
+          {% for rede in redes %}
+          <a href="{{ rede.url }}" target="_blank" rel="noopener" class="text-white fs-4 lh-1"
+            title="{{ rede.nome }}" aria-label="{{ rede.nome }}">
+            <i class="{{ rede.icone ?: 'fas fa-link' }}"></i>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% if itensRodape|length > 0 %}
+      <div class="col-lg-2 col-md-4 mb-3">
+        <h6 class="mb-3">{{ cfg['rodape_titulo_links']|default('Links') }}</h6>
+        <ul class="list-unstyled">
+          {% for item in itensRodape %}
+          {% set filhos = item.filhos|default([]) %}
+          <li class="mb-2">
+            <a href="{{ item.url ? url(item.url) : '#' }}" class="text-white-50 text-decoration-none"
+              {% if item.target == '_blank' %}target="_blank" rel="noopener"{% endif %}>
+              {{ item.titulo }}
+            </a>
+          </li>
+          {% for filho in filhos %}
+          <li class="mb-2 ms-3">
+            <a href="{{ filho.url ? url(filho.url) : '#' }}" class="text-white-50 text-decoration-none"
+              {% if filho.target == '_blank' %}target="_blank" rel="noopener"{% endif %}>
+              {{ filho.titulo }}
+            </a>
+          </li>
+          {% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if mostrarCategorias and categorias|length > 0 %}
+      <div class="col-lg-2 col-md-4 mb-3">
+        <h6 class="mb-3">{{ cfg['rodape_titulo_categorias']|default('Categorias') }}</h6>
+        {% if cfg['rodape_texto_categorias'] %}
+        <p class="text-white-50 small">{{ cfg['rodape_texto_categorias'] }}</p>
+        {% endif %}
+        <ul class="list-unstyled">
+          {% for categoria in categorias|slice(0, 6) %}
+          <li class="mb-2">
+            <a href="{{ url('/categoria/' ~ categoria.slug) }}" class="text-white-50 text-decoration-none">
+              {{ categoria.nome }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if mostrarContato and (emailContato or telefoneContato or enderecoContato) %}
+      <div class="col-lg-4 col-md-4 mb-3">
+        <h6 class="mb-3">{{ cfg['rodape_titulo_contato']|default('Contato') }}</h6>
+        <ul class="list-unstyled text-white-50">
+          {% if enderecoContato %}
+          <li class="mb-2"><i class="fas fa-location-dot me-2"></i>{{ enderecoContato }}</li>
+          {% endif %}
+          {% if telefoneContato %}
+          <li class="mb-2"><i class="fas fa-phone me-2"></i>{{ telefoneContato }}</li>
+          {% endif %}
+          {% if emailContato %}
+          <li class="mb-2"><i class="fas fa-envelope me-2"></i>{{ emailContato }}</li>
+          {% endif %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+
+    <hr class="mt-4 border-secondary">
+    <div class="text-center">
+      <p class="mb-0 text-white small">
+        &copy; {{ 'now'|date('Y') }} {{ cfg['rodape_titulo']|default(SITE_NAME) }}.
+        {{ cfg['rodape_copyright']|default('Todos os direitos reservados.') }}
+      </p>
+    </div>
+  </div>
+</footer>

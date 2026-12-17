@@ -1,0 +1,112 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-12">
+        <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0">
+            <div class="align-items-center mt-3">
+                <h3 class="card-title mb-0 me-2">Notificações</h3>
+                <p class="text-muted small mb-0">
+                    Gerencie os avisos exibidos no painel administrativo
+                    {% if naoLidas > 0 %}
+                    <span class="badge text-bg-warning ms-2">{{ naoLidas }} não lida(s)</span>
+                    {% endif %}
+                </p>
+            </div>
+            {% if temPermissao('notificacoes_cadastrar') %}
+            <a href="{{ url('/admin/notificacao/cadastrar') }}" class="btn btn-success btn-sm mt-3">
+                <i class="fas fa-plus me-1"></i>Nova notificação
+            </a>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            {{ flash() }}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr class="align-middle">
+                            <th class="text-start">ID</th>
+                            <th class="text-start">Título</th>
+                            <th class="text-start">Tipo</th>
+                            <th class="text-start">Destinatário</th>
+                            <th class="text-start">Status</th>
+                            <th class="text-start">Criada em</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for notificacao in notificacoes %}
+                        <tr class="{{ notificacao.lido ? '' : 'table-warning' }}">
+                            <td>#{{ notificacao.id }}</td>
+                            <td class="fw-semibold">{{ notificacao.titulo }}</td>
+                            <td>
+                                <span class="badge text-bg-{{ notificacao.tipo == 'danger' ? 'danger' : (notificacao.tipo == 'warning' ? 'warning' : (notificacao.tipo == 'success' ? 'success' : (notificacao.tipo == 'info' ? 'info' : 'primary'))) }}">
+                                    {{ notificacao.tipo|capitalize }}
+                                </span>
+                            </td>
+                            <td>{{ notificacao.usuario_id ? 'Usuário #' ~ notificacao.usuario_id : 'Todos os administradores' }}</td>
+                            <td>
+                                <span class="badge {{ notificacao.lido ? 'text-bg-secondary' : 'text-bg-warning' }}">
+                                    {{ notificacao.lido ? 'Lida' : 'Não lida' }}
+                                </span>
+                            </td>
+                            <td>{{ formatarDataPtBr(notificacao.cadastrado_em) }}</td>
+                            <td>
+                                <div class="d-flex justify-content-end gap-1">
+                                    {% if temPermissao('notificacoes_detalhes') %}
+                                    <a href="{{ url('/admin/notificacao/detalhes/'~notificacao.id) }}"
+                                        class="btn btn-outline-info btn-sm" title="Detalhes"><i class="fas fa-eye"></i></a>
+                                    {% endif %}
+                                    {% if temPermissao('notificacoes_editar') %}
+                                    <a href="{{ url('/admin/notificacao/editar/'~notificacao.id) }}"
+                                        class="btn btn-outline-warning btn-sm" title="Editar"><i class="fas fa-edit"></i></a>
+                                    {% endif %}
+                                    {% if not notificacao.lido and temPermissao('notificacoes_index') %}
+                                    <button type="button" class="btn btn-outline-primary btn-sm btn-marcar-notificacao"
+                                        data-id="{{ notificacao.id }}" title="Marcar como lida"><i class="fas fa-check"></i></button>
+                                    {% endif %}
+                                    {% if temPermissao('notificacoes_deletar') %}
+                                    <form method="post" action="{{ url('/admin/notificacao/deletar/'~notificacao.id) }}"
+                                        onsubmit="return confirm('Excluir esta notificação?')">{{ csrf_field() }}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Excluir">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Nenhuma notificação cadastrada.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const botoes = document.querySelectorAll('.btn-marcar-notificacao');
+    botoes.forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            fetch('{{ url('/admin/notificacao/marcar-lida/') }}' + encodeURIComponent(botao.dataset.id), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            }).then(function (resposta) { return resposta.json(); })
+              .then(function (dados) { if (dados && dados.sucesso) { window.location.reload(); } });
+        });
+    });
+});
+</script>
+{% endblock %}

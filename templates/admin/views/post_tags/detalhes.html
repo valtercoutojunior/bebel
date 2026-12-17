@@ -1,0 +1,63 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="card col-lg-6 mx-auto">
+        <div class="card-header mt-3 bg-transparent border-0">
+            <h3 class="card-title">
+                Detalhes da Vinculação
+            </h3>
+            <p class="text-muted mb-0">
+                Associação entre o post <b>{{ vinculo.post_titulo }}</b> e a tag <b>{{ vinculo.tag_nome }}</b>
+            </p>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label">ID da vinculação</label>
+                <input type="text" class="form-control" value="{{ vinculo.id }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Post</label>
+                <input type="text" class="form-control" value="{{ vinculo.post_titulo }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Slug do post</label>
+                <input type="text" class="form-control" value="{{ vinculo.post_slug }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tag</label>
+                <input type="text" class="form-control" value="{{ vinculo.tag_nome }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Slug da tag</label>
+                <input type="text" class="form-control" value="{{ vinculo.tag_slug }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Criado em</label>
+                <input type="text" class="form-control" value="{{ formatarDataPtBr(vinculo.cadastrado_em) }}" disabled>
+            </div>
+        </div>
+
+        <div class="card-footer bg-transparent border-0">
+            <div class="d-flex justify-content-between pb-3">
+                <a href="{{ url('/admin/post-tags') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar
+                </a>
+
+                <a href="{{ url('/admin/post-tag/editar/'~vinculo.id) }}" class="btn btn-warning">
+                    <i class="fas fa-edit me-1"></i>Editar vinculação
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

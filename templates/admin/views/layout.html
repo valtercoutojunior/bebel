@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-bs-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <script>
+    (function () {
+      var theme = localStorage.getItem("admin-theme");
+      if (theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.setAttribute("data-bs-theme", theme);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.documentElement.setAttribute("data-bs-theme", "dark");
+      }
+    })();
+  </script>
+
+  {% if titulo %}
+  <title>{{ titulo }} - {{ SITE_NOME }}</title>
+  {% else %}
+  <title>Nenhum título definido - {{ SITE_NOME }}</title>
+  {% endif %}
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="{{ url('templates/admin/assets/libs/bootstrap5/css/bootstrap.min.css') }}" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Font Awesome 6 (compatibilidade com views existentes) -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <!-- Google Fonts - Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+
+
+  {% block estilos %}{% endblock %}
+
+  <!-- css compartilhado entre backend e frontend -->
+  <link rel="stylesheet" href="{{ url('templates/assets/css/compartilhado.css')}}" />
+  <!-- css do admin -->
+  <link rel="stylesheet" href="{{ url('templates/admin/assets/css/admin.css')}}" />
+</head>
+
+<body>
+
+  <!-- Atalho de acessibilidade: pular para o conteúdo -->
+  <a href="#main-content" class="sr-only">Pular para o conteúdo principal</a>
+
+  <div class="sge-layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    {% include '_fragmentos/sidebar.html' %}
+
+    <!-- Overlay para fechar a sidebar no mobile -->
+    <div class="sge-overlay" id="sidebarOverlay" tabindex="-1" aria-hidden="true"></div>
+
+    <!-- ===== ÁREA PRINCIPAL ===== -->
+    <div class="sge-main">
+
+      <!-- ===== TOPBAR ===== -->
+      {% include '_fragmentos/topbar.html' %}
+
+      <!-- ===== CONTEÚDO ===== -->
+      <main class="sge-content" id="main-content" role="main">
+        {% block conteudo %}
+        {% endblock %}
+      </main>
+
+      <!-- ===== FOOTER ===== -->
+      {% include '_fragmentos/footer.html' %}
+
+    </div>
+  </div>
+
+  <!-- jQuery (necessário para DataTables nas views de listagem) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <!-- Bootstrap 5 (Bundle com Popper) -->
+  <script src="{{ url('templates/admin/assets/libs/bootstrap5/js/bootstrap.bundle.min.js') }}"></script>
+
+  <!-- Toasts Bootstrap (mensagens via mensagemJS) -->
+  <script>
+    (function () {
+      var toasts = window.__toastsJS || [];
+      for (var i = 0; i < toasts.length; i++) {
+        var dados = toasts[i];
+        var container = document.querySelector('[data-bs-toast-container="' + dados.container + '"]');
+        if (!container) {
+          container = document.createElement('div');
+          container.className = dados.container;
+          container.setAttribute('data-bs-toast-container', dados.container);
+          document.body.appendChild(container);
+        }
+        var toast = document.createElement('div');
+        toast.className = 'toast border-0 ' + dados.cor + (dados.cheio ? ' w-100' : '');
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+        toast.innerHTML =
+          '<div class="toast-header ' + dados.cor + '">' +
+          '<i class="' + dados.icone + ' me-2"></i>' +
+          '<strong class="me-auto">' + dados.titulo + '</strong>' +
+          '<small>' + dados.subtitulo + '</small>' +
+          '<button type="button" class="btn-close ' + (dados.claro ? '' : 'btn-close-white') + '" data-bs-dismiss="toast" aria-label="Close"></button>' +
+          '</div>' +
+          '<div class="toast-body">' + dados.texto + '</div>';
+        container.appendChild(toast);
+        new bootstrap.Toast(toast, { delay: dados.delay }).show();
+      }
+    })();
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Font Awesome -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+
+  {% block scripts %}{% endblock %}
+  <!-- js do admin -->
+  <script src="{{ url('templates/admin/assets/js/admin.js')}}"></script>
+  <!-- js compartilhado entre backend e frontend -->
+  <script src="{{ url('templates/assets/js/compartilhado.js')}}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,263 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    {% set mapaResultado = {
+    'sucesso': ['bg-success-subtle', 'text-success-emphasis', 'fa-circle-check'],
+    'negado': ['bg-warning-subtle', 'text-warning-emphasis', 'fa-ban'],
+    'erro': ['bg-danger-subtle', 'text-danger-emphasis', 'fa-triangle-exclamation']
+    } %}
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <div
+                class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                <div>
+                    <h3 class="card-title mb-0">Log de Atividade</h3>
+                    <p class="text-muted small mb-0">Quem fez o quê, com que resultado e de onde</p>
+                </div>
+
+                {% if temPermissao('auditoria_exportar') %}
+                <a href="{{ url('/admin/atividade/exportar') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-file-csv me-1"></i>Exportar CSV
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card-body border-bottom">
+            {{ flash() }}
+
+            <form method="get" action="{{ url('/admin/atividade') }}" class="row g-2 align-items-end">
+                <div class="col-12 col-lg">
+                    <label class="visually-hidden" for="busca-atividade">Buscar no log</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="search" name="busca" id="busca-atividade" class="form-control" autocomplete="off"
+                            value="{{ filtros.busca }}" placeholder="Buscar por ação, entidade ou IP..."
+                            aria-label="Buscar no log de atividade">
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-modulo">Filtrar por módulo</label>
+                    <select class="form-select" name="modulo" id="filtro-modulo" aria-label="Filtrar por módulo">
+                        <option value="">Todos os módulos</option>
+                        {% for modulo in modulos %}
+                        <option value="{{ modulo }}" {{ filtros.modulo == modulo ? 'selected' }}>{{ modulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-resultado">Filtrar por resultado</label>
+                    <select class="form-select" name="resultado" id="filtro-resultado" aria-label="Filtrar por resultado">
+                        <option value="">Todos os resultados</option>
+                        <option value="sucesso" {{ filtros.resultado == 'sucesso' ? 'selected' }}>Sucesso</option>
+                        <option value="negado" {{ filtros.resultado == 'negado' ? 'selected' }}>Negado</option>
+                        <option value="erro" {{ filtros.resultado == 'erro' ? 'selected' }}>Erro</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-usuario">Filtrar por usuário</label>
+                    <select class="form-select" name="usuario_id" id="filtro-usuario" aria-label="Filtrar por usuário">
+                        <option value="">Todos os usuários</option>
+                        {% for usuario in usuarios %}
+                        <option value="{{ usuario.id }}" {{ filtros.usuario_id == usuario.id ? 'selected' }}>
+                            {{ usuario.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-6 col-sm-3 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-data-inicio">Data inicial</label>
+                    <input type="date" name="data_inicio" id="filtro-data-inicio" class="form-control"
+                        value="{{ filtros.data_inicio }}" aria-label="Data inicial">
+                </div>
+
+                <div class="col-6 col-sm-3 col-lg-auto">
+                    <label class="visually-hidden" for="filtro-data-fim">Data final</label>
+                    <input type="date" name="data_fim" id="filtro-data-fim" class="form-control"
+                        value="{{ filtros.data_fim }}" aria-label="Data final">
+                </div>
+
+                <div class="col-12 col-sm-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter me-1"></i>Filtrar
+                    </button>
+                    <a href="{{ url('/admin/atividade') }}" class="btn btn-outline-secondary" title="Restaurar filtros">
+                        <i class="fas fa-rotate-left me-1"></i>Restaurar
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 150px;">Data</th>
+                        <th scope="col">Usuário</th>
+                        <th scope="col">Ação</th>
+                        <th scope="col" class="d-none d-lg-table-cell">Registro</th>
+                        <th scope="col">Resultado</th>
+                        <th scope="col" class="d-none d-xl-table-cell">Detalhes</th>
+                        <th scope="col" class="d-none d-xxl-table-cell">IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                    {% set estilo = mapaResultado[registro.resultado] ?? ['bg-secondary-subtle', 'text-secondary-emphasis',
+                    'fa-circle-question'] %}
+                    <tr>
+                        <td class="small text-nowrap">
+                            {{ formatarDataPtBr(registro.cadastrado_em) }}
+                        </td>
+
+                        <td>
+                            {% if registro.usuario_nome %}
+                            <span class="small fw-semibold">{{ registro.usuario_nome }}</span>
+                            {% else %}
+                            <span class="small text-muted">Sistema</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="small">{{ registro.acao }}</span>
+                            <span class="d-block small text-muted">{{ registro.modulo }}</span>
+                        </td>
+
+                        <td class="d-none d-lg-table-cell">
+                            <span class="small text-muted">
+                                {{ registro.entidade }}{% if registro.entidade_id %} #{{ registro.entidade_id }}{% endif
+                                %}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge {{ estilo[0] }} {{ estilo[1] }}">
+                                <i class="fas {{ estilo[2] }} me-1"></i>{{ registro.resultado }}
+                            </span>
+                        </td>
+
+                        <td class="d-none d-xl-table-cell">
+                            {% if registro.detalhes %}
+                            <code class="small">{{ registro.detalhes|json_encode }}</code>
+                            {% else %}
+                            <span class="small text-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="d-none d-xxl-table-cell">
+                            <span class="small text-muted">{{ registro.ip ?: '—' }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if registros|length == 0 %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fas fa-inbox fa-3x d-block mb-3"></i>
+                            <p class="fw-semibold mb-1">Nenhum registro encontrado</p>
+                            <p class="small mb-0">Ajuste os filtros para ver outras ações.</p>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if total > 0 %}
+        <div class="card-footer">
+            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
+                <span class="small text-muted">
+                    <strong>{{ total }}</strong>
+                    {% if total == 1 %}registro{% else %}registros{% endif %}
+                    {% if totalPaginas > 1 %} · página {{ pagina }} de {{ totalPaginas }}{% endif %}
+                </span>
+
+                {% if totalPaginas > 1 %}
+                {% set urlPagina = url('/admin/atividade' ~ (query != '' ? '?' ~ query ~ '&' : '?') ~ 'pagina=') %}
+                {% set inicio = (pagina - 2) < 1 ? 1 : (pagina - 2) %}
+                {% set fim = (inicio + 4) > totalPaginas ? totalPaginas : (inicio + 4) %}
+                {% set inicio = (fim - 4) < 1 ? 1 : (fim - 4) %}
+
+                <nav aria-label="Paginação do log de atividade">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item {{ pagina <= 1 ? 'disabled' }}">
+                            <a class="page-link" href="{{ urlPagina }}{{ pagina - 1 < 1 ? 1 : pagina - 1 }}"
+                                aria-label="Página anterior">&laquo;</a>
+                        </li>
+
+                        {% for numero in inicio..fim %}
+                        <li class="page-item {{ numero == pagina ? 'active' }}">
+                            <a class="page-link" href="{{ urlPagina }}{{ numero }}"
+                                {{ numero == pagina ? 'aria-current="page"' : '' }}>{{ numero }}</a>
+                        </li>
+                        {% endfor %}
+
+                        <li class="page-item {{ pagina >= totalPaginas ? 'disabled' }}">
+                            <a class="page-link" href="{{ urlPagina }}{{ pagina + 1 > totalPaginas ? totalPaginas : pagina + 1 }}"
+                                aria-label="Próxima página">&raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if totais|length > 0 %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title mb-0">Registros por módulo</h3>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                {% for item in totais %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a href="{{ url('/admin/atividade?modulo=' ~ item.modulo) }}"
+                        class="text-decoration-none text-body d-block border rounded p-3">
+                        <div class="fs-4 fw-bold">{{ item.total }}</div>
+                        <div class="small text-muted">{{ item.modulo }}</div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        'use strict';
+
+        (function filtros() {
+            const form = document.querySelector('form[action*="/admin/atividade"]');
+
+            if (!form) {
+                return;
+            }
+
+            ['filtro-modulo', 'filtro-resultado', 'filtro-usuario'].forEach(function (id) {
+                const campo = document.getElementById(id);
+
+                if (campo) {
+                    campo.addEventListener('change', function () {
+                        form.submit();
+                    });
+                }
+            });
+        })();
+    })();
+</script>
+{% endblock %}

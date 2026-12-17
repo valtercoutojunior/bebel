@@ -1,0 +1,98 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="align-items-center">
+                <h3 class="card-title mb-0 me-2">Níveis de Acesso</h3>
+                <p class="text-muted small mb-0">Gerencie os níveis de acesso do sistema</p>
+            </div>
+            <a href="{{ url('/admin/niveis-acesso/cadastrar') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Novo Nível
+            </a>
+        </div>
+
+
+        <div class="card-body">
+
+            {{ flash() | raw }}
+
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle table-striped">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Nome</th>
+                            <th scope="col">Slug</th>
+                            <th scope="col">Descrição</th>
+                            <th scope="col" class="text-end">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for nivel in niveis_acesso %}
+                        <tr>
+                            <th>{{ nivel.id }}</th>
+                            <td>{{ nivel.nome }}</td>
+                            <td>{{ nivel.slug }}</td>
+                            <td>{{ nivel.descricao }}</td>
+                            <td class="text-end">
+
+                                {% if temPermissao('niveis_acesso_detalhes') %}
+                                <a href="{{ url('/admin/niveis-acesso/detalhes/'~nivel.id) }}"
+                                    class="btn btn-info">
+                                    <i class="fas fa-info-circle me-md-2"></i><span class="d-none d-md-inline">
+                                        Detalhes
+                                    </span>
+                                </a>
+                                {% endif %}
+                                
+                                {% if temPermissao('niveis_acesso_editar') %}
+                                <a href="{{ url('/admin/niveis-acesso/editar/'~nivel.id) }}"
+                                    class="btn btn-warning">
+                                    <i class="fas fa-edit me-md-2"></i><span class="d-none d-md-inline">Editar</span>
+                                </a>
+                                {% endif %}
+
+                                {% if temPermissao('niveis_acesso_deletar') %}
+                                <form method="post" action="{{ url('/admin/niveis-acesso/deletar/'~nivel.id) }}"
+                                    class="d-inline" onclick="return confirm('Deseja realmente excluir este nível?');">{{ csrf_field() }}
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-trash me-md-2"></i><span class="d-none d-md-inline">Deletar</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if temPermissao('niveis_acesso_permissoes_index') %}
+                                <a href="{{ url('/admin/niveis-acesso/permissoes/'~nivel.id) }}"
+                                    class="btn btn-secondary">
+
+                                    <i class="fas fa-key me-md-2"></i>
+                                    <span class="d-none d-md-inline">Permissões</span>
+
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">Nenhum nível cadastrado.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+
+        </div>
+
+
+        <div class="card-footer">
+            <p class="text-end">Total de níveis: {{ niveis_acesso|length }}. </p>
+        </div>
+
+
+    </div>
+</div>
+{% endblock %}

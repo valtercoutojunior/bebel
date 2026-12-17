@@ -1,0 +1,62 @@
+{% extends 'base.html' %} {% block conteudo %}
+<section class="bg-light border-bottom py-5">
+  <div class="container">
+    <div class="text-center">
+      <h1 class="h2 mb-1">Categorias</h1>
+      <p class="lead text-muted mb-0">Explore o conteúdo do blog por assunto</p>
+    </div>
+  </div>
+</section>
+
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <h2 class="fw-bold mb-3">Todas as categorias</h2>
+      <hr class="mb-4">
+
+      <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for categoria in categorias %}
+        <div class="col">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="{{ categoria.icone ?: 'fas fa-folder' }} fa-lg text-primary"></i>
+                <h3 class="card-title h5 mb-0">{{ categoria.nome }}</h3>
+              </div>
+
+              {% if categoria.descricao %}
+              <p class="card-text text-muted">{{ resumirTexto(categoria.descricao, 140) }}</p>
+              {% else %}
+              <p class="card-text text-muted fst-italic">Sem descrição cadastrada.</p>
+              {% endif %}
+            </div>
+
+            <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
+              <span class="badge bg-primary-subtle text-primary-emphasis">
+                {{ categoria.total_posts }} {{ categoria.total_posts == 1 ? 'post' : 'posts' }}
+              </span>
+              <a href="{{ url('/categoria/' ~ categoria.slug) }}" class="btn btn-primary btn-sm">
+                Ver categoria
+              </a>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+          <div class="alert alert-info mb-0">
+            <i class="fas fa-circle-info me-2"></i>
+            Nenhuma categoria ativa foi cadastrada até o momento.
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      {% include '_fragmentos/aside_categorias.html' %}
+
+      {% include '_fragmentos/aside_posts.html' %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+<!-- Modal de visualização do post no painel público -->
+<div class="modal fade" id="verPostModal" tabindex="-1" aria-labelledby="verPostModalTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="verPostModalTitulo">
+          <i class="fa-solid fa-eye me-2 text-primary"></i>Visualizar post
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center py-5" id="verPostCarregando">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Carregando...</span>
+          </div>
+          <p class="text-muted small mt-2 mb-0">Carregando post...</p>
+        </div>
+        <div id="verPostConteudo"></div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="fa-solid fa-xmark me-1"></i>Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox da galeria (dentro do modal de visualização) -->
+<div class="modal fade" id="galeriaModal" tabindex="-1" aria-hidden="true" aria-label="Visualizador da galeria">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content bg-dark border-0 rounded-4">
+      <div class="modal-header border-0 py-2">
+        <span class="text-white-50 small" id="galeriaCounter"></span>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body p-0 d-flex align-items-center justify-content-center position-relative" style="min-height: 60vh;">
+        <button type="button" class="btn btn-dark border-0 position-absolute start-0 ms-3" id="galeriaPrev" aria-label="Imagem anterior">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <img src="" id="galeriaImg" class="img-fluid rounded" style="max-height: 70vh;" alt="Imagem da galeria">
+        <button type="button" class="btn btn-dark border-0 position-absolute end-0 me-3" id="galeriaNext" aria-label="Próxima imagem">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+      <div class="modal-footer border-0 justify-content-center py-2">
+        <p class="text-white-50 mb-0 text-center" id="galeriaLegenda"></p>
+      </div>
+    </div>
+  </div>
+</div>

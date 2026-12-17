@@ -1,0 +1,152 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-lg-11 col-xl-10 col-xxl-9 mx-auto shadow-sm">
+        <div class="card-header pt-4 pb-3 bg-transparent border-0">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px;">
+                    <i class="fas fa-file-lines fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">{{ pagina is defined ? 'Editar Página' : 'Nova Página' }}</h3>
+                    <p class="text-muted small mb-0">
+                        {{ pagina is defined
+                        ? 'Atualize o conteúdo de "' ~ pagina.titulo ~ '"'
+                        : 'Preencha os dados para cadastrar uma nova página' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" novalidate
+            action="{{ pagina is defined ? url('/admin/pagina/atualizar/' ~ pagina.id) : url('/admin/pagina/armazenar') }}">{{ csrf_field() }}
+            <div class="card-body pt-2">
+
+                {{ flash() | raw }}
+
+                <div class="row">
+                    <div class="col-md-8 mb-4">
+                        <label for="titulo" class="form-label fw-semibold">Título</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-heading text-muted"></i></span>
+                            <input type="text" name="titulo" id="titulo" class="{{ classeErro('titulo') }}"
+                                placeholder="Ex: Termos de Uso" value="{{ old('titulo', pagina.titulo ?? '') }}"
+                                autofocus required>
+                            {{ erro('titulo') }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="status" class="form-label fw-semibold">Status</label>
+                        {% set statusAtual = old('status', pagina.status ?? 'publicado') %}
+                        <select name="status" id="status" class="{{ classeErro('status', 'form-select') }}">
+                            <option value="publicado" {% if statusAtual == 'publicado' %}selected{% endif %}>
+                                Publicado
+                            </option>
+                            <option value="rascunho" {% if statusAtual == 'rascunho' %}selected{% endif %}>Rascunho</option>
+                        </select>
+                        {{ erro('status') }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-5 mb-4">
+                        <label for="slug" class="form-label fw-semibold">
+                            Slug
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal ms-1">gerado
+                                automaticamente</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-link text-muted"></i></span>
+                            <input type="text" name="slug" id="slug" class="{{ classeErro('slug') }}"
+                                placeholder="termos-de-uso" value="{{ old('slug', pagina.slug ?? '') }}">
+                            {{ erro('slug') }}
+                        </div>
+                        <div class="form-text">URL pública: <code>/pagina/{{ old('slug', pagina.slug ?? 'slug-da-pagina') }}</code></div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label for="template" class="form-label fw-semibold">Layout</label>
+                        {% set templateAtual = old('template', pagina.template ?? 'default') %}
+                        <select name="template" id="template" class="{{ classeErro('template', 'form-select') }}">
+                            {% for chave, rotulo in templates %}
+                            <option value="{{ chave }}" {% if templateAtual == chave %}selected{% endif %}>
+                                {{ rotulo }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {{ erro('template') }}
+                    </div>
+
+                    <div class="col-md-3 mb-4">
+                        <label for="ordem" class="form-label fw-semibold">Ordem</label>
+                        <input type="number" name="ordem" id="ordem" class="{{ classeErro('ordem') }}" min="0"
+                            placeholder="{{ proximaOrdem ?? 1 }}"
+                            value="{{ old('ordem', pagina.ordem ?? proximaOrdem ?? 1) }}">
+                        {{ erro('ordem') }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="resumo" class="form-label fw-semibold">Resumo</label>
+                    <textarea name="resumo" id="resumo" class="{{ classeErro('resumo') }}" maxlength="500"
+                        placeholder="Breve descrição exibida em listagens e no topo da página"
+                        style="resize: none; height: 70px;">{{ old('resumo', pagina.resumo ?? '') }}</textarea>
+                    {{ erro('resumo') }}
+                </div>
+
+                <div class="mb-2">
+                    <label for="conteudo" class="form-label fw-semibold">Conteúdo</label>
+                    <textarea name="conteudo" id="conteudo" class="{{ classeErro('conteudo') }}" rows="12"
+                        placeholder="Escreva o conteúdo da página. É permitido usar HTML.">{{ old('conteudo', pagina.conteudo ?? '') }}</textarea>
+                    {{ erro('conteudo') }}
+                    <div class="form-text">
+                        O conteúdo aceita HTML e é exibido no site.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0 pb-4">
+                <div class="d-flex justify-content-between py-2">
+                    <a href="{{ url('/admin/paginas') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button class="btn btn-primary px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Salvar página
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('titulo').addEventListener('input', function () {
+        const slug = document.getElementById('slug');
+        if (!slug.value || slug.dataset.auto !== 'false') {
+            slug.value = gerarSlug(this.value);
+        }
+    });
+
+    document.getElementById('slug').addEventListener('input', function () {
+        this.dataset.auto = 'false';
+    });
+
+    function gerarSlug(texto) {
+        return texto
+            .toString()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-');
+    }
+</script>
+{% endblock %}

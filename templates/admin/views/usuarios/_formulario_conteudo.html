@@ -1,0 +1,227 @@
+{% set editando = usuario is defined and usuario %}
+{% set niveisAtuais = niveisAtuaisIds ?? [] %}
+{% set statusAtual = old('status', usuario.status ?? 'ativo') %}
+{% set ufAtual = old('uf', usuario.uf ?? '') %}
+
+<form method="post" enctype="multipart/form-data" novalidate class="usuario-form"
+    action="{{ editando ? url('/admin/usuario/atualizar/' ~ usuario.id) : url('/admin/usuario/armazenar') }}">
+    {{ csrf_field() }}
+
+    <div class="row g-4">
+        <div class="col-12 col-md-4">
+            <div class="usuario-avatar-editor h-100">
+                <div class="usuario-avatar-preview-wrap mb-3">
+                    <img id="preview-avatar-usuario" class="usuario-avatar-preview"
+                        src="{{ editando and usuario.avatar ? url(usuario.avatar) : url('uploads/avatares/no-avatar.png') }}"
+                        data-avatar-padrao="{{ url('uploads/avatares/no-avatar.png') }}"
+                        alt="Pré-visualização do avatar">
+                </div>
+
+                <label for="avatarUsuario" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-camera me-1"></i>Escolher imagem
+                </label>
+                <input type="file" name="avatar" id="avatarUsuario"
+                    class="d-none {{ classeErro('avatar') }}" accept="image/*">
+                {{ erro('avatar') }}
+
+                <p class="text-muted small mb-0 mt-2">JPG, PNG ou WebP &middot; até 3 MB</p>
+
+                {% if editando and usuario.avatar %}
+                <div class="form-check d-inline-flex align-items-center gap-2 mt-3">
+                    <input class="form-check-input" type="checkbox" value="1" name="remover_avatar"
+                        id="remover_avatar">
+                    <label class="form-check-label small text-danger" for="remover_avatar">
+                        Remover avatar atual
+                    </label>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-12 col-md-8">
+            <div class="usuario-form-secao">
+                <div class="usuario-form-secao-titulo"><i class="bi bi-person-badge"></i>Dados do usuário</div>
+
+                <div class="mb-3">
+                    <label for="nome" class="form-label">Nome completo</label>
+                    <input type="text" name="nome" id="nome" class="{{ classeErro('nome') }}"
+                        value="{{ old('nome', usuario.nome ?? '') }}" required autofocus>
+                    {{ erro('nome') }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">E-mail</label>
+                    <input type="email" name="email" id="email" class="{{ classeErro('email') }}"
+                        value="{{ old('email', usuario.email ?? '') }}" required>
+                    {{ erro('email') }}
+                </div>
+
+                <div class="row">
+                    <div class="col-12 col-sm-6 mb-3">
+                        <label for="cpf" class="form-label">CPF</label>
+                        <input type="text" name="cpf" id="cpf" class="{{ classeErro('cpf') }}"
+                            placeholder="000.000.000-00" maxlength="14"
+                            value="{{ old('cpf', formatarCpf(usuario.cpf ?? '')) }}">
+                        {{ erro('cpf') }}
+                    </div>
+
+                    <div class="col-12 col-sm-6 mb-3">
+                        <label for="telefone" class="form-label">Telefone</label>
+                        <input type="text" name="telefone" id="telefone" class="{{ classeErro('telefone') }}"
+                            placeholder="(00) 00000-0000" value="{{ old('telefone', usuario.telefone ?? '') }}">
+                        {{ erro('telefone') }}
+                    </div>
+                </div>
+
+                <div class="mb-0">
+                    <label for="status" class="form-label">Status</label>
+                    <select name="status" id="status" class="{{ classeErro('status', 'form-select') }}">
+                        <option value="ativo" {% if statusAtual == 'ativo' %}selected{% endif %}>Ativo</option>
+                        <option value="inativo" {% if statusAtual == 'inativo' %}selected{% endif %}>Inativo</option>
+                        <option value="bloqueado" {% if statusAtual == 'bloqueado' %}selected{% endif %}>Bloqueado</option>
+                    </select>
+                    {{ erro('status') }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="usuario-form-secao">
+        <div class="usuario-form-secao-titulo"><i class="bi bi-shield-lock"></i>Segurança</div>
+        <div class="row">
+            <div class="col-12 col-md-6 mb-3 mb-md-0">
+                <label for="senha" class="form-label">
+                    Senha
+                    {% if editando %}
+                    <small class="text-muted fw-normal">(deixe em branco para manter)</small>
+                    {% endif %}
+                </label>
+                <input type="password" name="senha" id="senha" class="{{ classeErro('senha') }}"
+                    autocomplete="new-password" {{ editando ? '' : 'required' }}>
+                {{ erro('senha') }}
+                <div class="form-text">Mínimo de 6 caracteres.</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="senha_confirmation" class="form-label">Confirmar senha</label>
+                <input type="password" name="senha_confirmation" id="senha_confirmation"
+                    class="{{ classeErro('senha_confirmation') }}" autocomplete="new-password"
+                    {{ editando ? '' : 'required' }}>
+                {{ erro('senha_confirmation') }}
+            </div>
+        </div>
+    </div>
+
+    <div class="usuario-form-secao">
+        <div class="usuario-form-secao-titulo"><i class="bi bi-card-text"></i>Sobre</div>
+        <div class="mb-0">
+            <label for="biografia" class="form-label">Biografia</label>
+            <textarea name="biografia" id="biografia" class="{{ classeErro('biografia') }}"
+                placeholder="Uma breve descrição sobre o usuário (opcional)"
+                style="resize: vertical; height: 130px;">{{ old('biografia', usuario.biografia ?? '') }}</textarea>
+            {{ erro('biografia') }}
+        </div>
+    </div>
+
+    <div class="usuario-form-secao">
+        <div class="usuario-form-secao-titulo"><i class="bi bi-geo-alt"></i>Endereço</div>
+
+        <div class="row">
+            <div class="col-12 col-sm-4 mb-3">
+                <label for="cep" class="form-label">CEP</label>
+                <input type="text" name="cep" id="cep" class="{{ classeErro('cep') }}" placeholder="00000-000"
+                    maxlength="9" value="{{ old('cep', usuario.cep ?? '') }}">
+                {{ erro('cep') }}
+            </div>
+
+            <div class="col-12 col-sm-8 mb-3">
+                <label for="endereco" class="form-label">Endereço</label>
+                <input type="text" name="endereco" id="endereco" class="{{ classeErro('endereco') }}"
+                    value="{{ old('endereco', usuario.endereco ?? '') }}">
+                {{ erro('endereco') }}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12 col-sm-4 col-lg-2 mb-3">
+                <label for="numero" class="form-label">Número</label>
+                <input type="text" name="numero" id="numero" class="{{ classeErro('numero') }}"
+                    value="{{ old('numero', usuario.numero ?? '') }}">
+                {{ erro('numero') }}
+            </div>
+
+            <div class="col-12 col-sm-8 col-lg-5 mb-3">
+                <label for="bairro" class="form-label">Bairro</label>
+                <input type="text" name="bairro" id="bairro" class="{{ classeErro('bairro') }}"
+                    value="{{ old('bairro', usuario.bairro ?? '') }}">
+                {{ erro('bairro') }}
+            </div>
+
+            <div class="col-12 col-sm-8 col-lg-4 mb-3">
+                <label for="cidade" class="form-label">Cidade</label>
+                <input type="text" name="cidade" id="cidade" class="{{ classeErro('cidade') }}"
+                    value="{{ old('cidade', usuario.cidade ?? '') }}">
+                {{ erro('cidade') }}
+            </div>
+
+            <div class="col-12 col-sm-4 col-lg-1 mb-3">
+                <label for="uf" class="form-label">UF</label>
+                <select name="uf" id="uf" class="{{ classeErro('uf', 'form-select') }}">
+                    <option value="">...</option>
+                    {% for uf in ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'] %}
+                    <option value="{{ uf }}" {% if ufAtual == uf %}selected{% endif %}>{{ uf }}</option>
+                    {% endfor %}
+                </select>
+                {{ erro('uf') }}
+            </div>
+        </div>
+
+        <div class="mb-0">
+            <label for="complemento" class="form-label">Complemento</label>
+            <input type="text" name="complemento" id="complemento" class="{{ classeErro('complemento') }}"
+                placeholder="Apto., bloco, sala... (opcional)"
+                value="{{ old('complemento', usuario.complemento ?? '') }}">
+            {{ erro('complemento') }}
+        </div>
+    </div>
+
+    <div class="usuario-form-secao">
+        <div class="usuario-form-secao-titulo"><i class="bi bi-sticky"></i>Observação</div>
+        <div class="mb-0">
+            <textarea name="observacao" id="observacao" class="{{ classeErro('observacao') }}"
+                placeholder="Informações adicionais para contato ou entrega (opcional)"
+                style="resize: vertical; height: 80px;">{{ old('observacao', usuario.observacao ?? '') }}</textarea>
+            {{ erro('observacao') }}
+        </div>
+    </div>
+
+    <div class="usuario-form-secao">
+        <div class="usuario-form-secao-titulo"><i class="bi bi-award"></i>Níveis de acesso</div>
+        <div class="row g-2">
+            {% for nivel in niveisDisponiveis %}
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="niveis[]"
+                        id="nivel_{{ nivel.id }}" value="{{ nivel.id }}"
+                        {% if nivel.id in niveisAtuais %}checked{% endif %}>
+                    <label class="form-check-label" for="nivel_{{ nivel.id }}">{{ nivel.nome }}</label>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <p class="text-muted small mb-0">Nenhum nível de acesso cadastrado ainda.</p>
+            </div>
+            {% endfor %}
+        </div>
+        {{ erro('niveis') }}
+    </div>
+
+    <div class="usuario-form-acoes">
+        <a href="{{ url('/admin/usuarios') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Cancelar
+        </a>
+        <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-check2-circle me-1"></i>{{ editando ? 'Salvar alterações' : 'Cadastrar usuário' }}
+        </button>
+    </div>
+</form>

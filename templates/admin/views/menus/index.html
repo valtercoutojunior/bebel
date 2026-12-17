@@ -1,0 +1,124 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Menus</h3>
+                <p class="text-muted small mb-0">Gerencie os menus e a navegação do site</p>
+            </div>
+            <div class="d-flex gap-2">
+                {% if temPermissao('menus_deletar') %}
+                <a href="{{ url('/admin/menu/lixeira') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-trash-can me-1"></i>Lixeira
+                </a>
+                {% endif %}
+                {% if temPermissao('menus_cadastrar') %}
+                <a href="{{ url('/admin/menu/cadastrar') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Novo Menu
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body">
+
+            {{ flash() | raw }}
+
+            <div class="alert alert-info d-flex align-items-start gap-2" role="alert">
+                <i class="fas fa-circle-info mt-1"></i>
+                <div>
+                    O menu com a localização <strong>header</strong> monta a navegação do topo do site e o
+                    <strong>footer</strong> monta os links do rodapé. Os itens cadastrados aqui aparecem
+                    automaticamente nessas posições.
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr class="align-middle">
+                            <th style="width: 48px;"></th>
+                            <th>Nome</th>
+                            <th class="d-none d-lg-table-cell">Localização</th>
+                            <th class="text-center">Itens</th>
+                            <th>Status</th>
+                            <th class="d-none d-xl-table-cell">Cadastrado em</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for menu in menus %}
+                        <tr class="align-middle">
+                            <td>
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center"
+                                    style="width: 34px; height: 34px;">
+                                    <i class="fas {{ menu.icone ?: 'fa-bars' }} text-secondary"></i>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ menu.nome }}</div>
+                                <small class="text-muted d-block d-lg-none">{{ menu.localizacao ?: '—' }}</small>
+                            </td>
+                            <td class="d-none d-lg-table-cell">
+                                {% if menu.localizacao %}
+                                <span class="badge bg-primary-subtle text-primary-emphasis">
+                                    <i class="fas fa-location-dot me-1"></i>{{ menu.localizacao }}
+                                </span>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                    {{ totaisItens[menu.id] ?? 0 }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if menu.status == 'ativo' %}
+                                <span class="badge bg-success-subtle text-success-emphasis">
+                                    <i class="fas fa-circle-check me-1"></i>Ativo
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                    <i class="fas fa-circle-xmark me-1"></i>Inativo
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="d-none d-xl-table-cell">{{ formatarDataPtBr(menu.cadastrado_em) }}</td>
+                            <td class="text-end">
+                                {% if temPermissao('menus_detalhes') %}
+                                <a href="{{ url('/admin/menu/detalhes/' ~ menu.id) }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-list-ul me-1"></i><span class="d-none d-md-inline">Itens</span>
+                                </a>
+                                {% endif %}
+                                {% if temPermissao('menus_editar') %}
+                                <a href="{{ url('/admin/menu/editar/' ~ menu.id) }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-edit me-1"></i><span class="d-none d-md-inline">Editar</span>
+                                </a>
+                                {% endif %}
+                                {% if temPermissao('menus_deletar') %}
+                                <form method="post" action="{{ url('/admin/menu/deletar/' ~ menu.id) }}" class="d-inline"
+                                    onsubmit="return confirm('Mover este menu e todos os seus itens para a lixeira?')">{{ csrf_field() }}
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="fas fa-trash me-1"></i><span class="d-none d-md-inline">Excluir</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="fas fa-bars fa-2x mb-2 d-block"></i>
+                                Nenhum menu cadastrado ainda.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

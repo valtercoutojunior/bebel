@@ -1,0 +1,1199 @@
+{% autoescape 'html' %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Instalação &middot; {{ SITE_NAME }}</title>
+    <style>
+        :root {
+            --fundo: #0f172a;
+            --fundo-2: #111c35;
+            --card: #ffffff;
+            --texto: #0f172a;
+            --texto-suave: #64748b;
+            --borda: #e2e8f0;
+            --primaria: #6366f1;
+            --primaria-escura: #4f46e5;
+            --primaria-clara: #eef2ff;
+            --sucesso: #16a34a;
+            --sucesso-clara: #dcfce7;
+            --erro: #dc2626;
+            --erro-clara: #fee2e2;
+            --aviso: #d97706;
+            --aviso-clara: #fef3c7;
+            --raio: 18px;
+            --sombra: 0 30px 80px rgba(2, 6, 23, .38);
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body { min-height: 100%; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--texto);
+            background:
+                radial-gradient(900px 500px at 12% -10%, rgba(99, 102, 241, .38), transparent 60%),
+                radial-gradient(800px 500px at 105% 10%, rgba(236, 72, 153, .22), transparent 55%),
+                linear-gradient(135deg, #0b1120 0%, #111c35 55%, #17142e 100%);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--primaria-escura); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .setup-shell {
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: 34px 20px 54px;
+            display: grid;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 26px;
+            align-items: start;
+        }
+
+        .setup-hero {
+            position: sticky;
+            top: 24px;
+            border-radius: 26px;
+            padding: 30px 28px;
+            color: #e2e8f0;
+            background:
+                linear-gradient(160deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .02) 55%),
+                rgba(15, 23, 42, .72);
+            border: 1px solid rgba(148, 163, 184, .22);
+            box-shadow: var(--sombra);
+            backdrop-filter: blur(12px);
+        }
+
+        .marca {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            letter-spacing: .02em;
+            color: #f8fafc;
+        }
+
+        .marca-simbolo {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: .95rem;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(135deg, #6366f1, #a855f7 55%, #ec4899);
+            box-shadow: 0 10px 26px rgba(99, 102, 241, .45);
+        }
+
+        .hero-titulo {
+            margin: 26px 0 10px;
+            font-size: 1.7rem;
+            line-height: 1.2;
+            letter-spacing: -.03em;
+            color: #fff;
+        }
+
+        .hero-texto {
+            margin: 0;
+            font-size: .95rem;
+            line-height: 1.65;
+            color: #aab6cc;
+        }
+
+        .hero-passos {
+            margin: 26px 0 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 14px;
+        }
+
+        .hero-passos li {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            font-size: .9rem;
+            color: #cbd5e1;
+        }
+
+        .hero-numero {
+            width: 26px;
+            height: 26px;
+            flex: 0 0 26px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: .75rem;
+            font-weight: 700;
+            color: #c7d2fe;
+            border: 1px solid rgba(129, 140, 248, .45);
+            background: rgba(99, 102, 241, .18);
+        }
+
+        .hero-rodape {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(148, 163, 184, .18);
+            font-size: .78rem;
+            line-height: 1.6;
+            color: #94a3b8;
+        }
+
+        .setup-main { min-width: 0; }
+
+        .setup-card {
+            background: var(--card);
+            border-radius: 26px;
+            box-shadow: var(--sombra);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .6);
+        }
+
+        .setup-cabecalho {
+            padding: 30px 34px 22px;
+            border-bottom: 1px solid var(--borda);
+            background: linear-gradient(180deg, #fbfcff, #ffffff);
+        }
+
+        .setup-cabecalho h1 {
+            margin: 0 0 8px;
+            font-size: 1.45rem;
+            letter-spacing: -.02em;
+        }
+
+        .setup-cabecalho p {
+            margin: 0;
+            color: var(--texto-suave);
+            font-size: .92rem;
+            line-height: 1.6;
+        }
+
+        .setup-corpo { padding: 26px 34px 34px; }
+
+        .secao { margin: 0 0 30px; }
+        .secao:last-of-type { margin-bottom: 18px; }
+
+        .secao-titulo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 16px;
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--primaria-escura);
+        }
+
+        .secao-titulo::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--borda), transparent);
+        }
+
+        .grade { display: grid; gap: 16px; }
+        .grade-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grade-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .col-span-2 { grid-column: span 2; }
+
+        .campo { display: grid; gap: 7px; }
+
+        .campo label {
+            font-size: .82rem;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .campo .dica {
+            font-size: .76rem;
+            line-height: 1.5;
+            color: var(--texto-suave);
+        }
+
+        .campo input,
+        .campo select,
+        .campo textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 11px;
+            border: 1px solid var(--borda);
+            background: #f8fafc;
+            color: var(--texto);
+            font: inherit;
+            font-size: .92rem;
+            transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+
+        .campo textarea { min-height: 92px; resize: vertical; }
+
+        .campo input:focus,
+        .campo select:focus,
+        .campo textarea:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--primaria);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, .14);
+        }
+
+        .campo.is-invalid input,
+        .campo.is-invalid select,
+        .campo.is-invalid textarea {
+            border-color: var(--erro);
+            background: #fff7f7;
+        }
+
+        .campo-erro {
+            margin: 0;
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--erro);
+        }
+
+        .check {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 13px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--borda);
+            background: #f8fafc;
+            font-size: .84rem;
+            line-height: 1.55;
+            color: #475569;
+        }
+
+        .check input {
+            width: 17px;
+            height: 17px;
+            margin-top: 2px;
+            accent-color: var(--primaria);
+            flex: 0 0 auto;
+        }
+
+        .check-aviso { border-color: #fcd34d; background: var(--aviso-clara); color: #78350f; }
+        .check-perigo { border-color: #fecaca; background: var(--erro-clara); color: #7f1d1d; }
+
+        .alerta {
+            margin: 0 0 20px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: .86rem;
+            line-height: 1.55;
+            border: 1px solid transparent;
+        }
+
+        .alerta-erro { background: var(--erro-clara); border-color: #fecaca; color: #7f1d1d; }
+        .alerta-aviso { background: var(--aviso-clara); border-color: #fcd34d; color: #78350f; }
+        .alerta-info { background: var(--primaria-clara); border-color: #c7d2fe; color: #3730a3; }
+        .alerta-sucesso { background: var(--sucesso-clara); border-color: #bbf7d0; color: #14532d; }
+
+        .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 24px;
+            padding-top: 22px;
+            border-top: 1px solid var(--borda);
+        }
+
+        .acoes .nota {
+            font-size: .78rem;
+            color: var(--texto-suave);
+            max-width: 420px;
+            line-height: 1.55;
+        }
+
+        .botao {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 11px;
+            font: inherit;
+            font-size: .9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+            text-decoration: none;
+        }
+
+        .botao:hover { text-decoration: none; transform: translateY(-1px); }
+        .botao:active { transform: none; }
+        .botao:disabled { opacity: .6; cursor: wait; transform: none; }
+
+        .botao-primario {
+            color: #fff;
+            background: linear-gradient(135deg, var(--primaria), #8b5cf6);
+            box-shadow: 0 12px 26px rgba(99, 102, 241, .32);
+        }
+
+        .botao-primario:hover { box-shadow: 0 16px 32px rgba(99, 102, 241, .42); }
+
+        .botao-secundario {
+            color: #3730a3;
+            background: var(--primaria-clara);
+            border: 1px solid #c7d2fe;
+        }
+
+        .botao-fantasma {
+            color: #475569;
+            background: #fff;
+            border: 1px solid var(--borda);
+        }
+
+        .botao-perigo {
+            color: #fff;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .teste-resultado {
+            margin-top: 13px;
+            display: none;
+            padding: 12px 14px;
+            border-radius: 11px;
+            font-size: .84rem;
+            line-height: 1.55;
+        }
+
+        .teste-resultado.visivel { display: block; }
+        .teste-resultado.ok { background: var(--sucesso-clara); color: #14532d; border: 1px solid #bbf7d0; }
+        .teste-resultado.falha { background: var(--erro-clara); color: #7f1d1d; border: 1px solid #fecaca; }
+        .teste-resultado.testando { background: var(--primaria-clara); color: #3730a3; border: 1px solid #c7d2fe; }
+
+        /* -------------------- Progresso -------------------- */
+
+        .progresso-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 18px;
+        }
+
+        .progresso-card {
+            width: min(720px, 100%);
+            padding: 34px 36px 36px;
+            text-align: center;
+        }
+
+        .progresso-icone {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 1.5rem;
+            color: #fff;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            box-shadow: 0 16px 36px rgba(99, 102, 241, .38);
+            animation: flutuar 2.2s ease-in-out infinite;
+        }
+
+        @keyframes flutuar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .progresso-card h1 {
+            margin: 0 0 8px;
+            font-size: 1.45rem;
+            letter-spacing: -.02em;
+        }
+
+        .progresso-card .subtitulo {
+            margin: 0 0 26px;
+            color: var(--texto-suave);
+            font-size: .9rem;
+            line-height: 1.6;
+        }
+
+        .barra {
+            height: 9px;
+            border-radius: 99px;
+            background: #eef2ff;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .barra-preenchida {
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+            box-shadow: 0 0 18px rgba(99, 102, 241, .55);
+            transition: width .5s cubic-bezier(.22, 1, .36, 1);
+        }
+
+        .etapas {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .etapa {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 15px;
+            border-radius: 13px;
+            border: 1px solid var(--borda);
+            background: #f8fafc;
+            color: #475569;
+            font-size: .9rem;
+            transition: background .25s ease, border-color .25s ease, color .25s ease;
+        }
+
+        .etapa-icone {
+            width: 30px;
+            height: 30px;
+            flex: 0 0 30px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: .8rem;
+            font-weight: 800;
+            color: #94a3b8;
+            background: #e2e8f0;
+            transition: background .25s ease, color .25s ease;
+        }
+
+        .etapa.andamento { background: var(--primaria-clara); border-color: #c7d2fe; color: #312e81; }
+        .etapa.andamento .etapa-icone,
+        .etapa.concluida .etapa-icone,
+        .etapa.falhou .etapa-icone { font-size: 0; }
+        .etapa.andamento .etapa-icone { background: #fff; color: var(--primaria-escura); }
+        .etapa.andamento .etapa-icone::before {
+            content: "";
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            border: 2px solid #c7d2fe;
+            border-top-color: var(--primaria);
+            animation: girar .8s linear infinite;
+        }
+
+        .etapa.concluida { background: var(--sucesso-clara); border-color: #bbf7d0; color: #14532d; }
+        .etapa.concluida .etapa-icone { background: #16a34a; color: #fff; }
+        .etapa.concluida .etapa-icone::before { content: "\2713"; font-size: .85rem; }
+
+        .etapa.falhou { background: var(--erro-clara); border-color: #fecaca; color: #7f1d1d; }
+        .etapa.falhou .etapa-icone { background: #dc2626; color: #fff; }
+        .etapa.falhou .etapa-icone::before { content: "!"; font-size: .85rem; }
+
+        @keyframes girar { to { transform: rotate(360deg); } }
+
+        .resultado { display: none; margin-top: 26px; }
+        .resultado.visivel { display: block; }
+
+        .resultado-icone {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 2rem;
+            color: #fff;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            box-shadow: 0 18px 38px rgba(22, 163, 74, .32);
+            animation: pulso 1.4s ease infinite;
+        }
+
+        .resultado.erro .resultado-icone {
+            background: linear-gradient(135deg, #f87171, #dc2626);
+            box-shadow: 0 18px 38px rgba(220, 38, 38, .28);
+            animation: none;
+        }
+
+        @keyframes pulso {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        .resultado h2 {
+            margin: 0 0 8px;
+            font-size: 1.35rem;
+            letter-spacing: -.02em;
+        }
+
+        .resultado p {
+            margin: 0 auto 18px;
+            max-width: 440px;
+            color: var(--texto-suave);
+            font-size: .9rem;
+            line-height: 1.6;
+        }
+
+        .resultado .credencial {
+            display: inline-block;
+            margin-bottom: 18px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            border: 1px solid var(--borda);
+            font-size: .84rem;
+            color: #334155;
+            word-break: break-all;
+        }
+
+        .resultado-acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .detalhe-erro {
+            margin: 0 auto 20px;
+            max-width: 540px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #fff7f7;
+            border: 1px solid #fecaca;
+            color: #7f1d1d;
+            font-size: .82rem;
+            line-height: 1.6;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .rodape-setup {
+            margin-top: 22px;
+            text-align: center;
+            font-size: .76rem;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 900px) {
+            .setup-shell { grid-template-columns: 1fr; }
+            .setup-hero { position: static; }
+            .hero-passos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 620px) {
+            .setup-shell { padding: 18px 12px 34px; }
+            .setup-hero { padding: 24px 20px; border-radius: 20px; }
+            .setup-card { border-radius: 20px; }
+            .setup-cabecalho { padding: 24px 20px 18px; }
+            .setup-corpo { padding: 20px 20px 26px; }
+            .progresso-card { padding: 26px 20px 28px; }
+            .grade-2, .grade-3 { grid-template-columns: 1fr; }
+            .col-span-2 { grid-column: auto; }
+            .acoes { flex-direction: column; align-items: stretch; }
+            .acoes .nota { max-width: none; }
+            .botao { width: 100%; }
+            .hero-passos { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+{% if modo == 'formulario' %}
+    <div class="setup-shell">
+        <aside class="setup-hero">
+            <div class="marca">
+                <span class="marca-simbolo">MB</span>
+                <span>{{ dados.site_nome ?: 'meu-blog' }}</span>
+            </div>
+            <h2 class="hero-titulo">Vamos colocar o seu projeto no ar.</h2>
+            <p class="hero-texto">Em poucos passos, o assistente cria o ambiente completo: banco de dados, tabelas, migrations, super administrador e configurações de e-mail.</p>
+            <ol class="hero-passos">
+                <li><span class="hero-numero">1</span><span>Nome e ambiente do projeto</span></li>
+                <li><span class="hero-numero">2</span><span>Conexão com o MySQL</span></li>
+                <li><span class="hero-numero">3</span><span>Conta do super administrador</span></li>
+                <li><span class="hero-numero">4</span><span>Envio de e-mails</span></li>
+            </ol>
+            <div class="hero-rodape">
+                Os dados de conexão e senhas serão gravados apenas no arquivo <strong>.env</strong>, que não é versionado. O assistente fica bloqueado depois da instalação.
+            </div>
+        </aside>
+
+        <main class="setup-main">
+            <div class="setup-card" id="formInstalacaoApp" data-url-testar="{{ urlTestar }}">
+                <div class="setup-cabecalho">
+                    <h1>Instalação do sistema</h1>
+                    <p>Preencha as informações abaixo. Você poderá ajustar tudo depois pelo painel administrativo.</p>
+                </div>
+
+                <div class="setup-corpo">
+                    {% if erros.geral %}<div class="alerta alerta-erro">{{ erros.geral }}</div>{% endif %}
+                    {% if erros.db %}<div class="alerta alerta-erro">{{ erros.db }}</div>{% endif %}
+                    {% if contexto.banco_tem_dados %}
+                        <div class="alerta alerta-aviso">O banco informado já contém tabelas do sistema. A instalação vai substituir os dados existentes se você confirmar abaixo.</div>
+                    {% endif %}
+
+                    <form method="post" action="{{ urlSalvar }}" id="formInstalacao" novalidate>
+                        <input type="hidden" name="token" value="{{ token }}">
+
+                        <section class="secao">
+                            <h2 class="secao-titulo">Projeto e ambiente</h2>
+                            <div class="grade grade-2">
+                                <div class="campo {% if erros.site_nome %}is-invalid{% endif %}">
+                                    <label for="site_nome">Nome do projeto/site</label>
+                                    <input type="text" id="site_nome" name="site_nome" value="{{ dados.site_nome }}" maxlength="150" required>
+                                    {% if erros.site_nome %}<p class="campo-erro">{{ erros.site_nome }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.app_env %}is-invalid{% endif %}">
+                                    <label for="app_env">Ambiente</label>
+                                    <select id="app_env" name="app_env">
+                                        <option value="development" {% if dados.app_env == 'development' %}selected{% endif %}>Desenvolvimento</option>
+                                        <option value="testing" {% if dados.app_env == 'testing' %}selected{% endif %}>Teste</option>
+                                        <option value="production" {% if dados.app_env == 'production' %}selected{% endif %}>Produção</option>
+                                    </select>
+                                    <p class="dica">Em produção, erros detalhados são ocultados e o HTTPS é exigido.</p>
+                                    {% if erros.app_env %}<p class="campo-erro">{{ erros.app_env }}</p>{% endif %}
+                                </div>
+                                <div class="campo col-span-2 {% if erros.site_descricao %}is-invalid{% endif %}">
+                                    <label for="site_descricao">Descrição do site</label>
+                                    <textarea id="site_descricao" name="site_descricao" maxlength="255">{{ dados.site_descricao }}</textarea>
+                                    {% if erros.site_descricao %}<p class="campo-erro">{{ erros.site_descricao }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.url_producao %}is-invalid{% endif %}">
+                                    <label for="url_producao">URL de produção</label>
+                                    <input type="url" id="url_producao" name="url_producao" value="{{ dados.url_producao }}" placeholder="https://www.seusite.com.br" required>
+                                    {% if erros.url_producao %}<p class="campo-erro">{{ erros.url_producao }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.url_desenvolvimento %}is-invalid{% endif %}">
+                                    <label for="url_desenvolvimento">URL de desenvolvimento</label>
+                                    <input type="url" id="url_desenvolvimento" name="url_desenvolvimento" value="{{ dados.url_desenvolvimento }}" placeholder="http://localhost/meu-blog" required>
+                                    {% if erros.url_desenvolvimento %}<p class="campo-erro">{{ erros.url_desenvolvimento }}</p>{% endif %}
+                                </div>
+                                <div class="campo col-span-2 {% if erros.base_path %}is-invalid{% endif %}">
+                                    <label for="base_path">Caminho base</label>
+                                    <input type="text" id="base_path" name="base_path" value="{{ dados.base_path }}" placeholder="/meu-blog ou vazio">
+                                    <p class="dica">Use <strong>/meu-blog</strong> quando o sistema estiver em uma subpasta. Na raiz do domínio, deixe vazio.</p>
+                                    {% if erros.base_path %}<p class="campo-erro">{{ erros.base_path }}</p>{% endif %}
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="secao">
+                            <h2 class="secao-titulo">Banco de dados</h2>
+                            <div class="grade grade-2">
+                                <div class="campo {% if erros.db_host %}is-invalid{% endif %}">
+                                    <label for="db_host">Host</label>
+                                    <input type="text" id="db_host" name="db_host" value="{{ dados.db_host }}" placeholder="localhost" required>
+                                    {% if erros.db_host %}<p class="campo-erro">{{ erros.db_host }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.db_port %}is-invalid{% endif %}">
+                                    <label for="db_port">Porta</label>
+                                    <input type="number" id="db_port" name="db_port" value="{{ dados.db_port }}" min="1" max="65535" required>
+                                    {% if erros.db_port %}<p class="campo-erro">{{ erros.db_port }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.db_name %}is-invalid{% endif %}">
+                                    <label for="db_name">Nome do banco</label>
+                                    <input type="text" id="db_name" name="db_name" value="{{ dados.db_name }}" maxlength="64" required>
+                                    <p class="dica">O banco será criado se ainda não existir.</p>
+                                    {% if erros.db_name %}<p class="campo-erro">{{ erros.db_name }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.db_user %}is-invalid{% endif %}">
+                                    <label for="db_user">Usuário</label>
+                                    <input type="text" id="db_user" name="db_user" value="{{ dados.db_user }}" required>
+                                    {% if erros.db_user %}<p class="campo-erro">{{ erros.db_user }}</p>{% endif %}
+                                </div>
+                                <div class="campo col-span-2">
+                                    <label for="db_pass">Senha</label>
+                                    <input type="password" id="db_pass" name="db_pass" value="{{ dados.db_pass }}" autocomplete="new-password">
+                                    <p class="dica">Deixe em branco se o usuário não tiver senha.</p>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px;">
+                                <button type="button" class="botao botao-secundario" id="btnTestarBanco">Testar conexão</button>
+                                <span class="dica" style="font-size:.76rem;color:var(--texto-suave);">O teste usa os dados acima, antes de salvar.</span>
+                            </div>
+                            <div class="teste-resultado" id="testeBanco"></div>
+
+                            <label class="check {% if erros.confirmar_limpeza %}check-perigo{% else %}check-aviso{% endif %}" style="margin-top:16px;">
+                                <input type="checkbox" name="confirmar_limpeza" value="1" {% if dados.confirmar_limpeza %}checked{% endif %}>
+                                <span>Entendo que, se o banco já possuir tabelas deste sistema, os dados serão substituídos pelos dados iniciais da instalação.</span>
+                            </label>
+                            {% if erros.confirmar_limpeza %}<p class="campo-erro" style="margin-top:8px;">{{ erros.confirmar_limpeza }}</p>{% endif %}
+                        </section>
+
+                        <section class="secao">
+                            <h2 class="secao-titulo">Super administrador</h2>
+                            <div class="grade grade-2">
+                                <div class="campo {% if erros.admin_nome %}is-invalid{% endif %}">
+                                    <label for="admin_nome">Nome</label>
+                                    <input type="text" id="admin_nome" name="admin_nome" value="{{ dados.admin_nome }}" maxlength="150" required>
+                                    {% if erros.admin_nome %}<p class="campo-erro">{{ erros.admin_nome }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.admin_email %}is-invalid{% endif %}">
+                                    <label for="admin_email">E-mail de acesso</label>
+                                    <input type="email" id="admin_email" name="admin_email" value="{{ dados.admin_email }}" maxlength="150" required>
+                                    {% if erros.admin_email %}<p class="campo-erro">{{ erros.admin_email }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.admin_senha %}is-invalid{% endif %}">
+                                    <label for="admin_senha">Senha</label>
+                                    <input type="password" id="admin_senha" name="admin_senha" autocomplete="new-password" required>
+                                    <p class="dica">Mínimo de 8 caracteres.</p>
+                                    {% if erros.admin_senha %}<p class="campo-erro">{{ erros.admin_senha }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.admin_senha_confirma %}is-invalid{% endif %}">
+                                    <label for="admin_senha_confirma">Confirmar senha</label>
+                                    <input type="password" id="admin_senha_confirma" name="admin_senha_confirma" autocomplete="new-password" required>
+                                    {% if erros.admin_senha_confirma %}<p class="campo-erro">{{ erros.admin_senha_confirma }}</p>{% endif %}
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="secao">
+                            <h2 class="secao-titulo">E-mail</h2>
+                            <div class="grade grade-2">
+                                <div class="campo {% if erros.email_remetente %}is-invalid{% endif %}">
+                                    <label for="email_remetente">E-mail remetente</label>
+                                    <input type="email" id="email_remetente" name="email_remetente" value="{{ dados.email_remetente }}" required>
+                                    {% if erros.email_remetente %}<p class="campo-erro">{{ erros.email_remetente }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.email_remetente_nome %}is-invalid{% endif %}">
+                                    <label for="email_remetente_nome">Nome do remetente</label>
+                                    <input type="text" id="email_remetente_nome" name="email_remetente_nome" value="{{ dados.email_remetente_nome }}" maxlength="150" required>
+                                    {% if erros.email_remetente_nome %}<p class="campo-erro">{{ erros.email_remetente_nome }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.email_contato %}is-invalid{% endif %}">
+                                    <label for="email_contato">E-mail de contato</label>
+                                    <input type="email" id="email_contato" name="email_contato" value="{{ dados.email_contato }}" required>
+                                    <p class="dica">Recebe mensagens do formulário de contato.</p>
+                                    {% if erros.email_contato %}<p class="campo-erro">{{ erros.email_contato }}</p>{% endif %}
+                                </div>
+                                <div class="campo {% if erros.mail_transport %}is-invalid{% endif %}">
+                                    <label for="mail_transport">Transporte</label>
+                                    <select id="mail_transport" name="mail_transport">
+                                        <option value="smtp" {% if dados.mail_transport == 'smtp' %}selected{% endif %}>SMTP</option>
+                                        <option value="mail" {% if dados.mail_transport == 'mail' %}selected{% endif %}>Função mail() do PHP</option>
+                                    </select>
+                                    {% if erros.mail_transport %}<p class="campo-erro">{{ erros.mail_transport }}</p>{% endif %}
+                                </div>
+                            </div>
+
+                            <div id="camposSmtp" style="margin-top:16px;">
+                                <div class="grade grade-2">
+                                    <div class="campo {% if erros.mail_host %}is-invalid{% endif %}">
+                                        <label for="mail_host">Servidor SMTP</label>
+                                        <input type="text" id="mail_host" name="mail_host" value="{{ dados.mail_host }}" placeholder="smtp.seusite.com.br">
+                                        {% if erros.mail_host %}<p class="campo-erro">{{ erros.mail_host }}</p>{% endif %}
+                                    </div>
+                                    <div class="campo {% if erros.mail_port %}is-invalid{% endif %}">
+                                        <label for="mail_port">Porta SMTP</label>
+                                        <input type="number" id="mail_port" name="mail_port" value="{{ dados.mail_port }}" min="1" max="65535">
+                                        {% if erros.mail_port %}<p class="campo-erro">{{ erros.mail_port }}</p>{% endif %}
+                                    </div>
+                                    <div class="campo {% if erros.mail_encryption %}is-invalid{% endif %}">
+                                        <label for="mail_encryption">Criptografia</label>
+                                        <select id="mail_encryption" name="mail_encryption">
+                                            <option value="tls" {% if dados.mail_encryption == 'tls' %}selected{% endif %}>TLS (recomendado)</option>
+                                            <option value="ssl" {% if dados.mail_encryption == 'ssl' %}selected{% endif %}>SSL</option>
+                                            <option value="none" {% if dados.mail_encryption == 'none' %}selected{% endif %}>Sem criptografia</option>
+                                        </select>
+                                        {% if erros.mail_encryption %}<p class="campo-erro">{{ erros.mail_encryption }}</p>{% endif %}
+                                    </div>
+                                    <div class="campo">
+                                        <label for="mail_username">Usuário SMTP</label>
+                                        <input type="text" id="mail_username" name="mail_username" value="{{ dados.mail_username }}" autocomplete="off">
+                                    </div>
+                                    <div class="campo col-span-2">
+                                        <label for="mail_password">Senha SMTP</label>
+                                        <input type="password" id="mail_password" name="mail_password" value="{{ dados.mail_password }}" autocomplete="new-password">
+                                    </div>
+                                </div>
+                                <label class="check" style="margin-top:14px;">
+                                    <input type="checkbox" name="mail_auth" value="1" {% if dados.mail_auth %}checked{% endif %}>
+                                    <span>O servidor exige autenticação com usuário e senha.</span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <div class="acoes">
+                            <p class="nota">Ao continuar, o arquivo <strong>.env</strong> será criado/atualizado e o assistente executará a criação do banco e a carga inicial. Essa tela deixa de funcionar depois da conclusão.</p>
+                            <button type="submit" class="botao botao-primario">Continuar para a instalação</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+{% elseif modo == 'instalacao' %}
+    <div class="progresso-wrap">
+        <div class="progresso-card setup-card"
+             id="instaladorApp"
+             data-url-banco="{{ urlBanco }}"
+             data-url-migracoes="{{ urlMigracoes }}"
+             data-url-semente="{{ urlSemente }}"
+             data-url-concluir="{{ urlConcluir }}"
+             data-url-login="{{ urlAdminLogin }}"
+             data-url-site="{{ urlSite }}"
+             data-admin-email="{{ adminEmail }}"
+             data-site-nome="{{ siteNome }}">
+
+            <div class="progresso-icone">MB</div>
+            <h1>Instalando {{ siteNome }}</h1>
+            <p class="subtitulo">Não feche esta aba. Estamos criando o banco, aplicando a estrutura e preparando o super administrador.</p>
+
+            <div class="barra"><div class="barra-preenchida" id="barraProgresso"></div></div>
+
+            <ol class="etapas" id="listaEtapas">
+                <li class="etapa" data-step="0"><span class="etapa-icone">1</span><span>Criando banco e tabelas</span></li>
+                <li class="etapa" data-step="1"><span class="etapa-icone">2</span><span>Aplicando migrations</span></li>
+                <li class="etapa" data-step="2"><span class="etapa-icone">3</span><span>Criando super administrador e dados essenciais</span></li>
+                <li class="etapa" data-step="3"><span class="etapa-icone">4</span><span>Finalizando a instalação</span></li>
+            </ol>
+
+            <div class="resultado" id="resultado">
+                <div class="resultado-icone" id="resultadoIcone">✓</div>
+                <h2 id="resultadoTitulo">Tudo pronto!</h2>
+                <p id="resultadoTexto">A instalação foi concluída. Acesse o painel com a conta de super administrador.</p>
+                <div class="credencial" id="resultadoEmail"></div>
+                <div class="resultado-acoes" id="resultadoAcoes"></div>
+            </div>
+
+            <p class="rodape-setup" id="rodapeProgresso">Ambiente: {{ appEnv }} &middot; {{ adminEmail }}</p>
+        </div>
+    </div>
+
+{% else %}
+    <div class="progresso-wrap">
+        <div class="progresso-card setup-card">
+            <div class="progresso-icone" style="background:linear-gradient(135deg,#f87171,#dc2626);">!</div>
+            <h1>Não foi possível continuar</h1>
+            <p class="subtitulo">{{ mensagem }}</p>
+            {% if detalhe %}<div class="detalhe-erro">{{ detalhe }}</div>{% endif %}
+            <div class="resultado-acoes">
+                <a class="botao botao-primario" href="{{ urlSetup }}">Voltar ao assistente</a>
+                {% if urlAdminLogin %}<a class="botao botao-fantasma" href="{{ urlAdminLogin }}">Ir para o login</a>{% endif %}
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<script>
+(function () {
+    "use strict";
+
+    /* -------------------- Formulário -------------------- */
+
+    var formApp = document.getElementById("formInstalacaoApp");
+
+    if (formApp) {
+        var form = document.getElementById("formInstalacao");
+        var transport = document.getElementById("mail_transport");
+        var camposSmtp = document.getElementById("camposSmtp");
+        var btnTestar = document.getElementById("btnTestarBanco");
+        var testeBanco = document.getElementById("testeBanco");
+
+        function atualizarTransporte() {
+            if (!transport || !camposSmtp) {
+                return;
+            }
+
+            camposSmtp.hidden = transport.value !== "smtp";
+        }
+
+        if (transport) {
+            transport.addEventListener("change", atualizarTransporte);
+            atualizarTransporte();
+        }
+
+        function mostrarTeste(classe, mensagem) {
+            if (!testeBanco) {
+                return;
+            }
+
+            testeBanco.className = "teste-resultado visivel " + classe;
+            testeBanco.textContent = mensagem;
+        }
+
+        if (btnTestar) {
+            btnTestar.addEventListener("click", async function () {
+                var dados = new FormData();
+
+                ["db_host", "db_port", "db_name", "db_user", "db_pass"].forEach(function (campo) {
+                    dados.append(campo, form.elements[campo] ? form.elements[campo].value : "");
+                });
+
+                btnTestar.disabled = true;
+                mostrarTeste("testando", "Testando a conexão com o MySQL...");
+
+                try {
+                    var resposta = await fetch(formApp.dataset.urlTestar, {
+                        method: "POST",
+                        body: dados,
+                        headers: { "Accept": "application/json" }
+                    });
+
+                    var json = await resposta.json();
+
+                    if (json.ok) {
+                        var extra = json.banco_existe
+                            ? " O banco já existe" + (json.tem_dados ? " e possui tabelas do sistema." : ".")
+                            : " O banco será criado.";
+
+                        mostrarTeste("ok", json.mensagem + extra);
+                    } else {
+                        mostrarTeste("falha", json.mensagem || "Não foi possível conectar.");
+                    }
+                } catch (erro) {
+                    mostrarTeste("falha", "Falha de comunicação com o servidor. Verifique se o PHP está respondendo.");
+                } finally {
+                    btnTestar.disabled = false;
+                }
+            });
+        }
+
+        if (form) {
+            form.addEventListener("submit", function (evento) {
+                var senha = form.elements["admin_senha"];
+                var confirma = form.elements["admin_senha_confirma"];
+
+                if (senha && confirma && senha.value.length >= 8 && senha.value !== confirma.value) {
+                    evento.preventDefault();
+                    alert("A confirmação da senha não confere.");
+                }
+            });
+        }
+    }
+
+    /* -------------------- Instalação -------------------- */
+
+    var app = document.getElementById("instaladorApp");
+
+    if (!app) {
+        return;
+    }
+
+    var barra = document.getElementById("barraProgresso");
+    var resultado = document.getElementById("resultado");
+    var rodape = document.getElementById("rodapeProgresso");
+    var execucaoIniciada = false;
+
+    function dormir(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+    function etapa(index) {
+        return document.querySelector('.etapa[data-step="' + index + '"]');
+    }
+
+    function marcar(index, estado) {
+        var el = etapa(index);
+
+        if (!el) {
+            return;
+        }
+
+        el.classList.remove("andamento", "concluida", "falhou");
+        el.classList.add(estado);
+    }
+
+    function progresso(concluidas) {
+        if (barra) {
+            barra.style.width = Math.round((concluidas / 4) * 100) + "%";
+        }
+    }
+
+    function mostrarErro(mensagem) {
+        if (!resultado) {
+            return;
+        }
+
+        resultado.classList.add("visivel", "erro");
+        document.getElementById("resultadoIcone").textContent = "!";
+        document.getElementById("resultadoTitulo").textContent = "A instalação parou";
+        document.getElementById("resultadoTexto").textContent = mensagem;
+        document.getElementById("resultadoEmail").style.display = "none";
+
+        var acoes = document.getElementById("resultadoAcoes");
+        acoes.textContent = "";
+
+        var tentar = document.createElement("button");
+        tentar.type = "button";
+        tentar.className = "botao botao-primario";
+        tentar.textContent = "Tentar novamente";
+        tentar.addEventListener("click", function () { window.location.reload(); });
+        acoes.appendChild(tentar);
+
+        var revisar = document.createElement("a");
+        revisar.className = "botao botao-fantasma";
+        revisar.href = window.location.pathname;
+        revisar.textContent = "Revisar dados";
+        acoes.appendChild(revisar);
+
+        if (rodape) {
+            rodape.textContent = "Corrija o problema e tente novamente.";
+        }
+    }
+
+    function confete() {
+        var canvas = document.createElement("canvas");
+        canvas.setAttribute("style", "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;");
+        document.body.appendChild(canvas);
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        var ctx = canvas.getContext("2d");
+        var cores = ["#f43f5e", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#facc15"];
+        var partes = [];
+
+        for (var i = 0; i < 190; i++) {
+            partes.push({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height,
+                w: 5 + Math.random() * 7,
+                h: 8 + Math.random() * 9,
+                cor: cores[Math.floor(Math.random() * cores.length)],
+                vel: 2 + Math.random() * 3.4,
+                ang: Math.random() * Math.PI * 2,
+                giro: (Math.random() - 0.5) * 0.22
+            });
+        }
+
+        function desenhar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            var ativo = false;
+
+            for (var i = 0; i < partes.length; i++) {
+                var p = partes[i];
+                p.y += p.vel;
+                p.x += Math.sin(p.ang) * 0.7;
+                p.ang += p.giro;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.ang);
+                ctx.fillStyle = p.cor;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+
+                if (p.y < canvas.height + 70) {
+                    ativo = true;
+                }
+            }
+
+            if (ativo) {
+                requestAnimationFrame(desenhar);
+            } else if (canvas.parentNode) {
+                canvas.parentNode.removeChild(canvas);
+            }
+        }
+
+        desenhar();
+    }
+
+    function finalizar(json) {
+        progresso(4);
+
+        if (!resultado) {
+            return;
+        }
+
+        resultado.classList.add("visivel");
+        resultado.classList.remove("erro");
+        document.getElementById("resultadoIcone").textContent = "✓";
+        document.getElementById("resultadoTitulo").textContent = "Tudo pronto!";
+        document.getElementById("resultadoTexto").textContent =
+            "A instalação foi concluída com sucesso. Use a conta abaixo para acessar o painel.";
+
+        var email = document.getElementById("resultadoEmail");
+        email.textContent = app.dataset.adminEmail || "Super administrador criado";
+        email.style.display = "inline-block";
+
+        var acoes = document.getElementById("resultadoAcoes");
+        acoes.textContent = "";
+
+        var painel = document.createElement("a");
+        painel.className = "botao botao-primario";
+        painel.href = json.redirect || app.dataset.urlLogin;
+        painel.textContent = "Ir para o painel";
+        acoes.appendChild(painel);
+
+        var site = document.createElement("a");
+        site.className = "botao botao-fantasma";
+        site.href = json.site || app.dataset.urlSite;
+        site.textContent = "Ver o site";
+        acoes.appendChild(site);
+
+        if (rodape) {
+            rodape.textContent = "Instalação concluída. O assistente foi bloqueado.";
+        }
+
+        confete();
+    }
+
+    async function executar() {
+        if (execucaoIniciada) {
+            return;
+        }
+
+        execucaoIniciada = true;
+
+        var urls = [
+            app.dataset.urlBanco,
+            app.dataset.urlMigracoes,
+            app.dataset.urlSemente,
+            app.dataset.urlConcluir
+        ];
+
+        progresso(0);
+
+        for (var i = 0; i < urls.length; i++) {
+            marcar(i, "andamento");
+
+            try {
+                var resposta = await fetch(urls[i], {
+                    method: "POST",
+                    headers: { "Accept": "application/json" }
+                });
+
+                var json;
+
+                try {
+                    json = await resposta.json();
+                } catch (erro) {
+                    throw new Error("O servidor devolveu uma resposta inválida. Verifique os logs em storage/logs/.");
+                }
+
+                if (!resposta.ok || !json.ok) {
+                    throw new Error(json.mensagem || "Falha ao executar a etapa.");
+                }
+
+                marcar(i, "concluida");
+                progresso(i + 1);
+
+                await dormir(320);
+
+                if (i === urls.length - 1) {
+                    finalizar(json);
+                }
+            } catch (erro) {
+                marcar(i, "falhou");
+                mostrarErro(erro.message || "Falha inesperada durante a instalação.");
+                execucaoIniciada = false;
+
+                return;
+            }
+        }
+    }
+
+    executar();
+})();
+</script>
+</body>
+</html>
+{% endautoescape %}

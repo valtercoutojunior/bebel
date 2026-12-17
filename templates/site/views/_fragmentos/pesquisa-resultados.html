@@ -1,0 +1,26 @@
+{% if posts %}
+<div class="list-group pesquisa-sugestoes-lista">
+  {% for post in posts %}
+  <a href="{{ url('/post/'~post.slug) }}" class="pesquisa-card">
+    {% if post.imagem_destacada %}
+    <img src="{{ url(post.imagem_destacada) }}" alt="Capa do post {{ post.titulo }}" class="pesquisa-card-capa" />
+    {% else %}
+    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&amp;h=200&amp;fit=crop" alt="Capa do post {{ post.titulo }}" class="pesquisa-card-capa" />
+    {% endif %}
+    <div class="pesquisa-card-conteudo">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div class="fw-semibold text-dark">{{ post.titulo }}</div>
+        <span class="badge bg-primary rounded-pill">{{ post.categoria_nome }}</span>
+      </div>
+      <div class="small text-muted mt-2">
+        <i class="bi bi-calendar3 me-1"></i>{{ post.publicado_em|date("d/m/Y") }}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="list-group">
+  <div class="list-group-item text-secondary text-start fw-bold bg-warning">Nenhum post encontrado para o termo informado.</div>
+</div>
+{% endif %}

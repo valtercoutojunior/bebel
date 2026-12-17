@@ -1,0 +1,93 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+
+    <div class="card col-lg-8 mx-auto">
+        <div class="card-header mt-3 bg-transparent border-0">
+            <h3 class="card-title">
+                {{ nivel.nome ?? 'Detalhes do Nível de Acesso' }}
+            </h3>
+            <p class="text-muted mb-0">
+                Veja aqui todos os detalhes do nível <b>{{ nivel.nome ?? '' }}</b>
+            </p>
+        </div>
+        <div class="card-body">
+
+            <div class="mb-3">
+                <label class="form-label">Nome</label>
+                <input type="text" name="nome" id="nome" class="form-control form-control-lg"
+                    value="{{ old.nome ?? nivel.nome ?? '' }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Slug</label>
+                <input type="text" name="slug" id="slug" class="form-control"
+                    value="{{ old.slug ?? nivel.slug ?? '' }}" disabled>
+            </div>
+
+            <div class="mb-3">
+                <textarea class="form-control" name="descricao" id="descricao" rows="4"
+                    placeholder="Descrição do nível"
+                    style="resize: none; height: 150px;" disabled>{{ old.descricao ?? nivel.descricao ?? '' }}</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Criado em</label>
+                    <input type="text" class="form-control" name="cadastrado_em" id="cadastrado_em"
+                        value="{{ formatarDataPtBr(nivel.cadastrado_em ?? '') }}" disabled>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Atualizado em</label>
+                    <input type="text" class="form-control" name="atualizado_em" id="atualizado_em"
+                        value="{{ formatarDataPtBr(nivel.atualizado_em ?? '') }}" disabled>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <label class="form-label fw-semibold">
+                    Permissões
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal ms-1">
+                        {{ total_permissoes }} no total
+                    </span>
+                </label>
+
+                {% for modulo, permissoes in permissoes_grupos %}
+                <div class="mb-3">
+                    <small class="text-muted text-uppercase fw-semibold">{{ modulo }}</small>
+                    <div class="mt-1">
+                        {% for permissao in permissoes %}
+                        <span class="badge {{ permissao.ativa ? 'bg-success-subtle text-success-emphasis' : 'bg-light text-secondary border' }} me-1 mb-1">
+                            {{ permissao.nome }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted">Nenhuma permissão atribuída a este nível.</p>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="card-footer bg-transparent border-0">
+            <div class="d-flex justify-content-between pb-3">
+                <a href="{{ url('/admin/niveis-acesso') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar
+                </a>
+
+                <div class="d-flex gap-2">
+                    <a href="{{ url('/admin/niveis-acesso/permissoes/'~nivel.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-key me-1"></i>Permissões
+                    </a>
+                    <a href="{{ url('/admin/niveis-acesso/editar/'~nivel.id) }}" class="btn btn-warning">
+                        <i class="fas fa-edit me-1"></i>Editar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

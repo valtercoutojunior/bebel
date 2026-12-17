@@ -1,0 +1,107 @@
+{% extends 'layout.html' %}
+
+{% block conteudo %}
+<div class="content-wrapper">
+    <div class="card col-lg-11 col-xl-10 col-xxl-8 mx-auto shadow-sm">
+        <div class="card-header pt-4 pb-3 bg-transparent border-0">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 48px; height: 48px;">
+                    <i class="fas fa-sliders fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="card-title mb-0">Nova Configuração</h3>
+                    <p class="text-muted small mb-0">Cadastre uma nova chave de configuração do site</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" novalidate action="{{ url('/admin/configuracoes/armazenar') }}">{{ csrf_field() }}
+            <div class="card-body pt-2">
+
+                {{ flash() | raw }}
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="grupo" class="form-label fw-semibold">Grupo</label>
+                        {% set grupoAtual = old('grupo', 'rodape') %}
+                        <select name="grupo" id="grupo" class="{{ classeErro('grupo', 'form-select') }}">
+                            {% for chave, dados in grupos %}
+                            <option value="{{ chave }}" {% if grupoAtual == chave %}selected{% endif %}>
+                                {{ dados.rotulo }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {{ erro('grupo') }}
+                        <div class="form-text">Define em qual tela a configuração será editada.</div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="tipo" class="form-label fw-semibold">Tipo de campo</label>
+                        {% set tipoAtual = old('tipo', 'text') %}
+                        <select name="tipo" id="tipo" class="{{ classeErro('tipo', 'form-select') }}">
+                            {% for chave, rotulo in tipos %}
+                            <option value="{{ chave }}" {% if tipoAtual == chave %}selected{% endif %}>{{ rotulo }}</option>
+                            {% endfor %}
+                        </select>
+                        {{ erro('tipo') }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="chave" class="form-label fw-semibold">Chave</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fas fa-key text-muted"></i></span>
+                            <input type="text" name="chave" id="chave" class="{{ classeErro('chave') }}"
+                                placeholder="Ex: rodape_titulo" value="{{ old('chave') }}" autofocus required>
+                            {{ erro('chave') }}
+                        </div>
+                        <div class="form-text">
+                            Identificador único em snake_case, usado pelo código para exibir o valor
+                            (ex.: grupo <code>rodape</code>, chave <code>rodape_titulo</code>).
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="valor" class="form-label fw-semibold">Valor</label>
+                        <textarea name="valor" id="valor" class="{{ classeErro('valor') }}" rows="3"
+                            placeholder="Conteúdo exibido no site">{{ old('valor') }}</textarea>
+                        {{ erro('valor') }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="descricao" class="form-label fw-semibold">Descrição</label>
+                    <input type="text" name="descricao" id="descricao" class="{{ classeErro('descricao') }}"
+                        placeholder="Texto exibido como dica no formulário" value="{{ old('descricao') }}">
+                    {{ erro('descricao') }}
+                </div>
+
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" name="autoload" value="1" id="autoload"
+                        {% if old('autoload') %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold" for="autoload">
+                        Carregar automaticamente
+                    </label>
+                    <div class="form-text ms-4 ps-2">
+                        Quando marcado, a configuração fica disponível no site sem consulta adicional ao banco.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0 pb-4">
+                <div class="d-flex justify-content-between py-2">
+                    <a href="{{ url('/admin/configuracoes') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button class="btn btn-primary px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Salvar configuração
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

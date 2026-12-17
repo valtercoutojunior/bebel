@@ -1,0 +1,60 @@
+<div class="rounded-4 overflow-hidden position-relative mb-3" style="height: 260px;">
+  {% if post.imagem_destacada %}
+  <img src="{{ url(post.imagem_destacada) }}" alt="Capa do post {{ post.titulo }}" class="w-100 h-100 object-fit-cover">
+  {% else %}
+  <div class="w-100 h-100 d-flex align-items-center justify-content-center"
+    style="background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);">
+    <i class="fa-solid fa-newspaper text-white" style="font-size: 4rem; opacity: .5;"></i>
+  </div>
+  {% endif %}
+  {% if post.status_slug == 'publicado' %}
+  <span class="badge text-bg-success position-absolute top-0 start-0 m-3"><i class="fa-solid fa-check me-1"></i>{{ post.status_nome }}</span>
+  {% elseif post.status_slug == 'rascunho' or post.status_slug == 'pendente' %}
+  <span class="badge text-bg-warning position-absolute top-0 start-0 m-3"><i class="fa-regular fa-clock me-1"></i>{{ post.status_nome }}</span>
+  {% else %}
+  <span class="badge text-bg-secondary position-absolute top-0 start-0 m-3">{{ post.status_nome }}</span>
+  {% endif %}
+</div>
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+  <div>
+    <h4 class="fw-bold mb-1">{{ post.titulo }}</h4>
+    <div class="d-flex flex-wrap align-items-center gap-3 text-muted small">
+      <span class="d-flex align-items-center gap-1">
+        <i class="fa-solid fa-user me-1 text-primary"></i>{{ post.autor_nome ?: 'Você' }}
+      </span>
+      <span class="d-flex align-items-center gap-1">
+        <i class="fa-solid fa-table-cells-large me-1 text-success"></i>{{ post.categoria_nome ?: 'Sem categoria' }}
+      </span>
+      <span class="d-flex align-items-center gap-1">
+        <i class="fa-solid fa-eye me-1 text-info"></i>{{ post.visualizacoes }} visualizações
+      </span>
+      {% if post.publicado_em %}
+      <span class="d-flex align-items-center gap-1">
+        <i class="fa-regular fa-calendar me-1 text-warning"></i>{{ formatarDataPtBr(post.publicado_em) }}
+      </span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if post.resumo %}
+<div class="mb-4">
+  <h6 class="fw-semibold"><i class="fa-solid fa-align-left me-2 text-primary"></i>Resumo</h6>
+  <div class="text-muted" style="line-height: 1.7;">{{ post.resumo|raw }}</div>
+</div>
+{% endif %}
+
+<div class="mb-4">
+  <h6 class="fw-semibold"><i class="fa-solid fa-file-lines me-2 text-primary"></i>Conteúdo completo</h6>
+  <div style="line-height: 1.8;">{{ post.conteudo|raw }}</div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 border-top pt-3">
+  <a href="{{ url('/painel/post/editar/'~post.post_id) }}" class="btn btn-sm btn-outline-secondary">
+    <i class="fa-solid fa-pen me-1"></i>Editar post
+  </a>
+  <a href="{{ url('/post/'~post.slug) }}" class="btn btn-sm btn-primary" target="_blank">
+    <i class="fa-solid fa-up-right-from-square me-1"></i>Ver no site
+  </a>
+</div>

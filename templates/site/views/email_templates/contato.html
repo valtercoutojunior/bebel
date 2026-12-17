@@ -1,0 +1,30 @@
+{% extends 'email_templates/layout.html' %}
+
+{% block titulo %}Nova mensagem pelo site{% endblock %}
+
+{% block conteudo %}
+<p>Você recebeu uma nova mensagem através do formulário de contato do site.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+    style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin:16px 0;">
+    <tr>
+        <td style="padding:16px;">
+            <p style="margin:0 0 8px;"><strong>Nome:</strong> {{ nome }}</p>
+            <p style="margin:0 0 8px;"><strong>E-mail:</strong> {{ email }}</p>
+            {% if telefone %}
+            <p style="margin:0 0 8px;"><strong>Telefone:</strong> {{ telefone }}</p>
+            {% endif %}
+            <p style="margin:0 0 8px;"><strong>Assunto:</strong> {{ assunto }}</p>
+            <p style="margin:0 0 8px;"><strong>Mensagem:</strong></p>
+            <p style="margin:0;white-space:pre-wrap;">{{ mensagem }}</p>
+        </td>
+    </tr>
+</table>
+
+<p style="text-align:center;margin:24px 0;">
+    <a href="{{ url('/admin/contatos') }}" style="background:#2563eb;color:#ffffff;padding:12px 28px;border-radius:8px;
+        text-decoration:none;font-weight:bold;display:inline-block;">Ver mensagens no painel</a>
+</p>
+
+<p>Você pode responder diretamente pelo e-mail do remetente.</p>
+{% endblock %}
